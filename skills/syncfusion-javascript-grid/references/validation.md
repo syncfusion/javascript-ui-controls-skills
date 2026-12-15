@@ -8,6 +8,7 @@
 5. [Error Positioning](#error-positioning)
 6. [CRUD Error Handling](#crud-error-handling)
 7. [Duplicate Detection](#duplicate-detection)
+8. [Additional Validation Patterns](#additional-validation-patterns)
 
 ## When to Use This Reference
 
@@ -147,6 +148,7 @@ grid.appendTo('#grid');
 | `max` | Number, Date | `{ max: 1000 }` | Maximum numeric/date value |
 | `minLength` | String | `{ minLength: 5 }` | Min string character count |
 | `maxLength` | String | `{ maxLength: 50 }` | Max string character count |
+| `number` | Number | `{ number: true }` | Value must be a number (used on key columns in the docs) |
 | `pattern` | String | `{ pattern: /^[0-9]+$/ }` | Regex match pattern |
 
 ---
@@ -235,8 +237,10 @@ const grid = new Grid({
       editType: 'dropdownedit',
       dataSource: ['Manager', 'Engineer', 'Sales'],
       edit: {
-        change: (args: any) => {
-          selectedRole = args.value; // Store for dependent validation
+        params: {
+          change: (args: any) => {
+            selectedRole = args.value; // Store for dependent validation
+          }
         }
       }
     },
@@ -313,7 +317,7 @@ gridInstance = grid;
 - `formObj.addRules(fieldName, rules)` - Add validation rules
 - `formObj.removeRules(fieldName, ruleNames)` - Remove rules
 - `formObj.validate()` - Trigger form validation
-- `formObj.clearRules(fieldName)` - Clear all rules for field
+- `formObj.removeRules(fieldName)` - Without rule names, removes all rules for the field
 
 ---
 
@@ -498,6 +502,67 @@ const grid = new Grid({
 grid.appendTo('#grid');
 gridInstance = grid;
 ```
+
+---
+
+## Additional Validation Patterns
+
+### Rules from the form validator
+
+Validation uses the Form Validator. Rules go in `columns.validationRules`. A custom rule is an array: `[function, 'message']`. The function gets `args` with `args.value` and returns `true` or `false`.
+
+### Custom rule on a numeric column
+
+Run the form validation when the editor value changes. Pass `change` in `edit.params`. Get the form from `actionComplete`.
+
+```ts
+let formElement: HTMLFormElement;
+
+{
+  field: 'Freight', editType: 'numericedit',
+  validationRules: {
+    required: true,
+    maxLength: [(args: any) => args['value'] <= 1000, 'Please enter a value less than 1000'],
+    minLength: [(args: any) => args['value'] >= 1, 'Please enter a value greater than 1']
+  },
+  edit: { params: { change: () => (formElement as any).ej2_instances[0].validate() } }
+}
+
+actionComplete: (args: EditEventArgs) => {
+  if (args.requestType === 'beginEdit' || args.requestType === 'add') formElement = args.form;
+}
+```
+
+### Rule that depends on a dropdown
+
+Set the column rule in `load` with `grid.getColumnByField('Salary').validationRules = { required: [customFn, 'message'] }`. Store the selected role in the Role editor's `edit.params.change` and in `actionBegin`. Change the message at run time with `grid.editModule.formObj.element.ej2_instances[0].rules['Salary']['required'][1] = 'new message'`.
+
+### Add or remove rules at run time
+
+Use `grid.editModule.formObj.addRules(field, rules)` in `actionComplete` for `beginEdit` or `add`. Remove with `removeRules(field)`.
+
+### Error position
+
+Set `grid.editModule.formObj.customPlacement = (input, error) => { ... }` in `actionComplete`. To keep the default tooltip and move it, first call the built-in placement: `getObject('valErrorPlacement', grid.editModule).bind(grid.editModule)(input, error)`. Then set `left`, `top` and `position: 'fixed'` on `document.getElementById(input.name + '_Error')`.
+
+### Show a server error message
+
+Use `actionFailure`. With `UrlAdaptor`, the error is `args.error[0].error`. Call `.json()` on it to read the server message. Return `BadRequest(new { message = "..." })` from the server.
+
+```ts
+actionFailure: (args: FailureEventArgs) => {
+  if (Array.isArray(args.error) && args.error[0]?.error) {
+    args.error[0].error.json().then((d: any) => { msgEl.innerHTML = d.message || 'An unknown error occurred.'; })
+      .catch(() => { msgEl.innerHTML = 'Error occurred, but message could not be retrieved.'; });
+  } else {
+    msgEl.innerHTML = 'An unexpected error occurred.';
+  }
+}
+```
+
+### Duplicate check on the server
+
+For server-side checks, return an error from the API. To show the grid tooltip, call `grid.editModule.formObj.validate()` in the fetch success handler.
 
 ---
 

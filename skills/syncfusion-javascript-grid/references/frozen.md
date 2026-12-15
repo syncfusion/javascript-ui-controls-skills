@@ -8,6 +8,9 @@ description: 'Frozen columns and rows in Syncfusion Grid: freeze columns, freeze
 ## Table of Contents
 - [Overview](#overview)
 - [Freeze Columns](#freeze-columns)
+- [Freeze Direction (Left, Right, Fixed)](#freeze-direction-left-right-fixed)
+- [Frozen Line Colors](#frozen-line-colors)
+- [Frozen Column Notes and Limitations](#frozen-column-notes-and-limitations)
 - [Freeze Rows](#freeze-rows)
 - [Freeze Headers](#freeze-headers)
 - [Configuration](#configuration)
@@ -53,6 +56,39 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
+### Freeze Direction (Left, Right, Fixed)
+
+Set `column.freeze` to `'Left'`, `'Right'` or `'Fixed'`. Left and right pin to that edge. `'Fixed'` keeps a column visible during horizontal scroll inside the content. `isFrozen` and `frozenColumns` freeze on the left only. To change it at run time, set `freeze` (or `isFrozen`) on `grid.getColumnByField('X')`, then call `grid.refreshColumns()`.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  height: 315,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 90 },
+    { field: 'Freight', headerText: 'Freight', width: 90, freeze: 'Fixed' },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 100, freeze: 'Right' },
+    { field: 'ShipCountry', headerText: 'Ship Country', width: 100, freeze: 'Left' }
+  ]
+});
+```
+
+### Frozen Line Colors
+
+```css
+.e-grid .e-leftfreeze.e-freezeleftborder { border-right-color: rgb(198, 30, 204) !important; }
+.e-grid .e-rightfreeze.e-freezerightborder { border-left-color: rgb(19, 228, 243) !important; }
+.e-grid .e-fixedfreeze.e-freezeleftborder { border-left-color: rgb(9, 209, 9) !important; }
+.e-grid .e-fixedfreeze.e-freezerightborder { border-right-color: rgb(10, 224, 10) !important; }
+```
+
+### Frozen Column Notes and Limitations
+
+- Do not freeze more columns than fit in the viewport. `frozenColumns` can be changed at run time (`grid.frozenColumns = 2`).
+- With frozen columns and column virtualization, touchpad horizontal swipe does not work. Use the scrollbar.
+- Not supported with detail template or hierarchy grid.
+- Cells carry the classes `e-leftfreeze`, `e-unfreeze`, `e-rightfreeze` and `e-fixedfreeze`. Old methods such as `getMovableRows`, `getFrozenRightRows`, `getMovableRowByIndex` and `getMovableCellFromIndex` are replaced by `getRows`, `getRowByIndex`, `getDataRows` and `getCellFromIndex`. Pick a section with those cell classes.
+
 ### Freeze First N Columns
 
 ```ts
@@ -76,6 +112,8 @@ grid.appendTo('#grid');
 ## Freeze Rows
 
 ### Pin Rows to Top
+
+`isRowPinned` runs once at first render and needs a primary key column. Pinned rows do not count toward `pageSize`. `selectionSettings.persistSelection` is turned on automatically. See `row.md` for the full behavior.
 
 ```ts
 import { Grid, ContextMenu, Page, Inject } from '@syncfusion/ej2-grids';

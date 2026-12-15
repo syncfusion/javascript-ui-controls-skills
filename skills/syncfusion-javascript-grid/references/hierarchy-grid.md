@@ -326,6 +326,58 @@ grid.appendTo('#grid');
 
 ---
 
+### Hide Expand Icon When the Child Grid Is Empty
+
+Use `rowDataBound` to check each parent row. If the child data has no rows for it, clear the first cell and add a class that hides the icon.
+
+```ts
+function rowDataBound(args: RowDataBoundEventArgs) {
+  let parentData: number = (args.data as Employee)['EmployeeID'];
+  let childrecord: object[] = new DataManager(childData as JSON[]).
+    executeLocal(new Query().where('EmployeeID', 'equal', parentData, true));
+  if (childrecord.length === 0) {
+    let cellElement = (args.row as HTMLTableRowElement).querySelector('td') as HTMLTableCellElement;
+    cellElement.innerHTML = ' ';
+    cellElement.className = 'e-customizedexpandcell';
+  }
+}
+```
+
+Shortened sample: the imports and the grid setup are left out. The live page applies the sample to the row with `EmployeeID` 1.
+
+### Customize Expand and Collapse Icons
+
+Override the two icon classes with CSS. The live page uses arrow icons:
+
+```css
+.e-grid .e-icon-grightarrow::before,
+.e-grid-menu .e-icon-grightarrow::before {
+  content: '\e7f9';
+}
+.e-grid .e-icon-gdownarrow::before,
+.e-grid-menu .e-icon-gdownarrow::before {
+  content: '\e934';
+}
+```
+
+### Style the Child Grid
+
+The child grid sits in an element with the `.e-detailcell` class. Use CSS to style it from there.
+
+- `.e-detailcell .e-headercontent` targets the child grid header root.
+- `.e-headercell` targets the header cells.
+- `.e-headercelldiv` targets the div inside each header cell.
+- The pager parts of the child grid can be styled the same way, for example `.e-gridpager`.
+
+```css
+.e-detailcell .e-headercell {
+  color: #333;            /* example value */
+  background-color: #f5f5f5; /* example value */
+}
+```
+
+Shortened sample: the live page has more rules for the header border and the pager. The colors above are examples, not values from the page.
+
 ## Master-Detail Structure
 
 ### Basic Hierarchy with detailTemplate
@@ -599,6 +651,6 @@ async function fetchOrdersByEmployee(empId: number) {
 - ✅ Use `rowDataBound` to conditionally hide expand icons
 
 ### Hierarchy Limitations
-- Maximum 3-4 levels recommended for performance
+- The grid supports any number of child grid levels. The live page does not give a fixed limit.
 - Large datasets in all levels can impact performance
 - Deep nesting increases DOM size significantly

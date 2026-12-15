@@ -286,6 +286,13 @@ When you need help with DatePicker, guide to the appropriate reference:
 - Troubleshooting common validation issues
 - Best practices for date input
 
+#### Search Navigation
+📄 **Read:** [references/datepicker-search-navigation.md](references/datepicker-search-navigation.md)
+- `enableSearchNavigation` to open the popup and navigate to a typed date
+- `searchNavigationDelay` debounce (0 to 5000 ms, default 200)
+- `searchNavigating` (cancellable) and `searchNavigated` events
+- Parsing rules, out-of-range boundaries, Enter, Escape and Down Arrow behaviour
+
 ### Quick Start Example
 
 Here's a minimal working example to get started:
@@ -455,6 +462,7 @@ The Syncfusion EJ2 **DateTimePicker** combines date and time selection in a sing
 - 📄 Read: [references/datetimepicker-styling-and-customization.md](references/datetimepicker-styling-and-customization.md) — themes and cssClass usage
 - 📄 Read: [references/datetimepicker-advanced-features.md](references/datetimepicker-advanced-features.md) — masked input, strict mode, calendar modes, timezone handling
 - 📄 Read: [references/datetimepicker-accessibility.md](references/datetimepicker-accessibility.md) — keyboard and ARIA guidance
+- 📄 Read: [references/datetimepicker-search-navigation.md](references/datetimepicker-search-navigation.md) — type a date and time to navigate the calendar, `enableSearchNavigation`, `searchNavigating` and `searchNavigated` events
 
 ### Quick Start (TypeScript)
 
@@ -498,6 +506,7 @@ picker.appendTo('#datetimepicker');
 - Direct value binding: Set `value` property and listen to `change` event.
 - Range enforcement: Use `min`, `max` for dates, `minTime`/`maxTime` for times.
 - Masked input: Enable with `enableMask` and provide `maskPlaceholder`.
+- Search navigation: Enable with `enableSearchNavigation` so typing a date and time moves the calendar to it. The value changes only on commit. See [datetimepicker-search-navigation.md](references/datetimepicker-search-navigation.md).
 - Localization: Set `locale` property for culture-specific formatting.
 - Keyboard-first: Provide `keyConfigs` for custom shortcuts.
 

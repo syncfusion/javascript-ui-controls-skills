@@ -5,6 +5,7 @@
 - [Value Template](#value-template)
 - [Group Template](#group-template)
 - [Header & Footer Templates](#header--footer-templates)
+- [Summary Tag Template](#summary-tag-template)
 - [CSS Customization](#css-customization)
 - [Styling Examples](#styling-examples)
 - [Common Patterns](#common-patterns)
@@ -262,6 +263,114 @@ document.querySelector('.btn-select-all')?.addEventListener('click', () => {
   multiSelect.dataBind();
 });
 ```
+
+## Summary Tag Template
+
+The Summary Tag Template displays selected items as a formatted summary text in the input field instead of listing all selections individually. This is especially useful in CheckBox mode when working with large datasets and using the SelectAll option, as it significantly improves performance.
+
+The `summaryTagCount` property sets a threshold—when the number of selected items exceeds this threshold, the `summaryTagTemplate` displays a custom formatted text instead of individual items.
+
+### Property Defaults
+
+| Property | Type | Default | Purpose |
+|---|---|---|---|
+| `summaryTagCount` | `number` | `0` | Threshold that triggers summary template display |
+| `summaryTagTemplate` | `string` | `'${selectedCount} items selected'` | Customizable string template for displaying selected items in the input field |
+
+### Template Placeholder Properties
+
+The following placeholders are available for use in the summary template:
+
+| Placeholder | Description |
+|-------------|-------------|
+| `${selectedCount}` | Total count of currently selected items |
+| `${totalCount}` | Total number of items in the data source |
+
+### Basic Summary Tag Template
+
+Display a count of selected items when the threshold is exceeded:
+
+```typescript
+import { MultiSelect } from '@syncfusion/ej2-dropdowns';
+
+const employees = [
+  { id: '1', name: 'Alice Johnson' },
+  { id: '2', name: 'Bob Smith' },
+  { id: '3', name: 'Charlie Brown' },
+  { id: '4', name: 'Diana Prince' }
+  // ... more items
+];
+
+const multiSelect = new MultiSelect({
+  dataSource: employees,
+  fields: { text: 'name', value: 'id' },
+  mode: 'CheckBox',
+  summaryTagCount: 2,
+  summaryTagTemplate: `<span class="summary-tag">\${selectedCount} of \${totalCount} items selected</span>`,
+  placeholder: 'Select employees'
+});
+
+multiSelect.appendTo('#multiselect');
+```
+
+### Custom Formatted Summary
+
+Render a richer summary with styled badges:
+
+```typescript
+const multiSelect = new MultiSelect({
+  dataSource: employees,
+  fields: { text: 'name', value: 'id' },
+  mode: 'CheckBox',
+  summaryTagCount: 3,
+  summaryTagTemplate: `<div class="summary-wrapper">
+    <span class="summary-count">\${selectedCount}</span>
+    <span class="summary-divider">/</span>
+    <span class="summary-total">\${totalCount}</span>
+    <span class="summary-label">employees selected</span>
+  </div>`,
+  placeholder: 'Select employees'
+});
+```
+
+**CSS:**
+```css
+.summary-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: #e3f2fd;
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+
+.summary-count {
+  font-weight: 600;
+  color: #1565c0;
+}
+
+.summary-divider {
+  color: #90a4ae;
+}
+
+.summary-total {
+  color: #546e7a;
+}
+
+.summary-label {
+  color: #455a64;
+  margin-left: 4px;
+}
+```
+
+### Default Behavior (No Template Provided)
+
+When `summaryTagTemplate` and `summaryTagCount` are not provided, the Summary Tag Template feature is automatically enabled when records or preselected items exceed 1000, displaying a default summary format for better performance.
+
+### Limitations
+
+> **Note:** The Summary Tag Template feature only works in CheckBox mode because it has a built-in SelectAll option for bulk selection, which triggers the need for performance optimization. Other modes (Default, Box, Delimiter) don't support SelectAll and use different display formats, making template-based formatting unnecessary.
 
 ## CSS Customization
 

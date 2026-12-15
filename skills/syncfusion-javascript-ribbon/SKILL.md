@@ -82,6 +82,7 @@ The Syncfusion JavaScript Ribbon control is a hierarchical navigation component 
 - Enabling launcher icons
 - Group collapsible state and priority
 - Enabling group overflow popup
+- Overflow priority for items (`overflowPriority`, `RibbonOverflowPriority` values, overflow/restore order, group `priority` difference)
 - Minimized state (collapse/expand)
 - Showing/hiding layout switcher
 - Tab animation configurations

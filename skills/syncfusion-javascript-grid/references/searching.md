@@ -9,6 +9,8 @@ description: 'Search functionality in Syncfusion Grid: enable, configuration, op
 - [Enable Searching](#enable-searching)
 - [Search Configuration](#search-configuration)
 - [Multi-Column Search](#multi-column-search)
+- [Search Modes](#search-modes)
+- [Search Based on Column Formatting](#search-based-on-column-formatting)
 - [Search Methods](#search-methods)
 
 ## When to Use This Reference
@@ -117,6 +119,90 @@ const grid = new Grid({
 
 grid.appendTo('#grid');
 ```
+
+## Search Modes
+
+Search modes control when the grid runs a search.
+
+- **Default** (`searchSettings.mode: 'Default'`): the search runs only when the user presses Enter or clicks the search button.
+- **Immediate** (`searchSettings.mode: 'Immediate'`): the search runs while the user types. `searchSettings.immediateModeDelay` sets the wait in milliseconds before it runs.
+
+| Property | Accepted values | Behavior |
+|----------|-----------------|----------|
+| `searchSettings.mode` | `Default`, `Immediate` | Search waits for Enter, or runs while typing. |
+| `searchSettings.immediateModeDelay` | Number (ms) | Delay before the search runs in Immediate mode. |
+
+```ts
+import { Grid, Search, Toolbar } from '@syncfusion/ej2-grids';
+
+Grid.Inject(Search, Toolbar);
+
+const grid = new Grid({
+  dataSource: data,
+  toolbar: ['Search'],
+  searchSettings: { mode: 'Immediate', immediateModeDelay: 1500 },
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 120 },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 150 }
+  ]
+});
+grid.appendTo('#Grid');
+```
+
+The docs example switches the mode at runtime with a dropdown. Choosing Immediate sets `searchSettings.mode` to `Immediate` with a 1500 ms delay. Choosing Default sets it back to `Default`.
+
+Source: Syncfusion docs, Grid searching page, "Search Modes" section. The code above is a shortened version and has not been run.
+
+## Search Based on Column Formatting
+
+By default, search checks the raw value of each cell. To search what the user sees (the formatted value), use `grid.valueFormatterService.fromView` inside the `actionBegin` event. For each column, the code turns the search text into a raw value. It then adds a `contains` predicate for that column, joined with `or`. The docs run this with a short delay and cancel the default search.
+
+```ts
+import { Grid, Search, Toolbar, SearchEventArgs } from '@syncfusion/ej2-grids';
+import { Predicate, Query } from '@syncfusion/ej2-data';
+
+Grid.Inject(Search, Toolbar);
+
+let grid: Grid = new Grid({
+    dataSource: data,
+    toolbar: ['Search'],
+    columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 90 },
+        { field: 'CustomerID', headerText: 'Customer ID', width: 100 },
+        { field: 'Freight', headerText: 'Freight', textAlign: 'Right', format: 'C2', width: 80 },
+        { field: 'OrderDate', headerText: 'Order Date', textAlign: 'Right', format: 'yMd', width: 100 }
+    ],
+    actionBegin: function (args: SearchEventArgs) {
+        if (args.requestType == 'searching') {
+            args.cancel = true;
+            setTimeout(() => {
+                let columns = grid.getColumns();
+                let predicate = null;
+                for (let i = 0; i < columns.length; i++) {
+                    let val = grid.valueFormatterService.fromView(
+                        args.searchString,
+                        columns[i].getParser(),
+                        columns[i].type
+                    );
+                    if (val) {
+                        if (predicate == null) {
+                            predicate = new Predicate(columns[i].field, 'contains', val, true, true);
+                        } else {
+                            predicate = predicate.or(columns[i].field, 'contains', val, true, true);
+                        }
+                    }
+                }
+                grid.query = new Query().where(predicate);
+            }, 200);
+        }
+    }
+});
+grid.appendTo('#Grid');
+```
+
+The docs also set `keyPressed` to clear the search when Enter is pressed on an empty box. That code is left out here. The sample is shortened and has not been run.
+
+Source: Syncfusion docs, Grid searching page, "Perform search based on column formatting" section.
 
 ## Search Methods
 

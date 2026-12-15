@@ -8,13 +8,16 @@ description: 'Data adaptors in Syncfusion Grid: URL/REST, ODataV4, WebAPI, WebMe
 ## Table of Contents
 - [Overview](#overview)
 - [URL Adaptor](#url-adaptor)
+  - [URL Query Parameters](#url-query-parameters)
 - [OData Adaptor](#odata-adaptor)
 - [WebAPI Adaptor](#webapi-adaptor)
 - [WebMethod Adaptor](#webmethod-adaptor)
 - [RemoteSave Adaptor](#remotesave-adaptor)
+  - [Separate Read/Write Endpoints](#separate-readwrite-endpoints)
 - [Custom Adaptor](#custom-adaptor)
 - [GraphQL Adaptor](#graphql-adaptor)
-- [Adaptor Selection Guide](#adaptor-selection-guide)
+  - [GraphQL with Mutations](#graphql-with-mutations)
+- [Supported Adaptors](#supported-adaptors)
 
 ## When to Use This Reference
 
@@ -22,13 +25,22 @@ description: 'Data adaptors in Syncfusion Grid: URL/REST, ODataV4, WebAPI, WebMe
 - Integrate with OData services (SharePoint, Azure)
 - Configure grid for ASP.NET WebAPI services
 - Support legacy ASMX Web Services with WebMethod adaptor
-- Implement CQRS patterns with RemoteSave adaptor
+- Keep sorting, filtering and paging in the browser with RemoteSave adaptor
 - Build custom adaptors for proprietary APIs
 - Query GraphQL endpoints
 
 ---
 
 ## Overview
+
+`DataManager` handles all CRUD calls and sends edits to the server. Pick the adaptor that matches the server:
+
+- `UrlAdaptor`: base adaptor for custom API services. Results come back as `{ result, count }`.
+- `ODataV4Adaptor`: OData V4 services.
+- `WebApiAdaptor`: Web APIs with OData endpoints. It extends `ODataAdaptor`.
+- `RemoteSaveAdaptor`: sorting, filtering, searching and paging run on the client. Only insert, update and remove go to the server.
+- `WebMethodAdaptor`: data from web methods. Query parameters are sent inside an object named `value`.
+- `GraphQLAdaptor`: GraphQL servers, with CRUD support.
 
 The Syncfusion Grid supports multiple data adaptors to connect with various backend services. Each adaptor handles a specific API pattern or communication protocol.
 
@@ -39,7 +51,7 @@ The Syncfusion Grid supports multiple data adaptors to connect with various back
 | OData | ODataV4 Services | SharePoint, Azure, standard OData |
 | WebAPI | ASP.NET WebAPI | Modern ASP.NET REST services |
 | WebMethod | ASMX Services | Legacy ASP.NET Framework |
-| RemoteSave | Separate Read/Write | CQRS, microservices |
+| RemoteSave | Client-side query, server-side CRUD | Read once, save edits to server |
 | Custom | Any Backend | Proprietary APIs, special handling |
 | GraphQL | GraphQL Endpoints | Modern graph query APIs |
 
@@ -50,7 +62,8 @@ The Syncfusion Grid supports multiple data adaptors to connect with various back
 ### Basic URL Adaptor Setup
 
 ```ts
-import { Grid, DataManager, UrlAdaptor, Page, Sort, Filter } from '@syncfusion/ej2-grids';
+import { Grid, Page, Sort, Filter } from '@syncfusion/ej2-grids';
+import { DataManager, UrlAdaptor } from '@syncfusion/ej2-data';
 
 Grid.Inject(Page, Sort, Filter);
 
@@ -74,12 +87,38 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
+### URL Adaptor Request and Response
+
+`UrlAdaptor` is the base adaptor for custom API services. The server handles data and CRUD logic. Searching, filtering, sorting and paging details are sent to the server in the request body (a `DataManagerRequest`). The server applies them. It must return the data in this shape:
+
+```json
+{ "result": [ ... ], "count": 830 }
+```
+
+Install `@syncfusion/ej2-data`. Import `DataManager` and the adaptors from it. Mark the key column with `isPrimaryKey: true` for CRUD.
+
 ### URL Query Parameters
 
-The URL adaptor automatically generates OData-style query parameters:
+The URL adaptor sends the grid state to the server. Paging, sorting, filtering and searching are part of the request. The live docs read these values on the server from a `DataManagerRequest` object. The fields used in the live samples are `Search`, `Where`, `Sorted`, `Skip` and `Take`.
 
-```
-GET /orders?$skip=0&$top=12&$orderby=OrderDate desc&$filter=CustomerName eq 'VINET'
+Live docs differ: the older text showed OData-style `$skip`, `$top` and `$filter` values in the URL. The live docs do not show that URL format. Use the `DataManagerRequest` fields on the server.
+
+```ts
+const grid = new Grid({
+  dataSource: new DataManager({
+    url: 'url',
+    adaptor: new UrlAdaptor()
+  }),
+  allowPaging: true,
+  allowSorting: true,
+  allowFiltering: true,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 100 },
+    { field: 'CustomerName', headerText: 'Customer', width: 150 }
+  ]
+});
+
+grid.appendTo('#grid');
 ```
 
 ### URL CRUD Operations
@@ -154,12 +193,13 @@ const grid = new Grid({
 ### Basic OData Setup
 
 ```ts
-import { Grid, DataManager, ODataAdaptor, Page, Sort, Filter } from '@syncfusion/ej2-grids';
+import { Grid, Page, Sort, Filter } from '@syncfusion/ej2-grids';
+import { DataManager, ODataV4Adaptor } from '@syncfusion/ej2-data';
 
 const grid = new Grid({
   dataSource: new DataManager({
-    url: 'ur;',
-    adaptor: new ODataAdaptor('ODataV4')
+    url: 'url',
+    adaptor: new ODataV4Adaptor()
   }),
   columns: [
     { field: 'CustomerID', headerText: 'Customer ID', width: 100 },
@@ -193,8 +233,8 @@ The OData adaptor builds V4 compliant queries:
 ### OData Complex Filtering
 
 ```ts
-// Date range
-const query = "OrderDate ge datetime'2024-01-01' and OrderDate le datetime'2024-12-31'";
+// Date range (OData V4 uses bare ISO 8601 date-time values, not datetime'...')
+const query = "OrderDate ge 2024-01-01T00:00:00Z and OrderDate le 2024-12-31T23:59:59Z";
 
 // Multiple conditions
 const query = "(CustomerName eq 'VINET' or CustomerName eq 'TOMSP') and Freight gt 20";
@@ -206,13 +246,30 @@ const query = "tolower(ContactName) eq 'john doe'";
 const query = "ShippedDate eq null";
 ```
 
+### OData Server Setup
+
+The docs set up the OData endpoint in ASP.NET Core. Register the entity set and call `AddRouteComponents`. Add `Filter()`, `OrderBy()` or `SetMaxTop()` to the options when you need them:
+
+```csharp
+var modelBuilder = new ODataConventionModelBuilder();
+modelBuilder.EntitySet<OrdersDetails>("Orders");
+
+builder.Services.AddControllers().AddOData(
+    options => options
+        .Count()
+        .Filter()
+        .AddRouteComponents("odata", modelBuilder.GetEdmModel()));
+```
+
 ### OData Navigation Properties
+
+Use `expand` to load related data with the order rows. Use the navigation property name in the column field. Not verified against the live docs.
 
 ```ts
 const grid = new Grid({
   dataSource: new DataManager({
     url: 'url',
-    adaptor: new ODataAdaptor('ODataV4'),
+    adaptor: new ODataV4Adaptor(),
     expand: 'Customer'  // Include related Customer data
   }),
   columns: [
@@ -230,8 +287,11 @@ grid.appendTo('#grid');
 
 ### WebAPI Integration
 
+`WebApiAdaptor` extends `ODataAdaptor`. It is for Web APIs built with OData endpoints.
+
 ```ts
-import { Grid, DataManager, WebApiAdaptor, Edit, Toolbar } from '@syncfusion/ej2-grids';
+import { Grid, Edit, Toolbar } from '@syncfusion/ej2-grids';
+import { DataManager, WebApiAdaptor } from '@syncfusion/ej2-data';
 
 Grid.Inject(Edit, Toolbar);
 
@@ -241,6 +301,7 @@ const grid = new Grid({
     insertUrl: 'url/insert',
     updateUrl: 'url/update',
     removeUrl: 'url/delete',
+    adaptor: new WebApiAdaptor()
   }),
   columns: [
     { field: 'OrderID', headerText: 'Order ID', width: 100, isPrimaryKey: true },
@@ -270,13 +331,21 @@ grid.appendTo('#grid');
 
 ### WebAPI Response Format
 
+The controller returns `Items` (the rows) and `Count` (the total). The docs show this C# shape:
+
+```csharp
+return new { Items = data, Count = data.Count() };
+```
+
+The JSON the grid receives looks like this:
+
 ```json
 {
-  "result": [
+  "Items": [
     { "OrderID": 10248, "CustomerName": "VINET", "Freight": 32.38 },
     { "OrderID": 10249, "CustomerName": "TOMSP", "Freight": 11.61 }
   ],
-  "count": 830
+  "Count": 830
 }
 ```
 
@@ -308,22 +377,22 @@ grid.appendTo('#grid');
 ### ASMX Web Service Integration
 
 ```ts
-import { Grid, DataManager, WebMethodAdaptor } from '@syncfusion/ej2-grids';
+import { Grid } from '@syncfusion/ej2-grids';
+import { DataManager, WebMethodAdaptor } from '@syncfusion/ej2-data';
+
+const data: DataManager = new DataManager({
+  url: 'https://localhost:xxxx/api/Grid', // Here xxxx represents the port number.
+  adaptor: new WebMethodAdaptor()
+});
 
 const grid = new Grid({
-  dataSource: new DataManager({
-    url: 'url',
-    adaptor: new WebMethodAdaptor(),
-    methodName: 'GetOrders'
-  }),
+  dataSource: data,
   columns: [
-    { field: 'OrderID', headerText: 'Order ID', width: 100 },
-    { field: 'CustomerName', headerText: 'Customer', width: 150 },
-    { field: 'OrderDate', headerText: 'Date', width: 130, type: 'date' },
-    { field: 'Freight', headerText: 'Freight', width: 100 }
-  ],
-  allowPaging: true,
-  pageSettings: { pageSize: 12 }
+    { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120, isPrimaryKey: true, type: 'number' },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 140, type: 'string' },
+    { field: 'ShipCity', headerText: 'ShipCity', width: 140 },
+    { field: 'ShipCountry', headerText: 'ShipCountry', width: 140 }
+  ]
 });
 
 grid.appendTo('#grid');
@@ -331,47 +400,31 @@ grid.appendTo('#grid');
 
 ### C# WebMethod Implementation
 
+The docs read the query from a `value` object. Each DataManager property, such as `requiresCounts`, `skip`, `take`, `sorted` and `where`, sits inside it. The docs map it to a class property like this (shortened; the class wrapper is omitted):
+
 ```csharp
-[WebService(Namespace = "example.com/")]
-public class OrderService : System.Web.Services.WebService {
-    
-    [WebMethod]
-    public List<Order> GetOrders(int? skip, int? take, string sortBy) {
-        List<Order> allOrders = GetAllOrders();
-        
-        // Apply paging
-        if (skip.HasValue && take.HasValue) {
-            allOrders = allOrders.Skip(skip.Value).Take(take.Value).ToList();
-        }
-        
-        return allOrders;
-    }
+public required DataManagerRequest Value { get; set; }
+```
 
-    [WebMethod]
-    public void InsertOrder(Order newOrder) {
-        using (OrderContext context = new OrderContext()) {
-            context.Orders.Add(newOrder);
-            context.SaveChanges();
-        }
-    }
-}
+The method returns `result` and `count`, as the docs show:
 
-public class Order {
-    public int OrderID { get; set; }
-    public string CustomerName { get; set; }
-    public DateTime OrderDate { get; set; }
-    public decimal Freight { get; set; }
-}
+```csharp
+// Get the total records count
+int totalRecordsCount = DataSource.Count();
+return new { result = DataSource, count = totalRecordsCount };
 ```
 
 ### WebMethod Response Format
 
-ASMX returns JSON with dates as `/Date(ticks)/`:
+The response is an object with `result` (the rows) and `count` (the total):
 
 ```json
-[
-  { "OrderID": 10248, "CustomerName": "VINET", "OrderDate": "/Date(835478400000)/", "Freight": 32.38 }
-]
+{
+  "result": [
+    { "OrderID": 10248, "CustomerID": "VINET", "ShipCity": "Reims", "ShipCountry": "France" }
+  ],
+  "count": 830
+}
 ```
 
 ### WebMethod with CRUD
@@ -379,15 +432,13 @@ ASMX returns JSON with dates as `/Date(ticks)/`:
 ```ts
 const grid = new Grid({
   dataSource: new DataManager({
-    url: 'url',
-    adaptor: new WebMethodAdaptor(),
-    methodName: 'GetOrders',
-    insertUrl: 'InsertOrder',
-    updateUrl: 'UpdateOrder',
-    removeUrl: 'DeleteOrder'
+    url: 'https://localhost:xxxx/api/Grid', // Here xxxx represents the port number.
+    insertUrl: 'https://localhost:xxxx/api/Grid/Insert',
+    updateUrl: 'https://localhost:xxxx/api/Grid/Update',
+    removeUrl: 'https://localhost:xxxx/api/Grid/Remove',
+    adaptor: new WebMethodAdaptor()
   }),
   editSettings: {
-    mode: 'Dialog',
     allowEditing: true,
     allowAdding: true,
     allowDeleting: true
@@ -402,10 +453,57 @@ grid.appendTo('#grid');
 
 ## RemoteSave Adaptor
 
-### Separate Read/Write Endpoints
+### RemoteSave Read and CRUD Endpoints
+
+The docs load the rows from a read endpoint. They pass them to `DataManager` as `json`. Insert, update and remove go to the URLs you set. Sorting, filtering, searching and paging run in the browser:
 
 ```ts
-import { Grid, DataManager, RemoteSaveAdaptor } from '@syncfusion/ej2-grids';
+import { Grid, Edit, Toolbar, Sort, Filter, Page } from '@syncfusion/ej2-grids';
+import { DataManager, RemoteSaveAdaptor } from '@syncfusion/ej2-data';
+
+Grid.Inject(Edit, Toolbar, Sort, Filter, Page);
+
+fetch('https://localhost:xxxx/api/Orders') // Here xxxx represents the port number.
+  .then(response => response.json())
+  .then(jsonValue => {
+    const data = new DataManager({
+      json: jsonValue,
+      insertUrl: 'https://localhost:xxxx/api/Orders/Insert',
+      updateUrl: 'https://localhost:xxxx/api/Orders/Update',
+      removeUrl: 'https://localhost:xxxx/api/Orders/Remove',
+      adaptor: new RemoteSaveAdaptor()
+    });
+
+    const grid = new Grid({
+      dataSource: data,
+      allowPaging: true,
+      allowFiltering: true,
+      allowSorting: true,
+      toolbar: ['Add', 'Edit', 'Update', 'Delete', 'Cancel', 'Search'],
+      editSettings: { allowAdding: true, allowDeleting: true, allowEditing: true },
+      columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120, isPrimaryKey: true, type: 'number' },
+        { field: 'CustomerID', headerText: 'Customer ID', width: 140, type: 'string' },
+        { field: 'ShipCity', headerText: 'ShipCity', width: 140 },
+        { field: 'ShipCountry', headerText: 'ShipCountry', width: 140 }
+      ]
+    });
+
+    grid.appendTo('#Grid');
+  });
+```
+
+### Separate Read/Write Endpoints
+
+This is the same pattern as RemoteSave Read and CRUD Endpoints above. The read URL is set in `url`. Insert, update and remove each use their own URL. The grid runs sorting, filtering and paging on the client. Only the CRUD calls go to the server.
+
+This sample uses the Dialog edit form. Import `DataManager` and `RemoteSaveAdaptor` from `@syncfusion/ej2-data`, not from `@syncfusion/ej2-grids`.
+
+```ts
+import { Grid, Edit, Toolbar } from '@syncfusion/ej2-grids';
+import { DataManager, RemoteSaveAdaptor } from '@syncfusion/ej2-data';
+
+Grid.Inject(Edit, Toolbar);
 
 const grid = new Grid({
   dataSource: new DataManager({
@@ -434,19 +532,19 @@ grid.appendTo('#grid');
 
 ### RemoteSave with Different Authentication
 
+Use a different token for the query and command endpoints. Override `beforeSend` to set the headers. The live docs use `request.headers.set` in `beforeSend`.
+
 ```ts
 class CQRSAdaptor extends RemoteSaveAdaptor {
-  send(request: any) {
-    request.headers = request.headers || {};
-    
+  beforeSend(dm: DataManager, request: Request, settings?: any) {
     if (request.url.includes('query')) {
-      request.headers['Authorization'] = `send_token`;
+      request.headers.set('Authorization', `send_token`);
     } else {
-      request.headers['Authorization'] = `send_token`;
-      request.headers['X-Command-Version'] = 'v2';
+      request.headers.set('Authorization', `send_token`);
+      request.headers.set('X-Command-Version', 'v2');
     }
-    
-    return super.send(request);
+
+    super.beforeSend(dm, request, settings);
   }
 }
 
@@ -468,6 +566,14 @@ const grid = new Grid({
 
 ### Basic Custom Adaptor
 
+A custom adaptor extends `ODataV4Adaptor`. It overrides three methods:
+
+- `processQuery`: sets the URL and adds extra parameters to the query.
+- `beforeSend`: adds headers, such as `Authorization`, before the request is sent.
+- `processResponse`: changes the response before the grid uses it.
+
+The docs example is shortened below. It adds a serial number (`SNo`) to each row:
+
 > ⚠️ Security Note
 > The following example is for illustration only.
 > Applications must not directly fetch or trust third‑party API responses.
@@ -475,78 +581,89 @@ const grid = new Grid({
 > before being supplied to DataManager.
 
 ```ts
-class CustomDataAdaptor extends DataManager {
-  constructor() {
-    super();
-    this.url = null;
-  }
+import { DataManager, ODataV4Adaptor, Query } from '@syncfusion/ej2-data';
+import { setValue } from '@syncfusion/ej2-base';
 
-  update(dataManager: DataManager, record: any) {
-    // Custom update logic
-    return fetch('url', {
-      method: 'PUT'
-    }).then(response => response.json());
-  }
+export class CustomAdaptor extends ODataV4Adaptor {
+    public override processQuery(dm: any, query: any): Object {
+        dm.dataSource.url = 'https://localhost:xxxx/odata/orders'; // Here xxxx represents the port number.
+        query.addParams('Syncfusion Grid', 'true'); // Add the additional parameter.
+        return super.processQuery.apply(this, arguments as any);
+    }
 
-  insert(dataManager: DataManager, record: any) {
-    // Custom insert logic
-    return fetch('url', {
-      method: 'POST'
-      body: JSON.stringify(record)
-    }).then(response => response.json());
-  }
+    public override beforeSend(dm: any, request: any, settings: any): void {
+        request.headers.set('Authorization', `true`);
+        super.beforeSend(dm, request, settings);
+    }
 
-  remove(dataManager: DataManager, keyField: string, value: any) {
-    // Custom delete logic
-    return fetch(`url/${value}`, {
-      method: 'DELETE'
-    }).then(response => response.json());
-  }
+    public override processResponse() {
+        let i = 0;
+        const original: any = super.processResponse.apply(this, arguments as any);
+        // Adding serial number.
+        if (original.result) {
+            original.result.forEach((item: any) => setValue('SNo', ++i, item));
+        }
+        return original;
+    }
 }
-
-const grid = new Grid({
-  dataSource: new CustomDataAdaptor(),
-  columns: [...]
-});
 ```
+
+Use the adaptor in the grid. The docs set `isPrimaryKey` on the key column and turn on the edit toolbar:
+
+```ts
+let data: DataManager = new DataManager({
+    url: 'https://localhost:xxxx/odata/Orders', // Here xxxx represents the port number.
+    adaptor: new CustomAdaptor()
+});
+
+let grid: Grid = new Grid({
+    dataSource: data,
+    allowPaging: true,
+    allowSorting: true,
+    allowFiltering: true,
+    toolbar: ['Add', 'Edit', 'Update', 'Delete', 'Cancel', 'Search'],
+    editSettings: { allowAdding: true, allowDeleting: true, allowEditing: true },
+    columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120, isPrimaryKey: true, type: 'number' },
+        { field: 'CustomerID', width: 140, headerText: 'Customer ID', type: 'string' },
+        { field: 'EmployeeID', headerText: 'Employee ID', width: 140 },
+        { field: 'ShipCountry', headerText: 'ShipCountry', width: 140 }
+    ]
+});
+
+grid.appendTo('#Grid');
+```
+
+The server must support the OData query options the grid sends. For filtering and search, the docs add `.Filter()` to the OData options on the server.
+
+> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted Grid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
 
 ### Custom Adaptor with Authentication
 
-> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted TreeGrid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
-
-> ⚠️ Security Note
-> The following example is for illustration only.
-> Applications must not directly fetch or trust third‑party API responses.
-> All external data must be validated, sanitized, and constrained
-> before being supplied to DataManager.
+Set the auth headers in `beforeSend`, before each request is sent. The live docs use this hook for tokens.
 
 ```ts
 class AuthenticatedCustomAdaptor extends CustomDataAdaptor {
-  private getHeaders() {
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': `send_token`,
-      'X-User-ID': getCurrentUserId()
-    };
-  }
-
-  insert(dataManager: DataManager, record: any) {
-    return fetch('url', {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(record)
-    }).then(response => response.json());
+  beforeSend(dm: DataManager, request: Request, settings?: any) {
+    request.headers.set('Authorization', `send_token`);
+    request.headers.set('X-User-ID', getCurrentUserId());
+    super.beforeSend(dm, request, settings);
   }
 }
 
 const grid = new Grid({
-  dataSource: new AuthenticatedCustomAdaptor(),
+  dataSource: new DataManager({
+    url: 'url',
+    adaptor: new AuthenticatedCustomAdaptor()
+  }),
   columns: [...]
 });
 ```
 
 ### Custom Adaptor with Caching
 
+The live docs cache pages with the `enableCache` option of `DataManager`. The cache is cleared when sorting, filtering, grouping, searching or CRUD runs. Do not hand-write a cache in the adaptor.
+
 > ⚠️ Security Note
 > The following example is for illustration only.
 > Applications must not directly fetch or trust third‑party API responses.
@@ -554,28 +671,14 @@ const grid = new Grid({
 > before being supplied to DataManager.
 
 ```ts
-class CachedCustomAdaptor extends CustomDataAdaptor {
-  private cache = new Map();
-  private cacheExpiry = 5 * 60 * 1000; // 5 minutes
-
-  read(dataManager: DataManager) {
-    const cacheKey = 'orders_' + JSON.stringify(dataManager.query);
-    
-    if (this.cache.has(cacheKey)) {
-      const cachedData = this.cache.get(cacheKey);
-      if (Date.now() - cachedData.timestamp < this.cacheExpiry) {
-        return Promise.resolve(cachedData.data);
-      }
-    }
-
-    return fetch('url')
-      .then(response => response.json())
-      .then(data => {
-        this.cache.set(cacheKey, { data, timestamp: Date.now() });
-        return data;
-      });
-  }
-}
+const grid = new Grid({
+  dataSource: new DataManager({
+    url: 'url',
+    adaptor: new ODataV4Adaptor(),
+    enableCache: true // Enables caching to prevent repeated HTTP requests.
+  }),
+  columns: [...]
+});
 ```
 
 ---
@@ -584,91 +687,81 @@ class CachedCustomAdaptor extends CustomDataAdaptor {
 
 ### GraphQL Setup
 
-```ts
-import { Grid, DataManager, GraphQLAdaptor } from '@syncfusion/ej2-grids';
+`GraphQLAdaptor` extends `UrlAdaptor`. The `response` option tells the grid where to find `result` and `count` in the GraphQL response. The query takes the `DataManager` state as an argument. The docs example is shortened:
 
-const grid = new Grid({
-  dataSource: new DataManager({
-    url: 'url',
-    adaptor: new GraphQLAdaptor({
-      query: `
-        query GetOrders($skip: Int!, $take: Int!) {
-          orders(skip: $skip, take: $take) {
-            items {
-              id
-              customerName
-              orderDate
-              freight
-            }
-            totalCount
-          }
+```ts
+import { Grid } from '@syncfusion/ej2-grids';
+import { DataManager, GraphQLAdaptor } from '@syncfusion/ej2-data';
+
+let data: DataManager = new DataManager({
+  url: 'http://localhost:xxxx', // Here xxxx represents the port number.
+  adaptor: new GraphQLAdaptor({
+    response: {
+      result: 'getOrders.result',
+      count: 'getOrders.count'
+    },
+    query: `query getOrders($datamanager: DataManager) {
+      getOrders(datamanager: $datamanager) {
+        count,
+        result {
+          OrderID, CustomerID, ShipCity, ShipCountry
         }
-      `
-    })
-  }),
-  columns: [
-    { field: 'id', headerText: 'Order ID', width: 100 },
-    { field: 'customerName', headerText: 'Customer', width: 150 },
-    { field: 'orderDate', headerText: 'Date', width: 130 },
-    { field: 'freight', headerText: 'Freight', width: 100 }
-  ],
-  allowPaging: true,
-  pageSettings: { pageSize: 10 }
+      }
+    }`
+  })
 });
 
-grid.appendTo('#grid');
+let grid: Grid = new Grid({
+  dataSource: data,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 120, isPrimaryKey: true, type: 'number' },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 140, type: 'string' },
+    { field: 'ShipCity', headerText: 'Ship City', width: 140 },
+    { field: 'ShipCountry', headerText: 'Ship Country', width: 140 }
+  ]
+});
+
+grid.appendTo('#Grid');
 ```
 
-### GraphQL with Mutations
+### GraphQL CRUD with getMutation
+
+For insert, update and delete, set the `getMutation` option. It receives the action name (`insert`, `update` or `delete`) and returns the mutation text. The docs show this for delete:
 
 ```ts
-const grid = new Grid({
-  dataSource: new DataManager({
-    url: 'url',
-    adaptor: new GraphQLAdaptor({
-      query: `query GetOrders { orders { id, customerName, freight } }`,
-      mutations: {
-        createOrder: `
-          mutation CreateOrder($input: OrderInput!) {
-            createOrder(input: $input) {
-              id
-              customerName
-              freight
-            }
-          }
-        `,
-        updateOrder: `
-          mutation UpdateOrder($id: ID!, $input: OrderInput!) {
-            updateOrder(id: $id, input: $input) {
-              id
-              customerName
-              freight
-            }
-          }
-        `,
-        deleteOrder: `
-          mutation DeleteOrder($id: ID!) {
-            deleteOrder(id: $id) {
-              success
-            }
-          }
-        `
-      }
-    })
-  }),
-  editSettings: {
-    mode: 'Dialog',
-    allowEditing: true,
-    allowAdding: true,
-    allowDeleting: true
-  },
-  columns: [...]
-});
+getMutation: function (action: string) {
+  if (action === 'delete') {
+    return `mutation RemoveOrderMutation($key: Int!, $keyColumn: String, $value: OrderInput){
+      deleteOrder(key: $key, keyColumn: $keyColumn, value: $value) {
+        OrderID, CustomerID, Freight, ShipCity, ShipCountry
+      }}`;
+  }
+}
+```
 
-grid.appendTo('#grid');
+The docs also show the insert and update mutations. Each one takes `$value` (and `$key` and `$keyColumn` for update). Set `isPrimaryKey: true` on the key column so the grid can run CRUD.
+### GraphQL with Mutations
+
+The full insert and delete samples are in GraphQL CRUD with getMutation above. This section adds the update case.
+
+Live docs differ: the older text used a `mutations` object on `GraphQLAdaptor`. The live docs do not show that option. They use the `getMutation` function instead. It returns the mutation text for each action (`insert`, `update` or `delete`).
+
+The live docs describe the update mutation as taking three arguments: `key` (the key value), `keyColumn` (the name of the key column) and `value` (the changed row). Set `isPrimaryKey: true` on the key column.
+
+```ts
+getMutation: function (action: string) {
+  if (action === 'update') {
+    return `mutation UpdateOrderMutation($key: Int!, $keyColumn: String, $value: OrderInput){
+    updateOrder(key: $key, keyColumn: $keyColumn, value: $value){
+    OrderID, CustomerID, Freight, ShipCity, ShipCountry
+    }}`;
+  }
+}
 ```
 
 ### GraphQL with Variables
+
+Pass the paging and filter values to the query as variables. The `getVariables` option builds them from the `DataManager` state. Not verified against the live docs.
 
 ```ts
 const gridAdaptor = new GraphQLAdaptor({

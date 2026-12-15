@@ -7,9 +7,17 @@ description: 'State management in Syncfusion Grid: save, restore, persistence, l
 
 ## Table of Contents
 - [Overview](#overview)
+- [What Gets Persisted](#what-gets-persisted)
 - [Save and Restore State](#save-and-restore-state)
+  - [Get/Set localStorage Directly](#getset-localstorage-directly)
+  - [Maintain Custom Query with Persistence](#maintain-custom-query-with-persistence)
 - [Restore Initial Grid State](#restore-initial-grid-state)
+  - [By Clearing localStorage](#by-clearing-localstorage)
+  - [By Changing Component ID](#by-changing-component-id)
+- [Restore to a Specific State Version](#restore-to-a-specific-state-version)
+- [Observable Binding with State Persistence](#observable-binding-with-state-persistence)
 - [Prevent Columns from Persisting](#prevent-columns-from-persisting)
+- [Add a New Column to Persisted Columns](#add-a-new-column-to-persisted-columns)
 - [Persist Column Template and Header Text](#persist-column-template-and-header-text)
 
 ## When to Use This Reference
@@ -58,7 +66,7 @@ grid.appendTo('#grid');
 
 ## Save and Restore State
 
-> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted TreeGrid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
+> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted Grid state. State persistence is safe for **UI state only** (page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
 
 
 Use `getPersistData()` to get the current grid state as a JSON string, and `setProperties()` to restore it.
@@ -119,7 +127,7 @@ document.getElementById('restoreBtn')?.addEventListener('click', restoreState);
 ### Get/Set localStorage Directly
 
 
-> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted TreeGrid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
+> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted Grid state. State persistence is safe for **UI state only** (page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
 
 
 ```ts
@@ -166,7 +174,7 @@ gridInstance = grid;
 
 ### By Clearing localStorage
 
-> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted TreeGrid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
+> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted Grid state. State persistence is safe for **UI state only** (page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
 
 ```ts
 function restoreToInitial() {
@@ -179,58 +187,219 @@ function restoreToInitial() {
 
 ### By Changing Component ID
 
-Changing the component's `id` causes the grid to treat itself as a new instance and revert to default settings:
+Changing the component's `id` makes the grid use a new storage key. The grid then starts with default settings. The live sample sets `element` in the constructor, changes the id on click, and reloads the page:
 
 ```ts
+let gridId = 'OrderDetails';
+
+let grid: Grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  allowFiltering: true,
+  enablePersistence: true,
+  element: gridId,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 120 },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 150 }
+  ]
+});
+grid.appendTo('#Grid');
+
 function restoreToInitial() {
-  gridInstance.id = 'OrderDetails' + Math.floor(Math.random() * 10);
+  gridId = 'OrderDetails' + Math.floor(Math.random() * 10);
+  grid.element.id = gridId;
   location.reload();
 }
 ```
 
 ---
 
-## Prevent Columns from Persisting
+## Restore to a Specific State Version
 
-To exclude specific properties (e.g., columns) from being persisted, use the `beforeExcelExport` event or manipulate the persistence data:
+Version-based persistence keeps several saved states for one grid. Each state has its own version name.
+
+1. Import `enableVersionBasedPersistence` from `@syncfusion/ej2-base` and call it with `true`.
+2. Set `enablePersistence: true` and an initial `ej2StatePersistenceVersion` on the grid.
+3. On a button click, set `grid.ej2StatePersistenceVersion` to the target version.
+4. If a saved state exists for that version, call `setProperties` with it. If not, save the current state with `getPersistData()`.
+
+Shortened from the live sample:
 
 ```ts
-import { Grid, Page } from '@syncfusion/ej2-grids';
+import { Grid, Filter, Page, Group, Sort, Reorder } from '@syncfusion/ej2-grids';
+import { data } from './datasource.ts';
+import { enableVersionBasedPersistence } from '@syncfusion/ej2-base';
+
+Grid.Inject(Filter, Page, Group, Sort, Reorder);
+enableVersionBasedPersistence(true);
+
+let grid: Grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  allowFiltering: true,
+  allowSorting: true,
+  allowReordering: true,
+  allowGrouping: true,
+  enablePersistence: true,
+  ej2StatePersistenceVersion: 'v.0',
+  height: 315,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120 },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 150 },
+    { field: 'ShipCity', headerText: 'Ship City', width: 150 },
+    { field: 'ShipName', headerText: 'Ship Name', width: 150 }
+  ]
+});
+grid.appendTo('#Grid');
+
+function clickHandler(version: string) {
+  grid.ej2StatePersistenceVersion = version;
+  let persistedGridSettings = window.localStorage.getItem('gridOrderDetails' + grid.ej2StatePersistenceVersion);
+  if (persistedGridSettings) {
+    grid.setProperties(JSON.parse(persistedGridSettings));
+  } else {
+    let gridData = grid.getPersistData();
+    window.localStorage.setItem('gridOrderDetails' + grid.ej2StatePersistenceVersion, gridData);
+  }
+}
+// Call clickHandler('v.1'), clickHandler('v.2'), or clickHandler('v.3') from three buttons.
+```
+
+The storage key is the grid name, the grid id, and the version. For example, `gridOrderDetailsv.1`.
+
+## Observable Binding with State Persistence
+
+Use this pattern when the grid binds to an observable or async data source, such as a web service. The initial query is not sent to the service on its own. Your code must send it.
+
+The steps are:
+
+1. In the `created` event, get the query with `grid.getDataModule().generateQuery()`.
+2. Convert the query to a state object with `getStateEventArgument(query)`.
+3. Send the state to your service. Use the `dataStateChange` event for later changes.
+
+The live sample uses an OData Northwind service. The service code is in a separate file (`order-service.ts`). It builds the `$skip`, `$top`, `$orderby`, and `$filter` parts from the state.
+
+Shortened from the live sample:
+
+```ts
+import { Grid, Page, Sort, Filter, Group, DataStateChangeEventArgs, getStateEventArgument } from '@syncfusion/ej2-grids';
+import { getData } from './order-service.ts';
+
+Grid.Inject(Page, Sort, Filter, Group);
+
+let grid: Grid = new Grid({
+    height: '100%',
+    enablePersistence: true,
+    allowPaging: true,
+    pageSettings: { pageSize: 12, currentPage: 2 },
+    allowSorting: true,
+    sortSettings: {
+      columns: [{ field: 'OrderID', direction: 'Descending' }]
+    },
+    allowFiltering: true,
+    allowGrouping: true,
+    groupSettings: { columns: ['ShipCity'] },
+    columns: [
+      { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 130 },
+      { field: 'CustomerID', headerText: 'Customer ID', width: 150 },
+      { field: 'ShipName', headerText: 'Ship Name', width: 200 },
+      { field: 'ShipCity', headerText: 'Ship City', width: 150 }
+    ],
+    created: created,
+    dataStateChange: dataStateChange
+});
+grid.appendTo('#Grid');
+
+function created() {
+  const query = grid.getDataModule().generateQuery();  // Initial query from the data module
+  const state = getStateEventArgument(query);           // Current state from the query
+  dataStateChange(state);                               // Send the state to the service
+}
+
+function dataStateChange(state: DataStateChangeEventArgs) {
+  getData(state).then((data) => (grid.dataSource = data));
+}
+```
+
+The `getData` function in `order-service.ts` returns `{ result, count }`. The `count` value must come from the server total (for example, `@odata.count`).
+
+## Prevent Columns from Persisting
+
+With `enablePersistence`, the Grid saves `columns` along with paging, sorting, filtering, and grouping. To stop columns from being saved, override the `addOnPersist` method in the `dataBound` event. Remove `"columns"` from the key list.
+
+Shortened from the live sample:
+
+```ts
+import { Grid, Page, Column } from '@syncfusion/ej2-grids';
+import { data } from './datasource.ts';
 
 Grid.Inject(Page);
 
-let gridInstance: Grid;
-
-const grid = new Grid({
-  id: 'Grid',
-  dataSource: data,
-  columns: [
-    { field: 'OrderID', headerText: 'Order ID', width: 100 },
-    { field: 'CustomerID', headerText: 'Customer', width: 120 }
-  ],
-  allowPaging: true,
-  enablePersistence: true,
-  dataBound: () => {
-    // Override persistence to exclude columns
-    if (gridInstance && gridInstance.addOnPersist) {
-      const originalAddOnPersist = gridInstance.addOnPersist;
-      gridInstance.addOnPersist = function(key: string[]) {
-        key = key.filter((item) => item !== 'columns');
-        return originalAddOnPersist.call(this, key);
+let grid: Grid = new Grid({
+    dataSource: data,
+    allowPaging: true,
+    enablePersistence: true,
+    height: 230,
+    columns: [
+      { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120 },
+      { field: 'CustomerID', headerText: 'Customer ID', width: 150 },
+      { field: 'ShipCity', headerText: 'Ship City', width: 150 },
+      { field: 'ShipName', headerText: 'Ship Name', width: 150 }
+    ],
+    dataBound: () => {
+      let cloned = grid.addOnPersist;
+      grid.addOnPersist = function (key: any) {
+        key = key.filter((item: string) => item !== 'columns');
+        return cloned.call(grid, key);
       };
     }
-  }
 });
-
-grid.appendTo('#grid');
-gridInstance = grid;
+grid.appendTo('#Grid');
 ```
 
 ---
 
+## Add a New Column to Persisted Columns
+
+When `enablePersistence` is on, the saved column list is used on the next load. To add a column later, push it to `grid.columns`, then call `refreshColumns()`.
+
+Shortened from the live sample:
+
+```ts
+import { Grid, Page, Column } from '@syncfusion/ej2-grids';
+import { data } from './datasource.ts';
+import { Button } from '@syncfusion/ej2-buttons';
+
+Grid.Inject(Page);
+
+let grid: Grid = new Grid({
+    dataSource: data,
+    allowPaging: true,
+    enablePersistence: true,
+    height: 230,
+    columns: [
+      { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120 },
+      { field: 'CustomerID', headerText: 'Customer ID', width: 150 },
+      { field: 'ShipCity', headerText: 'Ship City', width: 150 },
+      { field: 'ShipName', headerText: 'Ship Name', width: 150 }
+    ]
+});
+grid.appendTo('#Grid');
+
+let addButton: Button = new Button();
+addButton.appendTo('#add');
+(document.getElementById('add') as HTMLElement).addEventListener('click', () => {
+    let obj = { field: 'Freight', headerText: 'Freight', width: 120 };
+    (grid.columns as Column[]).push(obj as Column);
+    grid.refreshColumns();
+});
+```
+
+Do not add new columns only in the constructor if you want them saved with the existing list. Add them with the steps above.
+
 ## Persist Column Template and Header Text
 
-> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted TreeGrid state. State persistence is safe for **UI state only** (expand/collapse state, page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
+> 🔒 **Security Warning:** `localStorage` and `sessionStorage` store data **unencrypted** in the browser. **Never store sensitive data** (passwords, tokens, PII, payment info, user secrets, authentication credentials) in persisted Grid state. State persistence is safe for **UI state only** (page number, sort order, column visibility, filter selections). For sensitive configuration or user data, use secure server-side session storage instead.
 
 By default, `template`, `headerTemplate`, `headerText`, `formatter`, and `valueAccessor` are not persisted. To persist them, clone columns manually alongside `getPersistData()`:
 

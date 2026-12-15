@@ -1,8 +1,3 @@
----
-name: paging
-description: 'Paging in Syncfusion Grid: enable, configuration, customization, events, programmatic control.'
----
-
 # Paging
 
 ## Table of Contents
@@ -10,8 +5,15 @@ description: 'Paging in Syncfusion Grid: enable, configuration, customization, e
 - [Enable Paging](#enable-paging)
 - [Paging Configuration](#paging-configuration)
 - [Pager Customization](#pager-customization)
+  - [Hide Pager](#hide-pager)
+  - [Custom Pager Template](#custom-pager-template)
+- [Page Size Dropdown](#page-size-dropdown)
+- [Pager Template](#pager-template)
+- [Pager Position](#pager-position)
 - [Page Events](#page-events)
 - [Programmatic Control](#programmatic-control)
+- [Page Number in the URL](#page-number-in-the-url)
+- [Page Size from Parent Height](#page-size-from-parent-height)
 
 ## When to Use This Reference
 
@@ -20,12 +22,12 @@ description: 'Paging in Syncfusion Grid: enable, configuration, customization, e
 - Implement custom pager templates and styling
 - Handle page change events and programmatic control
 - Optimize performance with server-side paging
-- [Page Events](#page-events)
-- [Programmatic Control](#programmatic-control)
 
 ## Overview
 
 Paging divides large datasets into manageable pages, improving load performance and user experience. It displays a specified number of records per page with navigation controls.
+
+Set `allowPaging: true` to turn paging on. The pager renders at the bottom of the grid by default. The `Page` module must be injected.
 
 > **CSS Requirement:** The Pager (page number buttons, navigation arrows, page-size dropdown) relies on `@syncfusion/ej2-grids/styles/material3.css`. If this import is missing from your CSS file, the pager will render without any styling. Always include the full set of CSS imports — see [Getting Started CSS References](getting-started.md#css-references) for the complete list.
 
@@ -84,16 +86,22 @@ grid.appendTo('#grid');
 
 ### Configure Page Settings
 
+Paging options go in `pageSettings`.
+
+- `pageSize`: records per page. Default is `12`.
+- `pageCount`: number of page links shown in the pager. Default is `8`.
+- `currentPage`: the active page. Default is `1`.
+- `pageSizes`: a boolean or an array of strings for the page size dropdown. See [Page Size Dropdown](#page-size-dropdown).
+
 ```ts
 import { Grid, Page } from '@syncfusion/ej2-grids';
 
 Grid.Inject(Page);
 
 const pageSettings = {
-  pageSize: 12,        // Records per page (default: 12)
-  pageCount: 5,        // Pages to display in pager
-  currentPage: 1,      // Currently active page
-  pageSizes: [10, 20, 30, 40] // Page size options
+  pageSize: 12,   // Records per page (default: 12)
+  pageCount: 8,   // Page links to display in the pager (default: 8)
+  currentPage: 1  // Currently active page (default: 1)
 };
 
 const grid = new Grid({
@@ -206,7 +214,29 @@ Response:
 
 ## Pager Customization
 
+### Change Page Count
+
+Set `pageSettings.pageCount` to change how many page links the pager shows. The default is `8`.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  columns: [...],
+  allowPaging: true,
+  pageSettings: { pageSize: 10, pageCount: 5 }
+});
+
+grid.appendTo('#grid');
+
+// Change page count at run time
+grid.pageSettings.pageCount = 3;
+```
+
 ### Hide Pager
+
+Set `showPagerContainer` to `false` to hide the pager. Keep `allowPaging` set to `true` so paging still works.
+
+Not verified against the live docs: the `showPagerContainer` property. It is not on the API reference page, and the paging guide does not mention it.
 
 ```ts
 const grid = new Grid({
@@ -221,16 +251,71 @@ grid.appendTo('#grid');
 
 ### Custom Pager Template
 
+Put custom elements in the pager with a pager template. The paging guide sets this with `pageSettings.template`, and the full example is in [Pager Template](#pager-template) below. This section gives the short form.
+
+Live docs differ: the old sample set a top-level `pagerTemplate` property and used `totalPages`. The API reference page does list `pagerTemplate` (string or function, default `null`). The paging guide uses `pageSettings.template`. The guide's variable is `totalPage`, not `totalPages`. The sample below uses the guide's names. The string form of the template is not shown in the guide, which uses an element selector.
+
 ```ts
 const grid = new Grid({
   dataSource: data,
   columns: [...],
   allowPaging: true,
-  pagerTemplate: '<div class="e-pagercontainer"><div class="e-pageritem">${currentPage} of ${totalPages}</div></div>'
+  pageSettings: {
+    template: '<div class="e-pagercontainer"><div class="e-pageritem">${currentPage} of ${totalPage}</div></div>'
+  }
 });
 
 grid.appendTo('#grid');
 ```
+
+## Page Size Dropdown
+
+Set `pageSettings.pageSizes` to show a page size dropdown in the pager.
+
+- `pageSizes: true` shows the default options: `All`, `5`, `10`, `15`, `20`.
+- `pageSizes: ['5', '10', '20', 'All']` (an array of strings) sets your own options.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  pageSettings: { pageSizes: true, pageSize: 12 },
+  columns: [...]
+});
+```
+
+## Pager Template
+
+Set `pageSettings.template` to put custom elements in the pager. Inside the template you can use `currentPage`, `pageSize`, `pageCount`, `totalPage` and `totalRecordCount`. The live sample passes the template as an element selector, `'#template'`, and it renders a NumericTextBox in the pager. The sample below is shortened to the setting.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  pageSettings: { template: '#template', pageSize: 5 },
+  columns: [...]
+});
+```
+
+In the template's `change` handler, call `grid.pagerModule.goToPage(value)` to move to the page the user types.
+
+## Pager Position
+
+The pager renders at the bottom of the grid. To show it at the top, move the pager element in the `dataBound` event. The live sample gets the `e-gridpager` element and inserts it before the header, toolbar, or group drop area. The code below is a simplified version. It inserts the pager before the first child of the grid element, so check the placement in your layout.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  dataBound: () => {
+    const pager = grid.getPager();
+    grid.element.insertBefore(pager, grid.element.firstChild);
+  },
+  columns: [...]
+});
+```
+
+- `getPager()` returns the pager element.
 
 ## Page Events
 
@@ -258,6 +343,8 @@ grid.appendTo('#grid');
 
 ### Paging Events
 
+The grid raises `actionBegin` before a paging action, such as a page change or page size change. It raises `actionComplete` after the action.
+
 ```ts
 const grid = new Grid({
   dataSource: data,
@@ -278,9 +365,13 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
+The pager also raises its own events: `created` when the pager is created, `click` when a page number is clicked, and `dropDownChanged` when a value is picked from the page size dropdown.
+
 ## Programmatic Control
 
 ### Navigate to Specific Page
+
+Use `goToPage` on the pager module.
 
 ```ts
 import { Grid, Page } from '@syncfusion/ej2-grids';
@@ -297,7 +388,7 @@ grid.appendTo('#grid');
 
 // Navigate to a specific page
 function goToPage(pageNumber: number) {
-  grid.goToPage(pageNumber);
+  grid.pagerModule.goToPage(pageNumber);
 }
 
 document.getElementById('goBtn')?.addEventListener('click', () => {
@@ -322,14 +413,13 @@ grid.appendTo('#grid');
 function getCurrentPageInfo() {
   return {
     currentPage: grid.pageSettings.currentPage,
-    pageSize: grid.pageSettings.pageSize,
-    totalRecords: grid.getCurrentViewRecords().length
+    pageSize: grid.pageSettings.pageSize
   };
 }
 
 // Usage
 console.log(getCurrentPageInfo());
-// Output: { currentPage: 1, pageSize: 12, totalRecords: 12 }
+// Output: { currentPage: 1, pageSize: 12 }
 ```
 
 ### First and Last Page Navigation
@@ -349,13 +439,13 @@ const grid = new Grid({
 grid.appendTo('#grid');
 
 function goToFirstPage() {
-  grid.goToPage(1);
+  grid.pagerModule.goToPage(1);
 }
 
 function goToLastPage() {
   const totalRecords = data.length;
   const totalPages = Math.ceil(totalRecords / grid.pageSettings.pageSize!);
-  grid.goToPage(totalPages);
+  grid.pagerModule.goToPage(totalPages);
 }
 
 document.getElementById('firstBtn')?.addEventListener('click', goToFirstPage);
@@ -378,7 +468,7 @@ grid.appendTo('#grid');
 function previousPage() {
   const currentPage = grid.pageSettings.currentPage || 1;
   if (currentPage > 1) {
-    grid.goToPage(currentPage - 1);
+    grid.pagerModule.goToPage(currentPage - 1);
   }
 }
 
@@ -388,7 +478,7 @@ function nextPage() {
   const totalRecords = data.length;
   const totalPages = Math.ceil(totalRecords / grid.pageSettings.pageSize!);
   if (currentPage < totalPages) {
-    grid.goToPage(currentPage + 1);
+    grid.pagerModule.goToPage(currentPage + 1);
   }
 }
 
@@ -467,6 +557,8 @@ handlePageChange(1, 20);
 
 ### Total Records Count
 
+For local data, the total is the length of the array. The sample assumes `data` is local.
+
 ```ts
 const grid = new Grid({
   dataSource: data,
@@ -493,3 +585,29 @@ function getPageInfo() {
 
 console.log(getPageInfo());
 ```
+
+## Page Number in the URL
+
+Set `pageSettings.enableQueryString: true` to add the current page to the URL as a query string. Users can copy and share the URL. When someone opens it, the grid loads on that page.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  pageSettings: { enableQueryString: true },
+  columns: [...]
+});
+```
+
+## Page Size from Parent Height
+
+Use `calculatePageSizeByParentHeight` to set the page size from the height of the parent element. The method returns a page size, which you then set on `pageSettings.pageSize`. The live sample passes a height in pixels as a string.
+
+```ts
+const pageSize = grid.calculatePageSizeByParentHeight('400');
+grid.pageSettings.pageSize = pageSize;
+```
+
+## See Also
+
+- [Grouping](grouping.md) — group with paging

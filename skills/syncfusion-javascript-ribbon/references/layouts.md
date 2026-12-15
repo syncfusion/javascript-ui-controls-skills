@@ -16,6 +16,7 @@ This guide covers Ribbon layout modes (Classic and Simplified), item sizing, gro
 - [Launcher Icons](#launcher-icons)
 - [Group Collapsible State](#group-collapsible-state)
 - [Group Overflow](#group-overflow)
+- [Overflow Priority for Items](#overflow-priority-for-items)
 - [Minimized State](#minimized-state)
 - [Layout Switcher](#layout-switcher)
 - [Tab Animations](#tab-animations)
@@ -296,7 +297,7 @@ Define group collapse behavior and priority:
 {
     header: "Clipboard",
     isCollapsible: true, // Allow collapsing
-    priority: 1, // Collapse order (lower = collapses first)
+    priority: 1, // Collapse order (higher value = collapses first; lower value = expands first)
     groupIconCss: "e-icons e-paste",
     collections: [/* items */]
 }
@@ -310,7 +311,7 @@ let tabs = [{
     groups: [{
         header: "Clipboard",
         isCollapsible: true,
-        priority: 3, // Collapses last
+        priority: 1, // Collapses last
         collections: []
     }, {
         header: "Font",
@@ -320,7 +321,7 @@ let tabs = [{
     }, {
         header: "Styles",
         isCollapsible: true,
-        priority: 1, // Collapses first
+        priority: 3, // Collapses first
         collections: []
     }, {
         header: "Critical",
@@ -331,7 +332,7 @@ let tabs = [{
 ```
 
 **Behavior:**
-- Groups with lower priority collapse first
+- When collapsing, groups with higher `priority` values collapse first; when expanding, groups with lower values expand first
 - Non-collapsible groups always remain expanded
 - Collapsed groups show icon and open popup on click
 
@@ -351,6 +352,64 @@ Enable overflow popups for groups:
 - When enabled, groups can move to overflow dropdown
 - Useful for responsive designs with many groups
 - Overflowed groups accessible via dropdown button
+
+### Overflow Priority for Items
+
+The `overflowPriority` property (on `RibbonItemModel`, applies to every item type) sets the order in which eligible Ribbon items move from the line into overflow as the width decreases.
+
+**When it applies:** only in the **Simplified** layout when **at least one group in the tab has `enableGroupOverflow`** enabled. Then group-level `priority` does not decide item overflow order. If no group enables group overflow, `overflowPriority` is ignored and group `priority` decides the order in which groups move into overflow in the Simplified layout.
+
+**Eligibility:** only items whose `displayOptions` is `Auto` or `Simplified | Overflow` can move into overflow. Items from groups with `enableGroupOverflow` go to that group's popup; items from other groups go to the tab's common overflow popup.
+
+**`RibbonOverflowPriority` values** (higher numeric value leaves the line first):
+
+| Priority | Value | Behavior |
+| --- | --- | --- |
+| `OverflowFirst` | `5` (default) | Moves into overflow first. |
+| `Low` | `4` | After all `OverflowFirst` items. |
+| `Medium` | `3` | After all `Low` items. |
+| `High` | `2` | After all `Medium` items. |
+| `Critical` | `1` | Stays on the line while any non-critical item remains. |
+
+- Same priority: the **rightmost** item moves into overflow first.
+- **Invalid value** (non-integer or outside `1`-`5`): treated as `RibbonOverflowPriority.OverflowFirst`.
+
+```typescript
+import { Ribbon, RibbonItemType, RibbonLayout, RibbonOverflowPriority } from '@syncfusion/ej2-ribbon';
+
+const ribbon: Ribbon = new Ribbon({
+    activeLayout: RibbonLayout.Simplified,
+    tabs: [{
+        header: 'Home',
+        groups: [{
+            header: 'Undo',
+            enableGroupOverflow: true,
+            collections: [{
+                items: [
+                    { type: RibbonItemType.Button, overflowPriority: RibbonOverflowPriority.Critical,
+                      buttonSettings: { content: 'Undo', iconCss: 'e-icons e-undo' } },
+                    { type: RibbonItemType.Button, overflowPriority: RibbonOverflowPriority.High,
+                      buttonSettings: { content: 'Redo', iconCss: 'e-icons e-redo' } },
+                    { type: RibbonItemType.Button, overflowPriority: RibbonOverflowPriority.OverflowFirst,
+                      buttonSettings: { content: 'Copy', iconCss: 'e-icons e-copy' } }
+                ]
+            }]
+        }]
+    }]
+});
+ribbon.appendTo('#ribbon');
+```
+
+**Narrowing and widening:**
+- Narrowing: eligible items overflow in the order above; `Critical` items stay on the line until all non-critical items have overflowed.
+- When the Ribbon keeps shrinking, it switches to the **common overflow popup**: items in group overflow popups move into it and `Critical` items begin moving into it.
+- Widening: `Critical` items return first. At the width where it switched, the group overflow popups are rebuilt before the rest return; the remaining items return in reverse priority order (`High`, `Medium`, `Low`, `OverflowFirst`) only when there is enough space; same priority: the **leftmost** returns first.
+
+**Default-priority groups:** when no item in a group has a non-default `overflowPriority` (all `OverflowFirst`), the group is a default priority group. If `enableGroupOverflow` is on and no item of the group remains on the line, the group overflow button is removed; the last item and the items in the group overflow popup move into the tab's common overflow popup.
+
+**`overflowPriority` vs group `priority`:** `RibbonItem.overflowPriority` is item-level and controls item overflow order in Simplified layout when at least one group has group overflow enabled. `RibbonGroup.priority` is group-level and controls group collapse/expand order in Classic layout and group overflow order in Simplified layout when no group enables group overflow.
+
+Related: [tabs-and-groups.md](tabs-and-groups.md) (group `priority`, `enableGroupOverflow`), [resizing.md](resizing.md), [built-in-items.md](built-in-items.md) (`displayOptions`).
 
 ## Minimized State
 
@@ -490,7 +549,7 @@ let tabs: RibbonTabModel[] = [{
     }, {
         header: "Font",
         isCollapsible: true,
-        priority: 1, // Collapses first
+        priority: 1, // Lowest value: collapses last, expands first
         groupIconCss: "e-icons e-font",
         showLauncherIcon: true,
         orientation: "Column",

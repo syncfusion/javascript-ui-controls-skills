@@ -24,14 +24,14 @@ description: 'Filter operators and conditions in Syncfusion Grid: operators, LIK
 
 ## Filter Operators
 
-Grid supports 21+ operators for different data types. Set via `operator` property in `filterSettings.columns` or `filterByColumn()` method.
+Grid supports 19 operators for different data types. Set via `operator` property in `filterSettings.columns` or `filterByColumn()` method.
 
 ### Complete Operators Table
 
 | Operator | Type | Example | Data Types |
 |----------|------|---------|-----------|
-| `startsWith` | String | Field starts with "A" | String |
-| `endsWith` | String | Field ends with ".com" | String |
+| `startswith` | String | Field starts with "A" | String |
+| `endswith` | String | Field ends with ".com" | String |
 | `contains` | String | Field contains "test" | String |
 | `doesnotstartwith` | String | NOT starts with | String |
 | `doesnotendwith` | String | NOT ends with | String |

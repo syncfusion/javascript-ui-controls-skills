@@ -47,6 +47,9 @@ Official documentation: https://ej2.syncfusion.com/documentation/api/list-box/
 - **`height`** `number | string`
   Sets the height of the ListBox. A fixed height activates a vertical scrollbar. Default: `''`.
 
+- **`enableVirtualization`** `boolean`
+  Renders only the items in the visible viewport and recycles DOM nodes while scrolling. Takes effect only when `height` is also set. Requires `ListBox.Inject(VirtualScroll)`. Default: `false`. See [listbox-virtualization.md](listbox-virtualization.md).
+
 - **`htmlAttributes`** `{ [key: string]: string }`
   Adds custom HTML attributes (e.g. `aria-label`, `data-*`) to the root element. Default: `{}`.
 

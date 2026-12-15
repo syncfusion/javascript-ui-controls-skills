@@ -8,7 +8,12 @@ description: 'Filter types in Syncfusion Grid: FilterBar, Menu, Excel filters wi
 ## Table of Contents
 - [1. FilterBar Filter](#1-filterbar-filter)
 - [2. Menu Filter](#2-menu-filter)
-- [3. Excel Filter](#3-excel-filter)
+- [3. Excel Filter](#3-excelcheckbox-filter)
+  - [Filter Modes](#filter-modes)
+  - [Default Mode](#default-mode)
+  - [Immediate Mode](#immediate-mode)
+- [4. Date Range Menu Filter](#4-date-range-menu-filter)
+- [5. Advanced Filter](#5-advanced-filter-query-builder)
 
 ## When to Use This Reference
 
@@ -52,12 +57,15 @@ grid.appendTo('#grid');
 | `=value` | Equals | `=VINET` |
 | `!=value` | Not equals | `!=USA` |
 | `>value` / `<value` | Greater/Less than | `>100` |
+| `>=value` / `<=value` | Greater/Less than or equal | `>=100` |
 | `*value` | Starts with | `*VIN` |
 | `%value` | Ends with | `%ET` |
 
+For Date and Boolean columns, the filter bar always uses the `equal` operator.
+
 ### Modes: Immediate vs OnEnter
 ```ts
-// Immediate (default) - Filter as you type
+// Immediate - Filter as you type
 const filterSettings = { mode: 'Immediate', type: 'FilterBar' };
 
 // OnEnter - Filter on Enter key press (better for large datasets)
@@ -336,6 +344,75 @@ grid.appendTo('#grid');
 
 ---
 
+## 4. Date Range Menu Filter
+
+Set `dateRanges` on the date column's `filter` object to show a date range in the filter menu. You can turn on preset ranges (Today, This Month, Last Month and so on) and add your own custom presets. Use `type: 'date'` or `'datetime'` for the column.
+
+### Properties of `dateRanges`
+- `enablePresets`: shows the preset range options in the menu.
+- `presetMode`: which presets to show when `enablePresets` is on. `'Default'` shows the built-in presets. `'Custom'` shows only `customPresetRanges`. `'Both'` shows both.
+- `customPresetRanges`: an array of preset objects. Each object needs a `label`, a `start` date and an `end` date.
+
+### Example
+
+```ts
+import { Grid, Page, Filter } from '@syncfusion/ej2-grids';
+
+Grid.Inject(Page, Filter);
+
+const customRanges: { [key: string]: Object }[] = [
+  { label: 'Today', start: new Date(), end: new Date() },
+  {
+    label: 'Last 5 Days',
+    start: new Date(new Date().setDate(new Date().getDate() - 4)),
+    end: new Date()
+  }
+];
+
+const grid: Grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  allowFiltering: true,
+  filterSettings: { type: 'Menu' },
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 120, textAlign: 'Right' },
+    {
+      field: 'OrderDate',
+      headerText: 'Order Date',
+      width: 150,
+      type: 'date',
+      format: 'yMd',
+      filter: {
+        dateRanges: {
+          enablePresets: true,
+          presetMode: 'Both',
+          customPresetRanges: customRanges
+        }
+      }
+    }
+  ]
+});
+grid.appendTo('#Grid');
+```
+
+### Change the Settings at Runtime
+Update the column's `filter` object and then call `refreshColumns`. The sample uses CheckBox and DropDownList controls to change `enablePresets`, `presetMode` and the custom presets.
+
+```ts
+const column: any = grid.getColumnByField('OrderDate');
+column.filter = {
+  dateRanges: { enablePresets: true, presetMode: 'Custom', customPresetRanges: customRanges }
+};
+grid.refreshColumns();
+```
+
+### Notes
+- `presetMode` takes `'Default'`, `'Custom'` or `'Both'`.
+- Custom presets use `start` and `end`, as in the Syncfusion sample.
+- Source: Syncfusion docs, Grid filter menu, "Date range menu filter" section. The examples are shortened from the sample and have not been run.
+
+---
+
 ## 3. Excel/CheckBox Filter
 
 ### When to Use?
@@ -466,6 +543,12 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
+The live docs say `itemsCount` defaults to 50. The loading effect shown while the next set loads is set with `loadingIndicator`. Its default is `Shimmer`. The live sample uses `'Spinner'`:
+
+```ts
+filterSettings: { type: 'Excel', enableInfiniteScrolling: true, loadingIndicator: 'Spinner' }
+```
+
 ### Customize Checkbox Count (Default: 1000)
 
 ```ts
@@ -487,32 +570,86 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
-### Custom Item Templates for Checkboxes
+## Filter Modes
 
-Display formatted text/icons in checkbox list:
+The live docs describe `filterSettings.mode` for the filter bar only. Its values are `OnEnter` and `Immediate`. See [Modes: Immediate vs OnEnter](#modes-immediate-vs-onenter) in section 1. The live docs do not describe a mode setting for the Excel or CheckBox filter dialog.
+
+### Default Mode
+
+Default mode applies the filter only after the user clicks OK. The old text said this was the best choice for large datasets. That row-count guidance is not verified against the live docs.
+
+Live docs differ: the live docs do not describe a `Default` value for `filterSettings.mode`, and they do not describe a mode for the Excel dialog. The `mode` setting is documented for the filter bar only, with the values `OnEnter` and `Immediate`. See [Modes: Immediate vs OnEnter](#modes-immediate-vs-onenter). The sample below leaves out `mode`.
 
 ```ts
 const grid = new Grid({
   dataSource: data,
   allowFiltering: true,
-  filterSettings: { type: 'Excel' },
+  filterSettings: { type: 'Excel' }, // No mode is documented for the Excel dialog
   columns: [
-    { 
-      field: 'Status', 
-      headerText: 'Status', 
-      width: 100,
-      filterTemplate: '<div>${Delivered ? "✓ Delivered" : "✗ Not Delivered"}</div>'
-    },
-    { 
-      field: 'Category', 
-      headerText: 'Category', 
-      width: 100,
-      filterTemplate: '<div><span>${Category === "Beverages" ? "🍹" : "📦"}</span> ${Category}</div>'
+    { field: 'OrderID', headerText: 'Order ID', width: 100 },
+    { field: 'Status', headerText: 'Status', width: 100 }
+  ]
+});
+
+grid.appendTo('#grid');
+```
+
+### Immediate Mode
+
+Immediate mode filters as the user types or changes a value, so the results update at once. The live docs describe `Immediate` for the filter bar, not for the Excel dialog. The old text said the Excel dialog updates live as items are checked. The live docs do not confirm that. The row-count guidance in the old text is not verified against the live docs.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowFiltering: true,
+  filterSettings: { type: 'FilterBar', mode: 'Immediate' },
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 100 },
+    { field: 'Status', headerText: 'Status', width: 100 }
+  ]
+});
+
+grid.appendTo('#grid');
+```
+
+### Custom Item Templates for Checkboxes
+
+Change the text or add HTML to each checkbox item. Set `itemTemplate` inside the column's `filter` object. The sample below is shortened: it keeps the `Delivered` column and drops the other columns of the live sample.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowFiltering: true,
+  filterSettings: { type: 'CheckBox' },
+  columns: [
+    { field: 'CategoryName', headerText: 'Category Name', width: 120 },
+    {
+      field: 'Delivered', headerText: 'Delivered', width: 120, displayAsCheckBox: true,
+      filter: {
+        type: 'CheckBox',
+        itemTemplate: function (args: any) {
+          return args.Delivered ? 'Delivered' : 'Not delivered';
+        }
+      }
     }
   ]
 });
 
 grid.appendTo('#grid');
+```
+
+### Add Current Selection to the Filter
+
+By default, the CheckBox or Excel filter keeps only the selected items. Filtering the same column again clears the earlier values. The "Add current selection to filter" option keeps those earlier values. It shows when you search in the filter dialog's search bar. The live docs describe this option with an image only, so this reference does not give a property name for it. Check the live sample for the setting.
+
+### Customize the Excel Dialog with CSS
+
+The Excel filter dialog has a context menu, a search box, and a checkbox list. To remove the context menu, add this CSS to your app. The live docs say these options can be removed through the grid's `className` attribute. The exact class name is not shown in the text this reference was checked against.
+
+```css
+.e-grid .e-excelfilter .e-contextmenu-wrapper {
+  display: none;
+}
 ```
 
 ### Hide Search or Sort
@@ -537,6 +674,91 @@ grid.appendTo('#grid');
 
 // Hide sort options (CSS)
 // .e-excel-ascending, .e-excel-descending { display: none; }
+```
+
+---
+
+## 5. Advanced Filter (Query Builder)
+
+The Advanced Filter opens a Query Builder dialog. Users build conditions with several fields and the `and` / `or` logic. It is a separate feature from the filter bar, Menu, and Excel types above.
+
+### Enable Advanced Filter
+
+Set `allowAdvancedFiltering: true`, add the `AdvancedFilter` toolbar item, and inject the `AdvancedFilter` module. The sample below is shortened: it omits the virtualization and load settings of the live sample.
+
+```ts
+import { Grid, Sort, Toolbar, AdvancedFilter } from '@syncfusion/ej2-grids';
+
+Grid.Inject(Sort, Toolbar, AdvancedFilter);
+
+const grid: Grid = new Grid({
+  dataSource: ticketdata,
+  allowSorting: true,
+  height: 400,
+  allowAdvancedFiltering: true,
+  toolbar: ['AdvancedFilter'],    // Adds the Filter button to the toolbar
+  columns: [
+    { field: 'TicketID', headerText: 'Ticket ID', textAlign: 'Right', width: 120, isPrimaryKey: true },
+    { field: 'Title', headerText: 'Title', width: 260 },
+    { field: 'Priority', headerText: 'Priority', width: 130 },
+    { field: 'Status', headerText: 'Status', width: 130 },
+    { field: 'DueDate', headerText: 'Due Date', width: 140, format: 'yMd' }
+  ]
+});
+
+grid.appendTo('#Grid');
+```
+
+### Initial Advanced Filter Rule
+
+Set `advancedFilterSettings.queryBuilderSettings.rule` to apply a rule when the grid loads. The live sample shows only tickets with `Priority` equal to `High` and `Status` not equal to `Done`.
+
+```ts
+const initialAdvancedFilterRule = {
+  condition: 'and',
+  rules: [
+    { field: 'Status', label: 'Status', type: 'string', operator: 'notequal', value: 'Done' },
+    { field: 'Priority', label: 'Priority', type: 'string', operator: 'equal', value: 'High' }
+  ]
+};
+
+const grid: Grid = new Grid({
+  dataSource: ticketdata,
+  advancedFilterSettings: {
+    queryBuilderSettings: { rule: initialAdvancedFilterRule }
+  },
+  allowAdvancedFiltering: true,
+  toolbar: ['AdvancedFilter']
+  // columns as in the previous example
+});
+```
+
+By default, hidden columns are not in the Query Builder. Set `advancedFilterSettings.includeHiddenColumns` to `true` to show them.
+
+### Advanced Filter Events
+
+| Event | When it fires | Cancel |
+|-------|---------------|--------|
+| `advancedFilterOpen` | The dialog opens. Gives access to the dialog and Query Builder instances. | — |
+| `advancedFilterClose` | The dialog closes. | Set `cancel` to `true` to keep it open |
+| `advancedFilterActionBegin` | Before a filter is applied or cleared. Includes the filter rule. | Set `cancel` to `true` to stop the operation |
+| `advancedFilterActionComplete` | After a filter is applied or cleared. | Set `cancel` to `true` to keep the dialog open |
+
+### Advanced Filter Methods
+
+| Method | Purpose |
+|--------|---------|
+| `openAdvancedFilterDialog()` | Opens the dialog |
+| `closeAdvancedFilterDialog()` | Closes the dialog |
+| `applyAdvancedFilter(rule)` | Applies a rule to the grid |
+| `clearAdvancedFilter()` | Clears the filter and restores the full data view |
+| `getAdvancedFilter()` | Returns the current rule |
+| `setAdvancedFilter(rule)` | Sets the rule as the current configuration in the Advanced Filter Query Builder |
+
+```ts
+grid.openAdvancedFilterDialog();
+grid.applyAdvancedFilter(initialAdvancedFilterRule);
+grid.clearAdvancedFilter();
 ```
 
 ---
@@ -607,8 +829,8 @@ console.log(current);
 | Feature | FilterBar | Menu | Excel |
 |---------|-----------|------|-------|
 | UI | Inline cells | Dialog | Checkbox list |
-| Operators | Limited (=,!=,>,<,*,%) | Full set | All unique values |
-| Custom templates | Yes (create/read/write) | Yes (filter.ui) | Yes (filterTemplate) |
+| Operators | Limited (=,!=,>,<,>=,<=,*,%) | Full set | All unique values |
+| Custom templates | Yes (create/read/write) | Yes (filter.ui) | Yes (filter.itemTemplate) |
 | Large data | Slow | Good | Excellent (+ scrolling) |
 | Learning curve | Low | Medium | Low |
 | Mobile friendly | Yes | Moderate | Good |

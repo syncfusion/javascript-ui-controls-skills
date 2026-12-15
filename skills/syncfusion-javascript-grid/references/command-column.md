@@ -6,6 +6,7 @@
 - [Built-in Commands](#built-in-commands)
 - [Custom Commands](#custom-commands)
 - [Command Events](#command-events)
+- [Command Column Editing Notes](#command-column-editing-notes)
 - [Conditional Commands](#conditional-commands)
 - [Styling Commands](#styling-commands)
 - [Complete Example](#complete-example)
@@ -340,6 +341,30 @@ const grid = new Grid({
 });
 
 grid.appendTo('#grid');
+```
+
+---
+
+## Command Column Editing Notes
+
+- Inject both `CommandColumn` and `Edit`: `Grid.Inject(CommandColumn, Edit)`.
+- Set `editSettings` with `allowEditing` and `allowDeleting` as needed. Mark the key column `isPrimaryKey: true`.
+- Built-in commands: `Edit` (edit the row), `Delete` (delete the row), `Save` (update the edited row), `Cancel` (cancel the edit).
+- Icon classes used in the docs: `e-edit e-icons`, `e-delete e-icons`, `e-update e-icons`, `e-cancel-icon e-icons`.
+- For a custom button, give `buttonOption` a `content` and handle the grid `commandClick` event. `args.rowData` holds the row.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  commandClick: (args: CommandClickEventArgs) => {
+    dialog.content = `<p><b>ShipName:</b> ${args.rowData.ShipName}</p>`;
+    dialog.visible = true;
+  },
+  columns: [
+    { field: 'OrderID', isPrimaryKey: true, headerText: 'Order ID', width: 100 },
+    { headerText: 'Commands', width: 120, commands: [{ buttonOption: { content: 'Details', cssClass: 'e-flat' } }] }
+  ]
+});
 ```
 
 ---

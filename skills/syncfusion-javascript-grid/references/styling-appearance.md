@@ -8,7 +8,8 @@ The Syncfusion Data Grid provides flexible styling and appearance customization 
 - [Theme Packages](#theme-packages)
 - [Size Modes](#size-modes)
 - [Theme Customization](#theme-customization)
-- [Default CSS Override](#default-css-override)
+- [Default CSS Override](#default-css-override-css-variables)
+- [Filter and Sort Customization](#filter-and-sort-customization)
 - [Common Patterns](#common-patterns)
 - [Quick Start](#quick-start)
 
@@ -295,6 +296,111 @@ grid.appendTo('#Grid');
 
 ---
 
+## Filter and Sort Customization
+
+Filter and sort elements use CSS classes. The rules below change their look. Use Syncfusion icon codes that match your theme.
+
+### Filter Bar and Filter Icons
+
+Filter bar cell background:
+
+```css
+.e-grid .e-filterbarcell {
+  background-color: #045fb4;
+}
+```
+
+Filter bar input font:
+
+```css
+.e-grid .e-filterbarcell .e-input-group input.e-input {
+  font-family: cursive;
+}
+```
+
+Filter bar input focus highlight:
+
+```css
+.e-grid .e-filterbarcell .e-input-group.e-input-focus {
+  background-color: #deecf9;
+}
+```
+
+Filter bar clear icon:
+
+```css
+.e-grid .e-filterbarcell .e-input-group .e-clear-icon::before {
+  content: '\e72c';
+}
+```
+
+Filter icon in the grid header:
+
+```css
+.e-grid .e-icon-filter::before {
+  content: '\e81e';
+}
+```
+
+### Filter Dialog
+
+Dialog content and footer background:
+
+```css
+.e-grid .e-filter-popup .e-dlg-content {
+  background-color: #deecf9;
+}
+
+.e-grid .e-filter-popup .e-footer-content {
+  background-color: #deecf9;
+}
+```
+
+Dialog input and button font:
+
+```css
+.e-grid .e-filter-popup .e-input-group input.e-input {
+  font-family: cursive;
+}
+
+.e-grid .e-filter-popup .e-btn {
+  font-family: cursive;
+}
+```
+
+Number filter list in the Excel filter dialog:
+
+```css
+.e-grid .e-filter-popup .e-contextmenu-wrapper ul {
+  background-color: #deecf9;
+}
+```
+
+### Sort Icons
+
+Ascending and descending icons in the header:
+
+```css
+.e-grid .e-icon-ascending::before {
+  content: '\e7a3'; /* Icon code for ascending order */
+}
+
+.e-grid .e-icon-descending::before {
+  content: '\e7b6'; /* Icon code for descending order */
+}
+```
+
+Multi-sort number badge:
+
+```css
+.e-grid .e-sortnumber {
+  background-color: #deecf9;
+  font-family: cursive;
+}
+```
+
+---
+
 ## Common Patterns
 
 ### Pattern 1: Switching Themes Dynamically
@@ -466,6 +572,46 @@ const grid: Grid = new Grid({
 grid.appendTo('#Grid');
 ```
 ---
+
+### Pattern 5: Enable or Disable the Grid
+
+Add a CSS class to turn off the whole grid and its actions. The class uses `pointer-events: none` to block clicks, and `opacity` to dim the grid. Add or remove the class in a button click handler.
+
+```css
+.disablegrid {
+    pointer-events: none;
+    opacity: 0.4;
+}
+```
+
+```ts
+const button = new Button({});
+button.appendTo('#primarybtn');
+
+document.getElementById('primarybtn').onclick = () => {
+    if (grid.element.classList.contains('disablegrid')) {
+        grid.element.classList.remove('disablegrid');
+    } else {
+        grid.element.classList.add('disablegrid');
+    }
+};
+```
+
+Shortened sample: the live page also adds and removes a `wrapper` class on the parent element. It also imports `Button` from `@syncfusion/ej2-buttons`. The `Button` setup is shortened here.
+
+### Pattern 6: Resize the Grid from an External Control
+
+Set the width and height of the parent element. The grid follows its parent. The live sample reads two number inputs and applies them on a button click:
+
+```ts
+(document.getElementById('resizeButton') as HTMLElement).onclick = () => {
+    const parentDiv = document.getElementById('GridParent') as HTMLElement;
+    parentDiv.style.width = widthsize.element.value + 'px';
+    parentDiv.style.height = heightsize.element.value + 'px';
+};
+```
+
+The live grid uses `height: '100%'`, so the grid fills its parent height. Shortened sample: the two `NumericTextBox` setups are left out.
 
 ## When to Use Each Approach
 

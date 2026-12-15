@@ -24,7 +24,7 @@ The default value is `true`.
 
 ## Import form schema
 
-Assign the exported schema to the `schema` property in the constructor:
+Import a complete schema—including its `properties`, `layout`, and `settings`—by assigning the exported schema to the `schema` property in the constructor:
 
 ```ts
 import { FormBuilder } from '@syncfusion/ej2-form-builder';
@@ -86,3 +86,17 @@ formBuilder.appendTo('#formbuilder');
 ```
 
 This loads the schema so the builder can continue editing the same form definition.
+
+The import action also supports loading schema JSON from a file. File upload is disabled by default; set `enableFileUploadImport` to `true` to expose the file upload option:
+
+```ts
+import { FormBuilder } from '@syncfusion/ej2-form-builder';
+
+const formBuilder: FormBuilder = new FormBuilder({
+  enableFileUploadImport: true
+});
+
+formBuilder.appendTo('#formbuilder');
+```
+
+The import flow validates JSON and schema before applying the changes. Invalid input is rejected and the current form remains available. When importing page, matrix, or dynamic panel structures, preserve the complete layout and property references; see [Interactive Design Features](interactive-design-features.md) and [Matrix and Dynamic Panel](matrix-and-dynamic-panel.md).

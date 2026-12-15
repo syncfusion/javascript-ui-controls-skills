@@ -256,7 +256,7 @@ treeGridObj.appendTo('#TreeGrid');
 
 **Checkbox Features:**
 - Header checkbox: Auto-select/deselect all rows in current page
-- Child hierarchy: Selecting parent auto-selects/deselects children (if hierarchical)
+- Child hierarchy: A `type: 'checkbox'` column selects only the clicked row. To cascade to children, use `showCheckbox: true` with `hierarchyCheckboxMode` (see `hierarchy-checkbox-selection.md`)
 - Programmatic control: Use `selectRows()`, `selectAll()`, `deselectAll()` methods
 - Multi-page: Selection resets per page (unless using state management)
 

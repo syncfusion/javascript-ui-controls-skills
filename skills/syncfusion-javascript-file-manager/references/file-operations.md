@@ -4,7 +4,7 @@
 - [Core File Operations](#core-file-operations)
 - [Upload Functionality](#upload-functionality)
 - [Download Operations](#download-operations)
-- [Copy and Move Operations](#copy-and-move-operations)
+- [Copy and Move Operations](#copy-and-move-operations) (includes [Move Command](#move-command-move-dialog))
 - [Delete and Rename](#delete-and-rename)
 - [Directory Upload Support](#directory-upload-support)
 - [Error Handling](#error-handling)
@@ -263,6 +263,58 @@ const moveOperation = {
     targetPath: '/Destination/'
 };
 ```
+
+### Move Command (Move Dialog)
+
+The **Move** command relocates the selected files and folders to a destination folder chosen in a **Move** dialog, so you do not have to navigate to the destination as with Cut and Paste. It works on files, folders and multiple selections, from the toolbar and the context menu.
+
+**Flow:** select items → choose **Move** (toolbar or context menu) → pick the destination folder in the dialog → click **Move**.
+
+**Dialog rules:**
+- The **Move** button is unavailable when the destination is invalid: the item itself, one of its sub folders, or the folder that already contains it.
+- If the destination has an item with the same name, a duplicate-name prompt appears: choose **Move and rename** or skip.
+- If the dialog has no folders to show, it displays "No folders available".
+
+**Configuration:** `Move` is in the default toolbar and the default file/folder context menu. Add or remove `'Move'` in `toolbarSettings.items`, `contextMenuSettings.file` and `contextMenuSettings.folder`.
+
+```typescript
+const filemanager = new FileManager({
+    ajaxSettings: {
+        url: 'https://ej2-aspcore-service.azurewebsites.net/api/FileManager/FileOperations'
+    },
+    toolbarSettings: {
+        items: ['NewFolder', 'Upload', 'Cut', 'Copy', 'Paste', 'Move', 'Delete', 'Download', 'Rename', 'SortBy', 'Refresh', 'Selection', 'View', 'Details']
+    },
+    contextMenuSettings: {
+        file: ['Open', '|', 'Cut', 'Copy', 'Move', '|', 'Delete', 'Download', 'Rename', '|', 'Details'],
+        folder: ['Open', '|', 'Cut', 'Copy', 'Paste', 'Move', '|', 'Delete', 'Rename', 'Download', '|', 'Details']
+    },
+    beforeMove: (args) => {
+        // args.cancel = true; // prevents the move
+        console.log(args.itemData, args.path, args.targetPath, args.isCopy);
+    },
+    move: (args) => {
+        console.log('Move response received', args.itemData);
+    }
+});
+filemanager.appendTo('#filemanager');
+```
+
+**Events:**
+- `beforeMove` - fires before the move starts; set `args.cancel = true` to prevent it.
+- `move` - fires after the server responds to the move request (also when the server reports same-name items, before the duplicate-name prompt).
+- Both also fire for Cut/Copy and Paste and for drag and drop (`isCopy` is `true` for Copy), so a handler cannot tell the Move dialog from Cut and Paste.
+
+| Argument | Description |
+|----|----|
+| `cancel` | `beforeMove` only. Set to `true` to cancel. |
+| `itemData` | Details of the items being moved. |
+| `path` | Current folder path. |
+| `targetPath` | Destination path in `beforeMove`. In `move` with the Move dialog it reflects the source folder, not the destination. |
+| `targetData` | Details of the destination folder. |
+| `isCopy` | `false` for Move. |
+
+The file service provider must support the `move` file operation (see Move (Cut) above and the request format). Related: [customization.md](customization.md), [advanced-features.md](advanced-features.md).
 
 ## Delete and Rename
 

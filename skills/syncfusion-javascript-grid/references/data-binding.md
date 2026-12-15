@@ -2,12 +2,15 @@
 
 ## Table of Contents
 - [Overview](#overview)
+- [Data Source Selection Rule](#-data-source-selection-rule--choose-the-right-approach)
 - [Local Data Binding](#local-data-binding)
 - [Remote Data Binding](#remote-data-binding)
+  - [Custom Adaptor](#custom-adaptor)
 - [DataManager Configuration](#datamanager-configuration)
 - [Loading Indicators](#loading-indicators)
 - [Handling Data Source Changes](#handling-data-source-changes)
 - [Immutable Mode](#immutable-mode)
+- [Custom Binding with Caching](#custom-binding-with-caching)
 
 ## When to Use This Reference
 
@@ -101,6 +104,76 @@ const getCurrentData = () => {
 };
 ```
 
+### Binding Data from an Excel File
+
+Load the XLSX library with a script tag. Then use an Uploader to read the file and bind the rows to the grid. The docs example is shortened. It skips the dialog that shows for empty sheets and for files that are not `.xlsx`. The docs pin an XLSX version in the script URL; use the version from the docs page:
+
+```html
+<script type="text/javascript" src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+```
+
+```ts
+import { Grid } from '@syncfusion/ej2-grids';
+import { Uploader, RemovingEventArgs } from '@syncfusion/ej2-inputs';
+
+let path: Object = {
+    saveUrl: 'https://services.syncfusion.com/js/production/api/FileUploader/Save',
+    removeUrl: 'https://services.syncfusion.com/js/production/api/FileUploader/Remove'
+};
+
+let grid: Grid = new Grid({});
+grid.appendTo('#Grid');
+
+let uploadObject: Uploader = new Uploader({
+    asyncSettings: path,
+    removing: onRemove,
+    change: onSuccess
+});
+uploadObject.appendTo('#fileupload');
+
+function onRemove(args: RemovingEventArgs): void {
+    grid.dataSource = [""];
+    grid.columns = [];
+}
+
+function onSuccess(args: { file: CustomFile[] }): void {
+    if (args.file) {
+        parseExcel(args.file[0]);
+    }
+}
+
+function parseExcel(file: CustomFile): void {
+    if (file && file.type === "xlsx") {
+        let reader = new FileReader();
+        reader.onload = (e) => {
+            let workbook = XLSX.read((<any>e.target).result, { type: 'array' });
+            workbook.SheetNames.forEach((sheetName: string) => {
+                let rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+                grid.dataSource = rows;
+            });
+        };
+        reader.readAsArrayBuffer(file.rawFile);
+    }
+}
+
+interface CustomFile {
+    type: string;
+    rawFile: Blob;
+}
+```
+
+### Show and Hide the Spinner
+
+Call `showSpinner` before a slow update and `hideSpinner` after it. The docs example loads data after a short delay:
+
+```ts
+grid.showSpinner();
+setTimeout(() => {
+  grid.dataSource = data;
+  grid.hideSpinner();
+}, 1000);
+```
+
 ## Remote Data Binding
 
 ### Remote DataManager Quick Checklist
@@ -112,7 +185,7 @@ const getCurrentData = () => {
 3. **Match `field` names on columns exactly to the JSON property names returned by the API** — any mismatch causes empty columns
 4. Choose the correct adaptor based on your API response shape:
    - `UrlAdaptor` → API returns `{ result: [...], count: N }`
-   - `WebApiAdaptor` → API returns a plain array or `{ value: [...], Count: N }`
+   - `WebApiAdaptor` → API returns `{ Items: [...], Count: N }`
 5. For paging with `UrlAdaptor`, the API **must** return a `count` field with the total record count — without it the pager shows incorrect page numbers
 6. Add `loadingIndicator` **only when** the prompt asks for a loading indicator or the scenario explicitly involves async API fetching — never add it for local data
 7. With `UrlAdaptor`, all operations (filter, search, sort, page) are **automatically sent server-side** — inject `Filter`, `Search`, `Sort`, `Page` modules as normal; no custom query logic needed
@@ -184,22 +257,27 @@ const data = new DataManager({
 });
 ```
 
-**4. GraphQLAdaptor** - GraphQL endpoints
+**4. GraphQLAdaptor** - GraphQL endpoints. It extends `UrlAdaptor`. Pass the `query` and the `response` paths to the adaptor. The server must return `result` and `count` at those paths.
 
 ```ts
 import { DataManager, GraphQLAdaptor } from '@syncfusion/ej2-data';
 
 const data = new DataManager({
-  url: 'url',
-  adaptor: new GraphQLAdaptor(),
-  query: `{
-    orders {
-      id
-      customer
-      amount
-      date
-    }
-  }`
+  url: 'http://localhost:xxxx', // Here xxxx represents the port number.
+  adaptor: new GraphQLAdaptor({
+    response: {
+      result: 'getOrders.result',
+      count: 'getOrders.count'
+    },
+    query: `query getOrders($datamanager: DataManager) {
+      getOrders(datamanager: $datamanager) {
+        count,
+        result {
+          OrderID, CustomerID, ShipCity, ShipCountry
+        }
+      }
+    }`
+  })
 });
 ```
 
@@ -273,30 +351,221 @@ grid.appendTo('#grid');
 
 ### Custom Adaptor
 
-Create a custom adaptor for specialized data handling:
+Create a custom adaptor for specialized data handling. Extend a built-in adaptor from `@syncfusion/ej2-data` and override the method you need, such as `processResponse`.
+
+Live docs differ: the old sample extended a class named `CustomAdaptor`. That is the name the docs use for the user's own class, not a base class. Extend a built-in adaptor such as `ODataV4Adaptor` or `WebApiAdaptor`. The corrected sample is below. Its `processed` flag is an example. The `SNo` example is in Transform Responses with a Custom Adaptor below.
 
 ```ts
-class FullCustomAdaptor extends CustomAdaptor {
-  // Override processResponse to transform data
-  processResponse(response: any, dm?: DataManager, query?: Query, xhr?: XMLHttpRequest, request?: Request, params?: any): any {
-    const result = super.processResponse(response, dm, query, xhr, request, params);
-    
-    // Transform result
+import { DataManager, ODataV4Adaptor } from '@syncfusion/ej2-data';
+
+class FullCustomAdaptor extends ODataV4Adaptor {
+  public override processResponse() {
+    const result: any = super.processResponse.apply(this, arguments as any);
+
     if (result && result.result) {
       result.result = result.result.map((item: any) => ({
         ...item,
         processed: true
       }));
     }
-    
+
     return result;
   }
 }
 
-const dataManager = new DataManager({
+const dataManager: DataManager = new DataManager({
+  url: 'https://localhost:xxxx/odata/orders', // Replace xxxx with your port number.
   adaptor: new FullCustomAdaptor()
 });
 ```
+
+### Set Custom Headers with a Custom Adaptor
+
+Extend `WebApiAdaptor` and override `beforeSend` to add headers to every request. Use this for tokens or API keys. The docs example is shortened:
+
+```ts
+import { Grid, Page } from '@syncfusion/ej2-grids';
+import { DataManager, WebApiAdaptor } from '@syncfusion/ej2-data';
+
+class CustomAdaptor extends WebApiAdaptor {
+  beforeSend(args: any, xhr: any, settings: any) {
+    xhr.withCredentials = true;
+    super.beforeSend(args, xhr, settings);
+    xhr.headers.set('Syncfusion', true); // Assign custom headers here.
+  }
+}
+
+let data: DataManager = new DataManager({
+  url: 'https://services.syncfusion.com/js/production/api/Orders',
+  adaptor: new CustomAdaptor(),
+});
+
+let grid: Grid = new Grid({
+  dataSource: data,
+  allowPaging: true,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120 },
+    { field: 'CustomerID', width: 140, headerText: 'Customer ID', type: 'string' },
+    { field: 'EmployeeID', headerText: 'Employee ID', textAlign: 'Right', width: 120 },
+    { field: 'Freight', headerText: 'Freight', textAlign: 'Right', width: 120, format: 'C2' },
+    { field: 'ShipCountry', headerText: 'ShipCountry', width: 140, format: 'yMd' }
+  ],
+});
+
+grid.appendTo('#Grid');
+```
+
+### Transform Responses with a Custom Adaptor
+
+Extend an adaptor and override `processResponse` to change the data the server returns. The live sample extends `ODataV4Adaptor` and adds a serial number (`SNo`) to each row.
+
+```ts
+import { DataManager, ODataV4Adaptor } from '@syncfusion/ej2-data';
+import { setValue } from '@syncfusion/ej2-base';
+
+class CustomAdaptor extends ODataV4Adaptor {
+  public override processResponse() {
+    let i = 0;
+    const original: any = super.processResponse.apply(this, arguments as any);
+    if (original.result) {
+      original.result.forEach((item: any) => setValue('SNo', ++i, item));
+    }
+    return original;
+  }
+}
+
+const dataManager = new DataManager({
+  url: 'https://localhost:xxxx/odata/orders', // Replace xxxx with your port number.
+  adaptor: new CustomAdaptor()
+});
+```
+
+### Binding Data with Fetch or AJAX Requests
+
+The docs also show data loaded with the `Fetch` class from `@syncfusion/ej2-base`, or with the `Ajax` class. The load call sets `grid.dataSource` in its success callback. CRUD calls go in `actionBegin`. Set `e.cancel = true` to stop the default CRUD, then send the change to your server. Call `grid.endEdit()` in the success callback. The shortened Fetch example below shows the load and the insert:
+
+```ts
+import { Grid, Edit, Toolbar, EditEventArgs, Page } from '@syncfusion/ej2-grids';
+import { Fetch } from '@syncfusion/ej2-base';
+
+Grid.Inject(Edit, Toolbar, Page);
+
+let flag: Boolean = false;
+
+let grid: Grid = new Grid({
+    toolbar: ['Add', 'Edit', 'Delete', 'Update', 'Cancel'],
+    allowPaging: true,
+    actionBegin: actionBegin,
+    actionComplete: actionComplete,
+    editSettings: { allowEditing: true, allowAdding: true, allowDeleting: true, mode: 'Normal' },
+    columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120, isPrimaryKey: true, type: 'number' },
+        { field: 'CustomerID', width: 140, headerText: 'Customer ID', type: 'string' },
+        { field: 'ShipCity', headerText: 'ShipCity', width: 140 },
+        { field: 'ShipCountry', headerText: 'ShipCountry', width: 140 }
+    ]
+});
+grid.appendTo('#Grid');
+
+// Load the data from the server.
+const fetchRequest = new Fetch("https://localhost:****/Grid/Getdata", 'POST'); // Use remote server host number instead ****
+fetchRequest.send();
+fetchRequest.onSuccess = (data) => {
+    grid.dataSource = data;
+};
+
+function actionComplete(e: EditEventArgs) {
+    if (e.requestType === 'save' || e.requestType === 'delete') {
+        flag = false;
+    }
+}
+
+function actionBegin(e: EditEventArgs) {
+    if (!flag) {
+        // To add and save a new record using Fetch requests.
+        if (e.requestType == 'save' && ((e as any).action == 'add')) {
+            var editedData = (e as any).data;
+            e.cancel = true;
+            var fetchRequest = new Fetch({
+                url: 'https://localhost:****/Grid/Insert', // Use remote server host instead number ****
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify({ value: editedData })
+            });
+            fetchRequest.onSuccess = () => {
+                flag = true;
+                grid.endEdit();
+            };
+            fetchRequest.onFailure = () => {
+                flag = false;
+            };
+            fetchRequest.send();
+        }
+    }
+}
+```
+
+The docs use the same pattern for update and delete, and for the AJAX class. The delete call sends the primary key, for example `{ key: ... }`.
+
+### Real-Time Updates with SignalR
+
+The docs show a SignalR hub that tells the grid to refresh. The grid uses `UrlAdaptor` with the CRUD URLs. After each save or delete, the client asks the hub to send a message. Every client that gets the message calls `grid.refresh()`. The shortened client code is:
+
+```ts
+import { Grid, Edit, Toolbar, EditEventArgs, Page } from '@syncfusion/ej2-grids';
+import { DataManager, UrlAdaptor } from '@syncfusion/ej2-data';
+import * as signalR from '@microsoft/signalr';
+
+Grid.Inject(Edit, Toolbar, Page);
+
+let data: DataManager = new DataManager({
+    url: 'https://localhost:****/api/Grid',
+    insertUrl: 'https://localhost:****/api/Grid/Insert',
+    updateUrl: 'https://localhost:****/api/Grid/Update',
+    removeUrl: 'https://localhost:****/api/Grid/Remove',
+    adaptor: new UrlAdaptor()
+}); // Use remote server host instead number ****
+
+let connection = new signalR.HubConnectionBuilder()
+    .withUrl("https://localhost:****/ChatHub") // Use remote server host instead number ****
+    .build();
+
+let grid: Grid = new Grid({
+    dataSource: data,
+    toolbar: ['Add', 'Edit', 'Delete', 'Update', 'Cancel', 'Search'],
+    allowPaging: true,
+    created: onCreated,
+    actionComplete: actionComplete,
+    editSettings: { allowEditing: true, allowAdding: true, allowDeleting: true, mode: 'Normal' },
+    columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120, isPrimaryKey: true, type: 'number' },
+        { field: 'CustomerID', width: 140, headerText: 'Customer ID', type: 'string' },
+        { field: 'ShipCity', headerText: 'ShipCity', width: 140 },
+        { field: 'ShipCountry', headerText: 'ShipCountry', width: 140 }
+    ]
+});
+grid.appendTo('#Grid');
+
+function onCreated() {
+    connection.on("ReceiveMessage", (message: string) => {
+        if (grid) {
+            grid.refresh();
+        }
+    });
+    connection.start()
+        .then(() => connection.invoke('SendMessage', "refreshPages"))
+        .catch((err: Error) => console.error(err.toString()));
+}
+
+function actionComplete(args: EditEventArgs) {
+    if (args.requestType === "save" || args.requestType === "delete") {
+        connection.invoke('SendMessage', "refreshPages")
+            .catch((err: Error) => console.error(err.toString()));
+    }
+}
+```
+
+The docs server uses a `ChatHub` class that extends `Hub`. Its `SendMessage` method calls `Clients.All.SendAsync("ReceiveMessage", message)`. The hub is mapped with `app.MapHub<ChatHub>("/chatHub")`.
 
 ## DataManager Configuration
 
@@ -305,13 +574,13 @@ const dataManager = new DataManager({
 | Adaptor | Use When | Expected API Response |
 |---------|----------|-----------------------|
 | `UrlAdaptor` | Your API is built to work with Syncfusion DataManager | `{ result: [...], count: N }` |
-| `WebApiAdaptor` | Standard Web API returning plain arrays or OData-like responses | `{ value: [...], Count: N }` or plain array |
+| `WebApiAdaptor` | ASP.NET Web API with OData-style endpoints | `{ Items: [...], Count: N }` |
 | `ODataAdaptor` | OData v3 service | OData XML/JSON format |
 | `ODataV4Adaptor` | OData v4 service | OData v4 JSON format |
 
 > ⚠️ **If data is not loading**, the most common causes are:
 > 1. **Wrong URL** — the `url` is a placeholder or demo URL, not your real API
-> 2. **Wrong adaptor** — your API returns a plain array but you are using `UrlAdaptor` (use `WebApiAdaptor` instead)
+> 2. **Wrong adaptor or response shape** — `UrlAdaptor` expects `result` and `count`. `WebApiAdaptor` expects `Items` and `Count`. Match the adaptor to what your API returns
 > 3. **Wrong field names** — `field` values on columns don't match JSON property names returned by the API
 > 4. **Missing `count`** — `UrlAdaptor` requires the response to include `"count"` for paging to work
 
@@ -352,6 +621,89 @@ const dataManager = new DataManager({
   removeUrl: 'url'
 });
 ```
+
+### Prevent Local Time Zone Conversion for Date Columns
+
+By default, the grid converts date values to the client's local time zone. To show the date as the server sent it, set `DataUtil.serverTimezoneOffset` to `0`. The docs set it in the grid's `load` event and in the change handlers. The docs example is shortened and uses a dropdown and a checkbox to pick the offset:
+
+```ts
+import { Grid, Page } from '@syncfusion/ej2-grids';
+import { DataManager, WebApiAdaptor, DataUtil } from '@syncfusion/ej2-data';
+
+let hostUrl: string = 'https://services.syncfusion.com/js/production/api/orders';
+let selectedTimezone: number = -12;
+// checkbox: a CheckBox from @syncfusion/ej2-buttons (created in the docs sample, not shown here).
+
+let grid = new Grid({
+    dataSource: new DataManager({
+        url: hostUrl,
+        adaptor: new WebApiAdaptor(),
+        crossDomain: true
+    }),
+    height: 315,
+    load: function () {
+        DataUtil.serverTimezoneOffset = checkbox.checked ? 0 : selectedTimezone;
+    },
+    columns: [
+        { field: 'OrderID', headerText: 'Order ID', textAlign: 'Right', width: 120 },
+        { field: 'CustomerID', headerText: 'Customer ID', width: 140 },
+        { field: 'Freight', headerText: 'Freight', textAlign: 'Right', format: 'C', width: 120 },
+        { field: 'OrderDate', headerText: 'Order Date', textAlign: 'Right', width: 140 }
+    ]
+});
+grid.appendTo('#Grid');
+```
+
+The checkbox (`checked`) sets the offset to `0`. When the user picks a time zone, the docs set the offset to that value and reload the data source.
+
+## Custom Binding with Caching
+
+Custom binding lets your own code fetch, filter, sort and page the data (server-side row model). Set `enableCache` in `infiniteScrollSettings` to keep fetched data on the client and reuse it when possible. Reuse cuts repeated requests and works with infinite scrolling.
+
+- `dataStateChange` runs only when the data is not already in the cache. Use it to call your service with `skip`, `take`, `sort` and `filter`, then assign the returned rows to `grid.dataSource`.
+- `dataSourceChanged` runs on CRUD actions. Use `state.action` (`add`, `edit`) or `state.requestType` (`delete`) to send the change to your service, then call `state.endEdit()`.
+- Set `isPrimaryKey` on the key column. Edit and delete need it.
+
+```ts
+import { Grid, InfiniteScroll, Filter, Sort, Toolbar, Edit, Search } from '@syncfusion/ej2-grids';
+
+Grid.Inject(InfiniteScroll, Filter, Sort, Toolbar, Edit, Search);
+
+const grid = new Grid({
+  enableInfiniteScrolling: true,
+  infiniteScrollSettings: { enableCache: true },
+  allowFiltering: true,
+  allowSorting: true,
+  editSettings: { allowEditing: true, allowAdding: true, allowDeleting: true },
+  toolbar: ['Add', 'Edit', 'Delete', 'Update', 'Cancel', 'Search'],
+  dataStateChange: (state) => {
+    // state.skip, state.take, state.sort and state.filter describe the block to load.
+    const query = grid.getDataModule().generateQuery();
+    getOrders(state, query).then((result) => {
+      grid.dataSource = result.result;
+    });
+  },
+  dataSourceChanged: (state: any) => {
+    if (state.action === 'add') {
+      addRecord(state.data);
+      state.endEdit();
+    } else if (state.action === 'edit') {
+      updateRecord(state.data);
+      state.endEdit();
+    } else if (state.requestType === 'delete') {
+      deleteRecord(state.data[0].OrderID);
+      state.endEdit();
+    }
+  },
+  columns: [
+    { field: 'OrderID', isPrimaryKey: true, headerText: 'Order ID', textAlign: 'Right', width: 120, type: 'number' },
+    { field: 'CustomerName', headerText: 'Customer Name', width: 140 }
+  ]
+});
+grid.appendTo('#Grid');
+```
+
+The cache is designed for infinite scrolling. The full server sample (`app.ts`, `server.ts`, `orderService.ts`) is on the Syncfusion remote-data page.
 
 ## Immutable Mode
 
@@ -534,25 +886,19 @@ const grid = new Grid({
 
 ⚠️ **Immutable mode is NOT compatible with these features:**
 
-| Feature | Reason |
-|---------|--------|
-| Frozen rows/columns | Cannot reuse rows when columns frozen |
-| Grouping | Requires full re-render for group calculations |
-| Row template | Templates depend on row position |
-| Detail template | Requires different rendering logic |
-| Hierarchy grid | Child rows need full parent re-render |
-| Virtual/Infinite scroll | Requires complete DOM control |
-| Column reorder | Changes cell positions |
-| Row/Column spanning | Layout changes require re-render |
-| PDF/Excel export | Needs full row data in DOM |
-| Print | Requires complete grid rendering |
-| Column resize | Changes column widths dynamically |
-| Drag and drop | Requires full DOM access |
-| Column template | Depends on column position |
-| Column chooser | Shows/hides columns dynamically |
-| Clipboard | Copy/paste needs all rows |
-| AutoFit | Requires measuring all rows |
-| Filtering | With freeze requires re-render of all |
+- Frozen rows and columns
+- Grouping
+- Row template
+- Detail template
+- Hierarchy grid
+- Scrolling
+- Virtual scroll
+- Infinite scroll
+- Column reorder
+- Row and column spanning
+- PDF export, Excel export, print
+- Column resize
+- Drag and drop
 
 ```ts
 // ✅ BEST PRACTICE: Mark new records for styling
@@ -615,7 +961,41 @@ const grid = new Grid({
 grid.appendTo('#grid');
 ```
 
+### Change the Indicator at Runtime
+
+Set `grid.loadingIndicator.indicatorType` and call `refreshColumns`. The docs use a DropDownList change event to switch between `Spinner` and `Shimmer`:
+
+```ts
+function valueChange(args: ChangeEventArgs) {
+  grid.loadingIndicator.indicatorType = dropdownList.value === 'Shimmer' ? 'Shimmer' : 'Spinner';
+  grid.refreshColumns();
+}
+```
+
 ## Handling Data Source Changes
+
+### Refresh the Data Source with setProperties
+
+After you add or delete rows in the data source array, call `setProperties` so the grid shows the change. The docs add a row with `unshift` and then refresh:
+
+```ts
+// Add a new record.
+grid.dataSource.unshift(newRecord);
+
+// Delete a record (selectedRow is the row index).
+grid.dataSource.splice(selectedRow, 1);
+
+// Refresh the data source after the change.
+(grid as Grid).setProperties({ dataSource: (grid as Grid).dataSource as object[] });
+```
+
+### Change the Data Source and Columns with changeDataSource
+
+`changeDataSource` changes the data, the columns, or both. Sorting, filtering, grouping, aggregation and searching reset when it runs. Grid state persistence does not support this method.
+
+- Change both: pass the data as the first argument and the columns as the second. Example: `gridInstance.changeDataSource(data, newColumn);`
+- Change only the columns: pass `null` as the first argument. A column whose `field` is missing in the data shows empty values. Example: `gridInstance.changeDataSource(null, column);`
+- Change only the data: pass the data as the first argument. Leave the second argument out to generate columns from the data. Example: `gridInstance.changeDataSource(employeeData);`
 
 ### Update Data Source
 

@@ -264,7 +264,35 @@ treeGridObj.appendTo('#TreeGrid');
 
 ## Row Spanning
 
-Merge rows or cells horizontally across columns.
+Row spanning merges cells in two ways:
+
+- **Across rows**: `enableRowSpan` merges adjacent cells that hold the same value into one cell.
+- **Across columns**: `colSpan` on a cell makes it span several columns.
+
+### Merge Adjacent Rows With Enable Row Span
+
+`enableRowSpan` on the TreeGrid turns on the merge. It is `false` by default. Each column reads the setting too, and a column defaults to `true`. Set `enableRowSpan: false` on a column to keep its cells separate.
+
+```typescript
+import { TreeGrid } from '@syncfusion/ej2-treegrid';
+
+const treeGridObj: TreeGrid = new TreeGrid({
+    dataSource: projectData,
+    childMapping: 'subtasks',
+    treeColumnIndex: 1,
+    enableRowSpan: true,
+    columns: [
+        { field: 'department', headerText: 'Department', width: 150 },
+        { field: 'taskName', headerText: 'Task', width: 200 },
+        { field: 'duration', headerText: 'Duration', width: 100, enableRowSpan: false }
+    ]
+});
+treeGridObj.appendTo('#TreeGrid');
+```
+
+In this example, consecutive rows with the same `department` value show one merged cell. The `duration` column keeps one cell per row.
+
+Row spanning does not work with row virtualization. See `scrolling.md` for the list of features that conflict with it.
 
 ### Basic Row Spanning (colSpan)
 

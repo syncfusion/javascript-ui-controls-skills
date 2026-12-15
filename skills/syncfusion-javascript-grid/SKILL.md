@@ -249,6 +249,7 @@ Methods only work if their module is injected. No error thrown if module missing
 📄 **Read:** [references/searching.md](references/searching.md)
 - Enable search functionality
 - Multi-column search
+- Search modes: Default (on Enter) and Immediate (while typing, with delay)
 - Search operators
 - Clear search method
 - Search performance
@@ -409,6 +410,41 @@ Methods only work if their module is injected. No error thrown if module missing
 - GraphQL adaptor for GraphQL endpoints
 - Adaptor selection guide and comparison
 - Implementation patterns and error handling
+
+### Database Connectivity
+📄 **Read:** [references/database-connectivity.md](references/database-connectivity.md)
+- Dapper, Entity Framework, SQL Server, MySQL, PostgreSQL and SQLite
+- Server endpoints and client adaptor wiring for CRUD, search, filter, sort and paging
+
+### Formulas
+📄 **Read:** [references/formula.md](references/formula.md)
+- Built-in formulas, custom formulas, formula editor and cell references
+
+### Status Bar
+📄 **Read:** [references/status-bar.md](references/status-bar.md)
+- Status bar setup and aggregate display
+
+### Tool Panel
+📄 **Read:** [references/tool-panel.md](references/tool-panel.md)
+- Tool panel setup and configuration
+
+### Find and Highlight
+📄 **Read:** [references/find-and-highlight.md](references/find-and-highlight.md)
+- Find text in the grid and highlight matches
+
+### Highlight Changes
+📄 **Read:** [references/highlight-changes.md](references/highlight-changes.md)
+- Flash and highlight cells or rows when data changes
+- `enableHighlightOnDataChange`, `highlightSettings` and the Highlight module
+- CSS classes and variables for highlight colours
+
+### High-Frequency Updates
+📄 **Read:** [references/high-frequency-updates.md](references/high-frequency-updates.md)
+- Updating grid data at a high rate without freezing the UI
+
+### Migration
+📄 **Read:** [references/migration.md](references/migration.md)
+- Moving from EJ1 to EJ2 Grid APIs
 
 ### Chart Integration
 📄 **Read:** [references/chart-integration.md](references/chart-integration.md)

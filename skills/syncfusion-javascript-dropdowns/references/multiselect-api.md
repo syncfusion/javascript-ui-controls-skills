@@ -62,6 +62,8 @@ Source: https://ej2.syncfusion.com/documentation/api/multi-select/index-default
 | `showDropDownIcon` | `boolean` | `false` | When `true`, shows the dropdown arrow button on the component |
 | `showSelectAll` | `boolean` | `false` | When `true`, shows the "Select All" option in the dropdown |
 | `sortOrder` | `SortOrder` | `null` | Sort order for the data source: `'None'`, `'Ascending'`, or `'Descending'` |
+| `summaryTagCount` | `number` | `0` | Threshold that triggers summary template display |
+| `summaryTagTemplate` | `string` | `'${selectedCount} items selected'` | Customizable string template for displaying selected items in the input field |
 | `text` | `string \| null` | `null` | Selects the list item matching the given display text |
 | `unSelectAllText` | `string` | `'select All'` | Label text displayed for the "Unselect All" option |
 | `value` | `number[] \| string[] \| boolean[] \| object[] \| null` | `null` | Pre-selects list items matching the given value(s) |

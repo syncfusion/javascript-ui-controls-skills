@@ -8,6 +8,9 @@ description: 'Scrolling in Syncfusion Grid: virtual, infinite, performance, scro
 ## Table of Contents
 - [Virtual Scrolling](#virtual-scrolling)
 - [Infinite Scrolling](#infinite-scrolling)
+- [Infinite Scroll Blocks, Cache and Count-less Mode](#infinite-scroll-blocks-cache-and-count-less-mode)
+- [Infinite Scrolling Limitations](#infinite-scrolling-limitations)
+- [Virtual Scrolling Limitations, Column Virtualization, Browser Height Limit](#virtual-scrolling-limitations)
 - [Scroll Performance](#scroll-performance)
 - [Scroll Events](#scroll-events)
 - [Configuration](#configuration)
@@ -105,6 +108,40 @@ const grid = new Grid({
 
 grid.appendTo('#grid');
 ```
+
+### Infinite Scroll Blocks, Cache and Count-less Mode
+
+A block is one `pageSize` of rows. If `pageSize` is not set, the grid works it out from the viewport height and row height. A `height` is required when `enableInfiniteScrolling` is true. The grid does not request data again when you revisit a page.
+
+- `infiniteScrollSettings.initialBlocks`: number of blocks rendered on first load. Default is 3.
+- `infiniteScrollSettings.enableCache`: reuses cached blocks when you revisit them.
+- `infiniteScrollSettings.maxBlocks`: with cache on, the most blocks kept in the DOM. Default is 3. Older blocks are removed past this limit.
+- `infiniteScrollSettings.enableCountLessMode`: use when the server does not return a total record count. The grid keeps requesting blocks until no records remain.
+
+```ts
+const grid = new Grid({
+  dataSource: new DataManager({ url: 'url', adaptor: new UrlAdaptor() }),
+  height: 300,
+  enableInfiniteScrolling: true,
+  pageSettings: { pageSize: 50 },
+  infiniteScrollSettings: { initialBlocks: 3, enableCache: true, maxBlocks: 3 }
+  // For unknown totals: infiniteScrollSettings: { enableCountLessMode: true }
+});
+```
+
+If a Hierarchy Grid or Detail Template is used with infinite scrolling and no `height`, the grid uses 300px.
+
+### Infinite Scrolling Limitations
+
+- The browser limits element height, so the number of loadable records is capped.
+- Use a static `height` on the grid or its parent. `100%` works only if the parent has a static height.
+- Copy-paste and drag-and-drop work only on rows in the current viewport.
+- Cache mode: cell selection is not persisted, and group rows cannot be collapsed.
+- Lazy load grouping does not support cache mode. Infinite scroll applies only to parent caption rows.
+- Aggregates and group totals reflect the rows currently in view.
+- `selectRow` and `selectRows` are not supported.
+- Not compatible with: batch editing, normal editing, row spanning, column spanning, row template, row virtual scrolling, autofill.
+- Row drag and drop: in cache mode the grid refreshes if the row count exceeds the cache limit after a drop. It also refreshes with lazy load grouping. With remote data, changes live only in the UI. Save them in the `rowDrop` event, then refresh.
 
 ## Scroll Performance
 
@@ -271,13 +308,53 @@ grid.appendTo('#grid');
 
 ### Virtual Scrolling Limitations
 
-Virtual scrolling is incompatible with:
-- Grouping with virtualization
-- Batch editing
-- Print functionality
-- Server-side operations with aggregates
+Row virtualization:
+- Not compatible with: batch editing, detail template, row template, row spanning, autofill, hierarchy grid.
+- Copy-paste and drag-and-drop work only on rows in the current viewport.
+- Cell selection is not supported.
+- Template columns with a different height per row are not supported.
+- Group expand/collapse state is not kept for remote data.
+- Content height is `row height x record count`. Features that change row height, such as text wrap, are not supported. To use taller rows, set the same height on every row, for example `.e-grid .e-row { height: 2em; }`.
+- Aggregates and group totals reflect the rows currently in view. Use grouping with paging to get full totals.
+- Set a static `height` on the grid or its parent. `100%` works only if the parent has a static height.
 
-For these scenarios, use Pagination or Lazy Grouping instead.
+Column virtualization: see the next section.
+
+For features that virtualization does not support, use paging.
+
+### Column Virtualization
+
+Set `enableColumnVirtualization: true` (with `enableVirtualization` for rows) to render only the columns in the viewport. Column `width` must be in pixels. If no width is set, the grid uses 200px.
+
+```ts
+const grid = new Grid({
+  dataSource: virtualData,
+  enableVirtualization: true,
+  enableColumnVirtualization: true,
+  height: 300,
+  columns: [
+    { field: 'SNo', headerText: 'S.No', width: 120, isPrimaryKey: true },
+    { field: 'FIELD1', headerText: 'Player Name', width: 140 }
+    // many more columns, each with a pixel width
+  ]
+});
+```
+
+Limitations:
+- Percentage widths are not accepted.
+- Column selection is kept only for columns in the viewport.
+- Cell selection is not supported.
+- `Ctrl + Home` and `Ctrl + End` are not supported.
+- Works within the viewport only: column resizing, reordering, auto-fit, print, clipboard, column menu AutofitAll.
+- Not compatible with: grouping, column spanning, batch editing, stacked headers, row template, detail template, hierarchy grid, autofill.
+
+### Browser Height Limit with Millions of Rows
+
+Virtual content height is `record count x rowHeight`. Browsers cap element height (about 22,369,600 px for a div, varies by browser). Rows past that cap cannot be scrolled to. For example, 1,000,000 rows at 30px need 30,000,000 px. Options:
+
+1. Load data in segments. Use a custom `UrlAdaptor` whose `processQuery` shifts the `onPage` page index by the current segment. In `beforeDataBound`, set `args.count` to the segment size (for example 500,000). Add "Load Previous Set" and "Load Next Set" buttons that change the segment and re-render the grid. Sorting and filtering still run on all records.
+2. Lower `rowHeight` (for example 30px or 36px). This raises the cap but does not remove it.
+3. Use paging instead. It has no height limit and works with grouping and editing.
 
 ### Scroll to Row
 

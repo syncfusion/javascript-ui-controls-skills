@@ -8,6 +8,9 @@
 - [Basic Grid Setup](#basic-grid-setup)
 - [Module Injection](#module-injection)
 - [First Grid Example](#first-grid-example)
+- [Registering Syncfusion License](#registering-syncfusion-license)
+- [Troubleshooting](#troubleshooting)
+- [See Also](#see-also)
 
 ## When to Use This Reference
 
@@ -19,7 +22,13 @@
 
 ## Installation
 
-The Syncfusion EJ2 Grid is available through the npm package registry. Before installation, ensure you have Node.js and npm installed on your machine.
+The Syncfusion EJ2 Grid is available through the npm package registry.
+
+### Prerequisites
+
+- [Git](https://git-scm.com/downloads)
+- [Node.js](https://nodejs.org/en/) v14.15.0 or higher (includes npm)
+- [Visual Studio Code](https://code.visualstudio.com/) (or any code editor)
 
 ### Install via npm
 
@@ -42,6 +51,17 @@ After installation, verify that the package is included in your `package.json`:
 ```
 
 ## Setup for Local Development
+
+### Using the Essential JS 2 Quickstart Seed (Webpack)
+
+The [ej2-quickstart-webpack](https://github.com/SyncfusionExamples/ej2-quickstart-webpack) seed is preconfigured with Essential JS 2 and webpack.
+
+```bash
+git clone https://github.com/SyncfusionExamples/ej2-quickstart-webpack
+cd ej2-quickstart-webpack
+npm install
+npm start
+```
 
 ### Using Vite (Recommended)
 
@@ -122,6 +142,20 @@ Or link CSS in your HTML:
 <link rel="stylesheet" href="node_modules/@syncfusion/ej2-grids/styles/material3.css" />
 ```
 
+### Material 3 Theme Package (Alternative)
+
+Themes can also come from the npm theme package, which replaces the per-package imports above:
+
+```bash
+npm install @syncfusion/ej2-material3-theme --save
+```
+
+```css
+@import "../../node_modules/@syncfusion/ej2-material3-theme/grids/grid/index.css";
+```
+
+See the [Themes documentation](https://ej2.syncfusion.com/documentation/appearance/theme) for other themes.
+
 ### Other Available Themes
 
 - Bootstrap: `bootstrap.css`
@@ -167,7 +201,8 @@ Create an HTML element to hold the grid:
 </head>
 <body>
   <div id="grid"></div>
-  <script src="app.ts"></script>
+  <!-- Load the bundled output of app.ts (webpack/Vite), not the .ts file -->
+  <script src="app.js"></script>
 </body>
 </html>
 ```
@@ -179,7 +214,7 @@ JavaScript Grid features are modular and require injection to enable them. This 
 ### Inject Services
 
 ```ts
-import { Grid, Page, Sort, Filter, Group, Inject } from '@syncfusion/ej2-grids';
+import { Grid, Page, Sort, Filter, Group } from '@syncfusion/ej2-grids';
 
 Grid.Inject(Page, Sort, Filter, Group);
 
@@ -209,14 +244,14 @@ grid.appendTo('#grid');
 | `Aggregate` | Enable aggregates | `import { Aggregate } from '@syncfusion/ej2-grids'` |
 | `ExcelExport` | Enable Excel export | `import { ExcelExport } from '@syncfusion/ej2-grids'` |
 | `PdfExport` | Enable PDF export | `import { PdfExport } from '@syncfusion/ej2-grids'` |
-| `Scroll` | Virtual scrolling | Built-in |
+| `VirtualScroll` | Virtual scrolling | `import { VirtualScroll } from '@syncfusion/ej2-grids'` |
 
 ## First Grid Example
 
 ```ts
-import { Grid, Page, Sort, Filter, Toolbar } from '@syncfusion/ej2-grids';
+import { Grid, Page, Sort, Filter, Toolbar, Edit } from '@syncfusion/ej2-grids';
 
-Grid.Inject(Page, Sort, Filter, Toolbar);
+Grid.Inject(Page, Sort, Filter, Toolbar, Edit);
 
 const data = [
   {
@@ -251,9 +286,10 @@ const grid = new Grid({
   allowSorting: true,
   allowFiltering: true,
   pageSettings: { pageSize: 10 },
+  editSettings: { allowAdding: true, allowEditing: true, allowDeleting: true },
   toolbar: ['Add', 'Edit', 'Delete', 'Update', 'Cancel'],
   columns: [
-    { field: 'OrderID', headerText: 'Order ID', width: 100, textAlign: 'Right' },
+    { field: 'OrderID', headerText: 'Order ID', width: 100, textAlign: 'Right', isPrimaryKey: true },
     { field: 'CustomerID', headerText: 'Customer', width: 120 },
     { field: 'OrderDate', headerText: 'Order Date', width: 130, type: 'date', format: 'yMd' },
     { field: 'Freight', headerText: 'Freight', width: 120, format: 'C2', textAlign: 'Right' },
@@ -263,3 +299,16 @@ const grid = new Grid({
 
 grid.appendTo('#grid');
 ```
+## Registering Syncfusion License
+
+The Grid requires a valid license key. Register it before initializing any Syncfusion control to avoid the trial warning. See [Syncfusion licensing](https://ej2.syncfusion.com/documentation/licensing/overview) and [Registering a license key](https://ej2.syncfusion.com/documentation/licensing/license-key-registration#register-syncfusion-license-key-in-the-project).
+
+## Troubleshooting
+
+- **Grid styles are not applied:** Confirm the theme CSS (or the theme package) is installed and imported in your main CSS file.
+- **Trial license warning message:** Register your license key before creating any Syncfusion control.
+
+## See Also
+
+- [DataGrid Feature Modules](https://ej2.syncfusion.com/documentation/grid/module)
+- [How to open PDF document on button click inside a DataGrid](https://support.syncfusion.com/kb/article/10246/how-to-open-pdf-document-on-button-click-inside-a-grid)

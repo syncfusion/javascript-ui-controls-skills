@@ -3,6 +3,9 @@
 ## Table of Contents
 - [Overview](#overview)
 - [Keyboard Navigation](#keyboard-navigation)
+- [Keyboard Shortcuts](#keyboard-shortcuts)
+- [Prevent Default Key Actions](#prevent-default-key-actions)
+- [Custom Shortcut Keys](#custom-shortcut-keys)
 - [WCAG 2.2 Compliance](#wcag-22-compliance)
 - [WAI-ARIA Implementation](#wai-aria-implementation)
 - [Screen Reader Support](#screen-reader-support)
@@ -46,14 +49,15 @@ Syncfusion JavaScript Grid supports **WCAG 2.2 Level AA**, **Section 508**, and 
 
 ### Enable Keyboard Navigation
 
+Keyboard navigation is part of the grid. The live docs do not list a setting to turn it off, so do not rely on one. Inject the modules you use, for example `Page` for paging.
+
 ```ts
-import { Grid, Page, Inject } from '@syncfusion/ej2-grids';
+import { Grid, Page } from '@syncfusion/ej2-grids';
 
 Grid.Inject(Page);
 
 const grid = new Grid({
   dataSource: data,
-  allowKeyboard: true,  // Default: true
   allowPaging: true,
   columns: [
     { field: 'OrderID', headerText: 'Order ID', width: 100 },
@@ -71,6 +75,97 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
       grid.startEdit(grid.getRowByIndex(selectedRows[0]));
     }
   }
+});
+```
+
+### Keyboard Shortcuts
+
+The live docs list these shortcuts. Shortcuts are shown for Windows. The Mac key is in brackets where it differs.
+
+**Pager**
+
+| Key | Action |
+|-----|--------|
+| Tab / Shift + Tab | Next / previous pager item |
+| Enter / Space | Select the focused page |
+| PageUp / Left Arrow | Previous page |
+| PageDown / Right Arrow | Next page |
+| Home / Ctrl + Alt + PageUp | First page (Mac: Fn + Left Arrow) |
+| End / Ctrl + Alt + PageDown | Last page (Mac: Fn + Right Arrow) |
+
+**Focus**
+
+| Key | Action |
+|-----|--------|
+| Home | First cell of the focused row (Mac: Fn + Left Arrow) |
+| End | Last cell of the focused row (Mac: Fn + Right Arrow) |
+| Ctrl + Home | First cell of the first row (Mac: Command + Fn + Left Arrow) |
+| Ctrl + End | Last cell of the last row (Mac: Command + Fn + Right Arrow) |
+| Up / Down / Left / Right Arrow | Move the cell focus |
+| Alt + J | Focus the whole grid |
+| Alt + W | Focus the grid content |
+
+**Selection**
+
+| Key | Action |
+|-----|--------|
+| Shift + Up / Down / Left / Right Arrow | Extend the row or cell selection |
+| Enter | Move the selection down |
+| Shift + Enter | Move the selection up |
+| Esc | Clear the selection |
+| Ctrl + A | Select all rows or cells on the current page |
+
+**Grouping**
+
+| Key | Action |
+|-----|--------|
+| Ctrl + Up Arrow | Collapse all visible groups (Mac: Command + Up Arrow) |
+| Ctrl + Down Arrow | Expand all visible groups (Mac: Command + Down Arrow) |
+
+### Prevent Default Key Actions
+
+Use the `keyPressed` event. It runs for every key press. Set `args.cancel = true` to stop the default action. This example stops the Enter key default action.
+
+```ts
+import { Grid, KeyboardEventArgs } from '@syncfusion/ej2-grids';
+
+const grid = new Grid({
+  dataSource: data,
+  keyPressed: (args: KeyboardEventArgs) => {
+    if (args.keyCode === 13) {
+      args.cancel = true; // Prevent the default Enter key action
+    }
+  },
+  columns: [...]
+});
+```
+
+### Custom Shortcut Keys
+
+Use `keyPressed` to add your own shortcuts. The live sample uses these keys:
+
+- **N:** add a new record with `grid.addRecord()`.
+- **Ctrl + S:** save the edit with `grid.endEdit()`.
+- **Ctrl + D:** delete a record with `grid.deleteRecord()`.
+- **Ctrl + A:** select all rows.
+- **Ctrl + G:** group by a column.
+
+Call `e.preventDefault()` for each shortcut you handle. The live sample also blocks the default actions of Ctrl + Space, Insert, F2, Delete and Enter, because those keys trigger grouping or editing.
+
+```ts
+let grid: Grid;
+
+grid = new Grid({
+  dataSource: data,
+  editSettings: { allowEditing: true, allowAdding: true, allowDeleting: true },
+  allowGrouping: true,
+  keyPressed: (e: KeyboardEventArgs) => {
+    if (e.key.toLowerCase() === 'n') {
+      e.preventDefault();
+      grid.addRecord();
+    }
+  },
+  columns: [...]
 });
 ```
 
@@ -115,10 +210,9 @@ const styles = `
 Users must be able to navigate and interact:
 
 ```ts
-// ✅ Keyboard accessible
+// ✅ Keyboard accessible (built in)
 const grid = new Grid({
   dataSource: data,
-  allowKeyboard: true,
   allowSelection: true,
   selectionSettings: { type: 'Multiple', mode: 'Row' },
   columns: [...]
@@ -409,10 +503,7 @@ grid.appendTo('#grid');
 
 ### Best Practices
 
-1. **Enable keyboard navigation** (default: true)
-   ```ts
-   allowKeyboard: true
-   ```
+1. **Keep keyboard navigation on.** Do not block grid keys in `keyPressed` unless you add a shortcut for them.
 
 2. **Add ARIA labels for context**
    ```ts
@@ -467,13 +558,13 @@ template: (props: any) => `
 `;
 ```
 
-❌ **Don't disable keyboard navigation**
+❌ **Don't block keyboard navigation**
 ```ts
-// BAD
-allowKeyboard: false
+// BAD - cancels every key press
+keyPressed: (args: KeyboardEventArgs) => { args.cancel = true; }
 
-// GOOD
-allowKeyboard: true  // or omit (default)
+// GOOD - cancel only the keys you handle
+keyPressed: (args: KeyboardEventArgs) => { if (args.keyCode === 13) args.cancel = true; }
 ```
 
 ❌ **Don't trap keyboard focus**
@@ -491,7 +582,7 @@ Ensure users can escape any component with Escape or Tab.
 
 | Rule | Requirement |
 |------|-------------|
-| **Keyboard Access** | All features accessible via keyboard (always enabled) |
+| **Keyboard Access** | Keep the built-in keyboard support. Do not cancel keys without a replacement |
 | **ARIA Labels** | Add `ariaLabel` property for grid context |
 | **Focus Indicator** | 3px outline minimum, visible at all times |
 | **Contrast** | Text 4.5:1, UI components 3:1 ratio |

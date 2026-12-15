@@ -32,6 +32,7 @@
   - [Toolbar Methods](#toolbar-methods)
   - [Hierarchy/Detail Row Methods](#hierarchydetail-row-methods)
   - [State Methods](#state-methods)
+- [Additional Events](#additional-events)
 - [Common Usage Patterns](#common-usage-patterns)
 - [Module Injection Requirements](#module-injection-requirements)
 - [Property Notes](#property-notes)
@@ -132,7 +133,7 @@ Complete reference of all 112+ Grid properties organized by functional category.
 | `enableVirtualization` | `boolean` | `false` | Virtual scroll (rows) |
 | `enableColumnVirtualization` | `boolean` | `false` | Virtual scroll (columns) |
 | `enableInfiniteScrolling` | `boolean` | `false` | Infinite scroll loading |
-| `infiniteScrollSettings` | `InfiniteScrollSettingsModel` | `{enableCache:false, maxBlocks:5}` | Infinite scroll config |
+| `infiniteScrollSettings` | `InfiniteScrollSettingsModel` | `{enableCache:false, maxBlocks:3}` | Infinite scroll config |
 | `enableVirtualMaskRow` | `boolean` | `true` | Shimmer effect for virtual rows |
 | `enablePersistence` | `boolean` | `false` | Persist state on page reload |
 | `enableImmutableMode` | `boolean` | `false` | Reuse rows for better performance |
@@ -211,6 +212,51 @@ Complete reference of all 112+ Grid properties organized by functional category.
 | `textWrapSettings` | `TextWrapSettingsModel` | `{wrapMode:'Both'}` | Text wrap configuration |
 
 ---
+
+### Additional Properties
+
+#### Filtering and Advanced Filter
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `allowAdvancedFiltering` | `boolean` | `false` | Enable the Advanced Filter dialog |
+| `advancedFilterSettings` | `AdvancedFilterSettingsModel` | `{}` | Advanced Filter behavior |
+
+#### Find
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `findSettings` | `FindSettingsModel` | — | Configure Find (highlights and navigation, no filtering) |
+
+#### Formulas
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `formulaSettings` | `FormulaSettingsModel` | — | Formula settings |
+
+#### Layout, Rows and Text
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `headerRowHeight` | `number` | `null` | Height of the header row |
+| `footerRowHeight` | `number` | `null` | Height of footer rows |
+| `detailTemplateHeight` | `number` | `500` | Height of an expanded detail template row |
+| `emptyRecordMode` | `EmptyRecordMode` | `'Normal'` | How empty grid content is rendered |
+| `allowTextSelection` | `boolean` | `true` | Allow text selection inside cells |
+
+#### Virtualization and Caching
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `enableDomVirtualization` | `boolean` | `false` | Enable DOM virtualization |
+| `domVirtualizationSettings` | `DomVirtualizationSettingsModel` | — | Buffer size, pool size and virtualization mode |
+| `cacheLimit` | `number` | `5` | Maximum cache objects (pages or blocks) kept in cache |
+
+#### Security
+
+| Property | Type | Default | Purpose |
+|----------|------|---------|---------|
+| `enableHtmlSanitizer` | `boolean` | `false` | Remove untrusted HTML values in the grid |
 
 ## Key Methods Reference
 
@@ -365,6 +411,252 @@ Complete reference of all 112+ Grid properties organized by functional category.
 
 ---
 
+### Additional Methods
+
+#### Lifecycle and Data
+
+| Method | Purpose |
+|--------|---------|
+| `addRecordAsync(data)` | Add a record and save it. Resolves when done. |
+| `batchUpdate()` | Apply changes without refreshing rows. |
+| `batchAsyncUpdate()` | Apply changes in one batch after 50 ms, without refreshing rows. |
+| `changeDataSource(data)` | Remove columns and grid actions (sort, filter, search, group, aggregate), then refresh with the new source. |
+| `dataBind()` | Apply pending property changes now. |
+| `deleteRecordAsync(...)` | Delete a record. Resolves when the delete completes. |
+| `deleteRowAsync(row)` | Delete a row by its HTML table row element. |
+| `destroy()` | Detach event handlers and classes, and empty the component element. |
+| `destroyTemplate(...)` | Destroy a template reference. |
+| `endEditAsync()` | Save the current add or update edit. Resolves when saved. |
+| `getDataRows()` | Get all data rows. |
+| `getRootElement()` | Get the root element of the component. |
+| `getPrimaryKeyFieldNames()` | Get the primary key column names. |
+| `getRowIndexByPrimaryKey(key)` | Get a row index by primary key or row data. |
+| `getSummaryValues(...)` | Get the aggregate values for a column. |
+| `getRowInfo(cell)` | Get row information from a cell. |
+| `saveBulkChanges(...)` | Update one or more fields across several records. |
+| `saveBulkChangesAsync(...)` | Same as `saveBulkChanges`, and resolves when saved. |
+| `setCellValueAsync(...)` | Update one cell by primary key. Resolves after an optional delay. |
+| `setRowData(...)` | Update a full row by primary key and refresh it. |
+| `setRowDataAsync(...)` | Update a full row by primary key. Resolves after an optional delay. |
+| `updateCell(...)` | Update a cell value without entering edit state. |
+| `updateRowAsync(...)` | Update a row by index without edit mode. Resolves when saved. |
+| `undoEdit()` | Undo the last edit. |
+| `redoEdit()` | Redo the last undone edit. |
+
+#### Filter, Search and Sort
+
+| Method | Purpose |
+|--------|---------|
+| `filterByColumn(field, operator, value, ...)` | Filter rows by a column. |
+| `filterByColumnAsync(...)` | Filter a column. Resolves when filtering completes. |
+| `clearFilteringAsync(...)` | Clear filters, optionally for given fields. Resolves when done. |
+| `searchAsync(text)` | Search the grid. Resolves when complete. |
+| `sortColumnAsync(...)` | Sort a column. Resolves when sorting finishes. |
+| `clearSortingAsync(...)` | Clear all sorted columns. Resolves when done. |
+| `getFilterUIInfo()` | Get the current filter operator and field. |
+| `applyAdvancedFilter(rule)` | Apply an Advanced Filter rule. |
+| `setAdvancedFilter(rule)` | Set the rule used as the current Advanced Filter configuration. |
+| `getAdvancedFilter()` | Get the applied Advanced Filter rule. |
+| `getPredicateFromRule(rule)` | Convert an Advanced Filter rule into a Query predicate. |
+| `clearAdvancedFilter()` | Clear the applied Advanced Filter. |
+| `isAdvancedFilterApplied()` | Check whether an Advanced Filter is applied. |
+| `openAdvancedFilterDialog()` | Open the Advanced Filter dialog. |
+| `closeAdvancedFilterDialog()` | Close the Advanced Filter dialog. |
+| `showAdaptiveFilterDialog()` | Show the vertical row mode filter dialog. |
+| `showAdaptiveSortDialog()` | Show the vertical row mode sort dialog. |
+
+#### Grouping and Detail Rows
+
+| Method | Purpose |
+|--------|---------|
+| `groupColumnAsync(field)` | Group a column. Resolves when grouping completes. |
+| `ungroupColumnAsync(field)` | Ungroup a column. Resolves when ungrouping completes. |
+| `clearGroupingAsync()` | Clear all grouped columns. Resolves when done. |
+| `groupCollapseAll()` | Collapse all grouped rows. |
+| `groupExpandAll()` | Expand all grouped rows. |
+| `detailCollapseAll()` | Collapse all detail rows. |
+| `detailExpandAll()` | Expand all detail rows. |
+
+#### Paging
+
+| Method | Purpose |
+|--------|---------|
+| `goToPageAsync(page)` | Go to a page number. Resolves when paging completes. |
+| `calculatePageSizeByParentHeight()` | Calculate the page size from the parent element height. |
+
+#### Columns
+
+| Method | Purpose |
+|--------|---------|
+| `setColumns(columns)` | Set new column definitions and refresh the layout. |
+| `refreshColumns()` | Refresh column changes. |
+| `freezeRefresh()` | Refresh the column and layout completely. |
+| `openColumnChooser(x, y)` | Open the column chooser at a position. |
+| `getColumnByUid(uid)` | Get a column by UID. |
+| `getColumnFieldNames()` | Get the column field names. |
+| `getColumnIndexByUid(uid)` | Get a column index by UID. |
+| `getUidByColumnField(field)` | Get the UID for a column field. |
+| `getColumnHeaderByField(field)` | Get a column header by field name. |
+| `getColumnHeaderByIndex(index)` | Get a column header by index. |
+| `getColumnHeaderByUid(uid)` | Get a column header by UID. |
+| `getVisibleColumns()` | Get the visible columns. |
+| `getHiddenColumns()` | Get the hidden columns. |
+| `getForeignKeyColumns()` | Get the foreign key columns. |
+| `getPersistColumns()` | Get the persisted column configuration as a JSON string. |
+| `reorderColumnByIndex(...)` | Move a column by field index. |
+| `reorderColumnByTargetIndex(...)` | Move a column to a target index. |
+| `reorderColumnByModel(...)` | Move a column using its column model. |
+| `reorderRows(...)` | Change row positions by index. |
+
+#### Selection
+
+| Method | Purpose |
+|--------|---------|
+| `getSelectedRows()` | Get the selected rows. |
+| `getSelectedCellRecords()` | Get the records selected by cell selection. |
+| `getSelectedColumnsUid()` | Get the UIDs of selected columns. |
+| `getSelectedRowCellIndexes()` | Get the selected row and cell indexes. |
+| `selectCellsByRange(start, end)` | Select a range of cells. |
+| `selectRowsByRange(start, end)` | Select a range of rows. |
+| `copy()` | Copy the selected rows or cells to the clipboard. |
+| `pinRows(...)` | Pin rows using their data. |
+| `unpinRows(...)` | Unpin rows using their data. |
+
+#### Cell and Row Access (Frozen and Movable Tables)
+
+| Method | Purpose |
+|--------|---------|
+| `getCellFromIndex(row, col)` | Get a cell by row and column index. |
+| `getFrozenDataRows()` | Get the frozen table data rows. |
+| `getFrozenRightDataRows()` | Get the frozen right table data rows. |
+| `getFrozenRightRows()` | Get the frozen right content rows. |
+| `getFrozenRowByIndex(index)` | Get a frozen table row by index. |
+| `getFrozenRightRowByIndex(index)` | Get a frozen right table row by index. |
+| `getFrozenRightCellFromIndex(row, col)` | Get a frozen right cell by row and column index. |
+| `getFrozenLeftColumnHeaderByIndex(index)` | Get a frozen left column header by index. |
+| `getFrozenRightColumnHeaderByIndex(index)` | Get a frozen right column header by index. |
+| `getMovableRows()` / `getMovableDataRows()` | Get movable table rows or data rows. |
+| `getMovableRowByIndex(index)` | Get a movable table row by index. |
+| `getMovableCellFromIndex(row, col)` | Get a movable table cell by row and column index. |
+| `getMovableColumnHeaderByIndex(index)` | Get a movable column header by index. |
+
+#### Layout and Templates
+
+| Method | Purpose |
+|--------|---------|
+| `getHeaderContent()` | Get the header div. |
+| `getFooterContent()` | Get the footer div. |
+| `getFooterContentTable()` | Get the footer table element. |
+| `setGridContent(el)` | Replace the grid content div. |
+| `setGridContentTable(el)` | Replace the grid content table. |
+| `setGridHeaderContent(el)` | Replace the header div. |
+| `setGridHeaderTable(el)` | Replace the header table. |
+| `setGridPager(el)` | Replace the pager. |
+| `hideScroll()` | Hide the scrollbar placeholder when the content does not overflow. |
+| `showSpinner()` / `hideSpinner()` | Show or hide the spinner for actions. |
+| `addEventListener(...)` / `removeEventListener(...)` | Add or remove an event handler. |
+| `getDataModule()` | Get the data module used by the grid. |
+| `updateExternalMessage(text)` | Set the text of the external message. |
+
+#### Find
+
+| Method | Purpose |
+|--------|---------|
+| `findNext()` | Go to the next Find occurrence, wrapping to the first. |
+| `findPrevious()` | Go to the previous Find occurrence, wrapping to the last. |
+| `goToMatch(n)` | Go to a 1-based Find occurrence. Out-of-range values do not change it. |
+| `getActiveMatch()` | Get the active Find occurrence, or `null`. |
+| `getTotalMatches()` | Get the number of Find occurrences. |
+| `clearActiveMatch()` | Clear the active occurrence only. |
+| `clearFind()` | Clear the query, highlights and active occurrence. |
+
+#### Formulas
+
+| Method | Purpose |
+|--------|---------|
+| `addFormula(...)` | Add a custom formula function. |
+| `removeFormula(...)` | Remove a custom formula function. |
+| `getFormulas()` | Get all formulas in the grid. |
+| `setCellFormula(...)` | Set a formula on a cell. |
+| `getCellFormula(...)` | Get a cell's formula text, or `undefined`. |
+| `getFormulaValue(...)` | Get the evaluated value of a cell formula. |
+| `hasFormula(...)` | Check whether a cell has a formula. |
+| `refreshFormula(row)` | Refresh formulas for one row. |
+| `refreshFormulas()` | Refresh formulas for all rows. |
+| `suspendFormulaRefresh()` | Stop automatic recalculation. |
+| `resumeFormulaRefresh()` | Resume automatic recalculation and refresh all formulas. |
+
+#### Export and Adaptive
+
+| Method | Purpose |
+|--------|---------|
+| `serverCsvExport()` | Export the grid to CSV on the server (POST). |
+| `serverExcelExport()` | Export the grid to Excel on the server (POST). |
+| `serverPdfExport()` | Export the grid to PDF on the server (POST). |
+
+## Additional Events
+
+These events were missing from this file. They are grouped by feature. The full event list with categories is in [events-catalog.md](events-catalog.md). Each event receives its args type.
+
+### Advanced Filter
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `advancedFilterBegin` | `AdvancedFilterBeginArgs` | Before an advanced filter is applied or cleared. |
+| `advancedFilterComplete` | `AdvancedFilterCompleteEventArgs` | After apply or clear completes and data is bound. |
+
+### Filter and Column Menu
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `beforeCustomFilterOpen` | `BeforeCustomFilterOpenEventArgs` | Before the custom filter dialog opens. |
+| `beforeOpenAdaptiveDialog` | `AdaptiveDialogEventArgs` | Before the adaptive filter or sort dialog opens. |
+| `columnMenuClose` | `ColumnMenuOpenEventArgs` | Before the column menu closes. |
+
+### Context Menu
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `contextMenuClose` | `ContextMenuOpenEventArgs` | Before the context menu closes. |
+
+### Detail Rows
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `beforeDetailTemplateDetach` | `DetailTemplateDetachArgs` | Before a detail template row is removed from the DOM. |
+| `detailCollapsed` | `DetailExpandCollapseArgs` | After a detail row collapses. |
+| `detailExpanded` | `DetailExpandCollapseArgs` | After a detail row expands. |
+
+### Clipboard and AutoFill
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `beforeAutoFill` | `BeforeAutoFillEventArgs` | Before the AutoFill action. |
+
+### Find
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `findChange` | `FindChangeEventArgs` | When the Find query, active occurrence or result count changes. |
+| `findNavigate` | `FindNavigateEventArgs` | After Find navigation changes the active occurrence. |
+
+### Grouping
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `lazyLoadGroupCollapse` | `LazyLoadArgs` | When a caption row collapses in lazy load grouping. |
+| `lazyLoadGroupExpand` | `LazyLoadArgs` | When a caption row expands in lazy load grouping. |
+
+### Export
+
+| Event | Args type | Fires |
+|-------|-----------|-------|
+| `excelAggregateQueryCellInfo` | `AggregateQueryCellInfoEventArgs` | Before an aggregate cell is exported to Excel. |
+| `pdfAggregateQueryCellInfo` | `AggregateQueryCellInfoEventArgs` | Before an aggregate cell is exported to PDF. |
+| `exportDetailDataBound` | `ExportDetailDataBoundEventArgs` | Before each detail grid is exported to PDF. |
+| `exportDetailTemplate` | `ExportDetailTemplateEventArgs` | Before each detail template is exported. |
+| `exportGroupCaption` | `ExportGroupCaptionEventArgs` | Before each caption row is exported to PDF, Excel or CSV. |
+
 ## Common Usage Patterns
 
 ### Basic Grid Setup
@@ -517,6 +809,8 @@ Grid features require specific module injection:
 | Search | `Search` | `Inject(Search)` |
 | Aggregate | `Aggregate` | `Inject(Aggregate)` |
 | Clipboard | `Clipboard` | `Inject(Clipboard)` |
+| Find | `Find` | `Inject(Find)` |
+| Formula | `Formula` | `Inject(Formula)` |
 
 ### Import Example
 

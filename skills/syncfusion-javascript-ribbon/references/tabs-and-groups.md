@@ -300,12 +300,12 @@ let tabs: RibbonTabModel[] = [{
     groups: [{
         header: "Clipboard",
         isCollapsible: true,
-        priority: 1, // Collapses first when space is limited
+        priority: 2, // Collapses first when space is limited (higher value)
         collections: []
     }, {
         header: "Font",
         isCollapsible: true,
-        priority: 2, // Collapses second
+        priority: 1, // Collapses last (lowest value)
         collections: []
     }, {
         header: "Styles",
@@ -318,7 +318,7 @@ let tabs: RibbonTabModel[] = [{
 **Collapse properties:**
 
 - `isCollapsible` (boolean): Whether the group can collapse (default: true)
-- `priority` (number): Collapse order (lower priority collapses first)
+- `priority` (number): Collapse order (higher values collapse first; lower values expand first). In the Simplified layout it orders group overflow only when no group in the tab enables `enableGroupOverflow`; otherwise item-level `overflowPriority` applies (see [layouts.md](layouts.md#overflow-priority-for-items))
 
 **Behavior:**
 - When space is limited, groups collapse based on priority

@@ -214,7 +214,7 @@ The TreeGrid component provides comprehensive features for managing, displaying,
 - Checkbox selection
 - Row detail/template expansion
 - Row drag and drop
-- Row indentation and spanning
+- Row indentation and spanning: colSpan for columns, enableRowSpan for adjacent rows with the same value
 - Row height configuration
 - Frozen rows: Keep top N rows visible while scrolling vertically (frozenRows)
 - Frozen rows + columns: Create 4-zone layout for master-detail grids
@@ -331,6 +331,13 @@ The TreeGrid component provides comprehensive features for managing, displaying,
 - Selection events and event handlers (rowSelected, cellSelected)
 - Bulk actions on selected rows (delete, archive, etc.)
 
+### Hierarchy Checkbox Selection
+📄 **Read:** [references/hierarchy-checkbox-selection.md](references/hierarchy-checkbox-selection.md)
+- Hierarchy checkboxes: showCheckbox column with hierarchyCheckboxMode (self, hierarchy, filteredHierarchy)
+- Checkbox states: check, uncheck, indeterminate, and how parents reflect children
+- Methods: selectCheckboxes, getCheckedRecords, getCheckedRowIndexes
+- checkboxChange event arguments and header select-all behaviour
+
 ### Context Menu
 📄 **Read:** [references/context-menu.md](references/context-menu.md)
 - Context menu basics: Enable with ContextMenu module injection
@@ -362,6 +369,7 @@ The TreeGrid component provides comprehensive features for managing, displaying,
 - Row virtualization: Render only visible rows for 10,000+ row datasets (enableVirtualization)
 - Column virtualization: Render only visible columns for 100+ column grids (enableColumnVirtualization)
 - Infinite scrolling: Load buffer pages as user scrolls down (enableInfiniteScrolling)
+- DOM virtualization: Recycle DOM rows for very large trees with enableDomVirtualization and domVirtualizationSettings (see [references/dom-virtualization.md](references/dom-virtualization.md))
 - Infinite scroll cache mode: Cache loaded pages to avoid re-fetching
 - Performance comparison: When to use paging vs virtual vs infinite scrolling
 - Virtual vs Infinite: Virtual for client-side data, Infinite for server-side data
@@ -392,6 +400,13 @@ The TreeGrid component provides comprehensive features for managing, displaying,
 - Accessibility compliance: WCAG 2.2, Section 508, screen reader support standards
 - WAI-ARIA attributes: role=treegrid, aria-selected, aria-expanded, aria-sort, aria-busy, aria-label
 - Keyboard navigation: Complete keyboard shortcuts and accessibility-checker validation
+
+### Logger & Diagnostics
+
+📄 **Read:** [references/logger-and-diagnostics.md](references/logger-and-diagnostics.md)
+- Console messages for incomplete hierarchy mapping (childMapping, idMapping, parentIdMapping)
+- Row drag and drop warning when no column is marked isPrimaryKey
+- How messages are rewritten for TreeGrid, and how to assert them in tests
 
 ### Testing & Test Helpers
 

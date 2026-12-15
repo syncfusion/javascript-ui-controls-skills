@@ -8,8 +8,10 @@ description: 'Filter setup and basic configuration in Syncfusion Grid: enable, m
 ## Table of Contents
 - [Setup Filtering Module](#setup-filtering-module)
 - [Enable Filtering](#enable-filtering)
+- [Filter Bar Status and Operator Display](#filter-bar-status-and-operator-display)
 - [Filter Types Overview](#filter-types-overview)
 - [Disable Filtering for Columns](#disable-filtering-for-columns)
+  - [Hide the Filter Bar for a Template Column](#hide-the-filter-bar-for-a-template-column)
 - [Quick Reference](#quick-reference)
 
 ## When to Use This Reference
@@ -81,9 +83,40 @@ grid.appendTo('#grid');
 
 ---
 
+## Filter Bar Status and Operator Display
+
+Two `filterSettings` options show extra filter bar details:
+
+- `showFilterBarStatus: true` shows the applied filter text in the pager.
+- `showFilterBarOperator: true` lets users change the operator in each filter bar cell. The default operator for string columns in the filter bar is `startswith`.
+
+```ts
+const grid = new Grid({
+  dataSource: data,
+  allowFiltering: true,
+  filterSettings: {
+    type: 'FilterBar',
+    showFilterBarStatus: true,     // Filter text shown in the pager
+    showFilterBarOperator: true    // Operator selector in each filter bar cell
+  },
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 100 },
+    { field: 'CustomerID', headerText: 'Customer ID', width: 120 }
+  ]
+});
+
+grid.appendTo('#grid');
+```
+
+The live sample changes these at runtime with `grid.filterSettings = { showFilterBarStatus: args.checked }` and `grid.filterSettings = { showFilterBarOperator: args.checked }`.
+
+For the filter bar modes (`OnEnter` and `Immediate`), see [filter-types.md](filter-types.md).
+
+---
+
 ## Filter Types Overview
 
-Grid supports three filter UI types. Set via `filterSettings.type` property.
+Grid supports three filter UI types. Set via `filterSettings.type` property. If `type` is not set, the filter bar (`FilterBar`) is used.
 
 | Type | Description | Use Case |
 |------|-------------|----------|
@@ -170,6 +203,28 @@ grid.appendTo('#grid');
 - Column is action-only (buttons, commands)
 - Column filters are not meaningful to users
 
+### Hide the Filter Bar for a Template Column
+
+Template columns have a disabled filter bar by default. To hide it, set the column's `filterTemplate` to an empty element. The live sample sets it in the `load` event. The sample below is shortened: it keeps only the template column setup.
+
+```ts
+const grid: Grid = new Grid({
+  dataSource: data,
+  allowFiltering: true,
+  allowPaging: true,
+  columns: [
+    { field: 'OrderID', headerText: 'Order ID', width: 120, textAlign: 'Right' },
+    { field: 'CustomerID', headerText: 'Customer Name', width: 150 },
+    { headerText: 'Action', width: 150, template: () => '<button class="e-btn">Custom action</button>' }
+  ],
+  load: () => {
+    grid.columns[2].filterTemplate = '<span></span>';   // Index 2 is the template column
+  }
+});
+
+grid.appendTo('#grid');
+```
+
 ---
 
 ## Quick Reference
@@ -181,4 +236,6 @@ grid.appendTo('#grid');
 | Disable column filter | `allowFiltering: false` | `{ field: 'ID', allowFiltering: false }` |
 | Filter programmatically | `grid.filterByColumn()` | `grid.filterByColumn('OrderID', 'equal', 10248)` |
 | Clear filters | `grid.clearFiltering()` | `grid.clearFiltering()` |
+| Show filter text in pager | `filterSettings: { showFilterBarStatus: true }` | Filter bar status in pager |
+| Show filter bar operator | `filterSettings: { showFilterBarOperator: true }` | Operator selector in filter bar cell |
 | Inject module | `Grid.Inject(Filter)` | Required in app initialization |
