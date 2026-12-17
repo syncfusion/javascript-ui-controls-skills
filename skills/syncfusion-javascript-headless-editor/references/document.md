@@ -46,10 +46,10 @@ The `document` extension has no configurable options. Add it to the `extensions`
 ```
 
 ```ts
-import { HeadlessEditor, documentExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, documentExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [documentExtension]
+    extensions: [basicExtensions, documentExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -293,7 +293,7 @@ Marks have the same shape as node attributes: a `type` and an `attrs` property. 
 
 ```ts
 const textColor: Mark = {
-    type: 'textColor',
+    type: 'textStyle',
     attrs: { color: '#ff0000' }
 };
 
@@ -317,14 +317,11 @@ The following marks are available through the built-in extensions in `basicExten
 | `strikethrough` | Strikethrough text | None |
 | `inlineCode` | Monospace text | None |
 | `link` | Hyperlink | `href`, `title`, `target`, `rel` |
-| `textColor` | Text color | `color` |
-| `backgroundColor` | Background color | `color` |
-| `fontSize` | Font size | `size` |
-| `fontFamily` | Font family | `family` |
+| `textStyle` | Font color, background color, font family, and font size (shared by the font color, background color, font family, and font size extensions) | `color`, `backgroundColor`, `fontFamily`, `fontSize` |
 | `subscript` | Subscript text | None |
 | `superscript` | Superscript text | None |
-| `upperCase` | UPPERCASE text | None |
-| `lowerCase` | lowercase text | None |
+
+The `toUpperCase` and `toLowerCase` extensions are command-only: they change the text characters and add no mark.
 
 ### Multiple marks on text
 
@@ -336,7 +333,7 @@ A single text node can have multiple marks:
     attrs: {},
     marks: [
         { type: 'bold', attrs: {} },
-        { type: 'textColor', attrs: { color: '#ff0000' } },
+        { type: 'textStyle', attrs: { color: '#ff0000' } },
         { type: 'link', attrs: { href: '/docs' } }
     ],
     text: 'Red bold link'

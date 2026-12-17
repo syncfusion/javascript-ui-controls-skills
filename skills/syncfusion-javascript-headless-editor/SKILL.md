@@ -21,7 +21,7 @@ Use the Headless Editor when you need:
 
 ## Documentation and Navigation Guide
 
-This skill bundles 27 reference files that map to the Syncfusion TypeScript Headless Editor documentation: 26 conceptual reference files plus 1 API reference file (sourced from the Syncfusion API documentation at `https://ej2.syncfusion.com/documentation/api/headless-editor/`). The node types are split per-node — start with [references/nodes.md](references/nodes.md) for the index. Use the navigation below to locate the right reference for a given task.
+This skill bundles 46 reference files that map to the Syncfusion TypeScript Headless Editor documentation: 45 conceptual reference files plus 1 API reference file (sourced from the Syncfusion API documentation at `https://ej2.syncfusion.com/documentation/api/headless-editor/`). The node types are split per-node — start with [references/nodes.md](references/nodes.md) for the index. Use the navigation below to locate the right reference for a given task.
 
 ### Getting Started
 📄 **Read:** [references/getting-started.md](references/getting-started.md)
@@ -48,6 +48,7 @@ This skill bundles 27 reference files that map to the Syncfusion TypeScript Head
 - Reading content (`getDocument`, `getHtml`, `getText`, `getSelectionText`)
 - Setting content (`setContent`, `setDocument`)
 - Selection helpers (`getSelection`, `getSelectionContext`, `getSelectedBlocks`, `getSelectedLeafNodes`, `getSelectedCells`)
+- `getSelectionContext()` result: `marks` and a single focused `node` with its `parent` chain, `listDepth` for list nodes, and `active` / `mixed` `state`
 - Selection snapshots (`saveSelection`, `restoreSelection`)
 - Focus management (`focusView`)
 - Event subscription (`on`, `off`)
@@ -139,15 +140,14 @@ This skill bundles 27 reference files that map to the Syncfusion TypeScript Head
 - `toLowerCase`, `toUpperCase` case transforms
 - Per-mark payload types (`SetHighlightPayload`, `SetColorPayload`, `SetFontFamilyPayload`, `SetFontSizePayload`, `SetLinkPayload`) and `LinkExtensionOptions` under each mark's `### API references`
 - Generic `SetMarkPayload` under `## Generic Mark Payload`
+- Mark-toggle commands' optional `removeWhenPresent` payload property (default `true`; `false` applies the mark across a mixed selection)
 
 ### Advanced Features
 📄 **Read:** [references/advanced-features.md](references/advanced-features.md)
-- Placeholder configuration (text and dynamic)
-- Text alignment (with `setTextAlign` / `unsetTextAlign` commands)
-- Indentation and outdentation (`indentOutdentExtension`, Tab/Shift-Tab)
-- Undo and redo (`undoRedoExtension`)
+- Placeholder configuration (text, dynamic per node type, and runtime updates via `editor.storage.placeholder`)
+- Links to the dedicated text-align, indent-outdent, and undo-redo references
 - Advanced command patterns (availability checking, multi-step formatting, set-and-move)
-- Public API: `PlaceholderOptions`, `TextAlignOptions`, `UndoRedoOptions`, static factories `setTextAlignCommand`/`unsetTextAlignCommand` — all under `### API references`
+- Public API: `PlaceholderOptions` under `### API references`
 
 ### Accessibility & Security
 📄 **Read:** [references/accessibility-security.md](references/accessibility-security.md)
@@ -187,7 +187,7 @@ This skill bundles 27 reference files that map to the Syncfusion TypeScript Head
 📄 **Read:** [references/code-block.md](references/code-block.md)
 - Renders preformatted code as `<pre><code>`
 - Language attribute; tab indentation; arrow / triple-Enter exit behavior
-- Included in `basicExtensions` preset
+- Registered individually (not in the `basicExtensions` preset)
 - Public API: `CodeBlockOptions`, `IndentCodeBlockPayload`, `OutdentCodeBlockPayload` under `### API references`
 
 ### List Node — Bullet & Ordered List
@@ -246,6 +246,53 @@ This skill bundles 27 reference files that map to the Syncfusion TypeScript Head
 - The inline `hardBreak` node; renders as `<br>`
 - Included in `basicExtensions` preset
 - Keyboard shortcut: Shift + Enter
+
+### Inline Node — Mention
+📄 **Read:** [references/mention.md](references/mention.md)
+- The inline atom `mention` node rendered as `@Label`
+- Options: `char`, `validateId`, `pastePolicy`, `isTrustedSource`, `allowedMarks`, `ariaLabel`
+- Command: `insertMention`; Backspace / Delete removes an adjacent mention
+
+### Block Node — Video
+📄 **Read:** [references/video.md](references/video.md)
+- `video` block and `videoInline` nodes for HTML5 and YouTube videos
+- Captions, alignment, text wrapping, resizing, playback options
+
+### Block Node — Audio
+📄 **Read:** [references/audio.md](references/audio.md)
+- `audio` block and `audioInline` nodes
+- Captions, alignment, text wrapping, playback options, `AudioStorage`
+
+### Block Node — Block Container
+📄 **Read:** [references/block-container.md](references/block-container.md)
+- Generic `blockContainer` wrapper that preserves HTML wrappers (`div`, `section`, `article`, ...)
+- Attributes: `dir`, `lang`
+
+### Text Formatting & Block Styling
+📄 **Read:** [references/text-align.md](references/text-align.md), [references/indent-outdent.md](references/indent-outdent.md), [references/line-height.md](references/line-height.md), [references/text-style.md](references/text-style.md), [references/clear-formatting.md](references/clear-formatting.md), [references/inline-styles.md](references/inline-styles.md), [references/format-painter.md](references/format-painter.md)
+- Text alignment (`setTextAlign`, `unsetTextAlign`) and indentation (`indent`, `outdent`, Tab handling)
+- Line height (`setLineHeight`, `unsetLineHeight`)
+- The shared `textStyle` mark (color, background, font family, font size)
+- `clearFormatting` command
+- Inline-style preservation (`inlineStylesExtension`) and export (`inlineStylesExportExtension`)
+- Format painter (copy and apply formatting)
+
+### History, Search & Counting
+📄 **Read:** [references/undo-redo.md](references/undo-redo.md), [references/find-replace.md](references/find-replace.md), [references/counter.md](references/counter.md)
+- `undo` / `redo` and history options
+- Find, navigate and replace matches with events and storage
+- Live character and word counts with optional limits
+
+### Markdown
+📄 **Read:** [references/markdown.md](references/markdown.md)
+- `getMarkdown()` / `setMarkdown()`, `allowHtml`, paste conversion
+
+### Review & Collaboration
+📄 **Read:** [references/comments.md](references/comments.md), [references/track-changes.md](references/track-changes.md), [references/version-history.md](references/version-history.md), [references/collaboration.md](references/collaboration.md)
+- Comment threads, replies, status, events and persistence providers
+- Track changes: pending insertions, deletions and format changes; accept/reject
+- Version history: save, restore, rename, protect, export/import snapshots
+- Yjs-based real-time collaboration with remote cursors
 
 ---
 

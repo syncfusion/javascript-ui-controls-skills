@@ -22,10 +22,10 @@ The `codeBlockExtension` registers the `codeBlock` node for displaying preformat
 ```
 
 ```ts
-import { HeadlessEditor, codeBlockExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, codeBlockExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [codeBlockExtension]
+    extensions: [basicExtensions, codeBlockExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -52,10 +52,11 @@ The `codeBlock` extension provides several options for indentation, language pre
 | `htmlAttributes` | Custom HTML attributes applied to the outer `<pre>` element. | `{}` |
 
 ```ts
-import { HeadlessEditor, codeBlockExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, codeBlockExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
+        basicExtensions,
         codeBlockExtension.configure({
             defaultLanguage: 'typescript',
             enableTabIndentation: true,
@@ -96,6 +97,7 @@ editor.commands.setCodeBlockLanguage({ language: 'javascript' });
 | Exit Block | <kbd>Enter</kbd> (3 times) | At end of code block (`exitOnTripleEnter: true`) |
 | Exit Upward | <kbd>↑</kbd> | First line of code block (`exitOnArrowUp: true`) |
 | Exit Downward | <kbd>↓</kbd> | Last line of code block (`exitOnArrowDown: true`) |
+| Select Code Block Content | <kbd>Ctrl</kbd> + <kbd>A</kbd> / <kbd>⌘</kbd> + <kbd>A</kbd> | Inside code block (first press selects the block content; second press selects the whole document) |
 | Convert to Paragraph | <kbd>Backspace</kbd> | On an empty code block at the document start |
 
 ## Input rules

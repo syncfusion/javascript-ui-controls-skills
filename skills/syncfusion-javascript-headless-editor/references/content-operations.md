@@ -128,13 +128,15 @@ editor.setDocument({
 
 ## Updating Content In-Place
 
-In-place changes are dispatched through typed commands on the command facade. The Headless Editor ships with three commands dedicated to content updates:
+In-place changes are dispatched through typed commands on the command facade. The Headless Editor ships with these commands dedicated to content updates:
 
 - `insertText` – insert plain text at the current selection or at an explicit offset.
 - `replaceText` – replace the text in an offset-based range.
 - `insertNode` – insert a structured `EditorNode` into a parent at a given index.
+- `insertContent` – insert HTML, Markdown, plain text, or schema JSON at the current selection (`{ content, options?: { updateSelection? } }`).
+- `insertContentAt` – insert the same kinds of content at a position or `{ from, to }` range (`{ content, at, options? }`).
 
-All three commands execute in a single transaction, participate in undo/redo, and honor the active selection snapshot.
+All of these commands execute in a single transaction, participate in undo/redo, and honor the active selection snapshot.
 
 ### Insert Text
 
@@ -199,6 +201,21 @@ console.log(html); // "<p>Hello <strong>world</strong></p>"
 ```
 
 If an error occurs during serialization, `getHtml()` returns an empty string instead of throwing.
+
+`getHtml()` accepts optional `GetHtmlOptions` to filter the output:
+
+```ts
+// Remove a mark from the output (the text stays)
+editor.getHtml({ excludeMarks: ['commentThread'] });
+
+// Reset node attributes to their schema default in the output
+editor.getHtml({ excludeAttributes: ['align'] });
+
+// Serialize a stored document without touching the live editor
+editor.getHtml({ document: storedDocument });
+```
+
+An invalid `document` throws `DeserializationError` instead of returning an empty string.
 
 ### Import from HTML
 

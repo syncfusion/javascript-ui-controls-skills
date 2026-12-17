@@ -14,6 +14,8 @@
 - [Column Template](#column-template)
 - [Responsive Columns](#responsive-columns)
 - [Column Spanning](#column-spanning)
+- [Stacked Headers](#stacked-headers)
+- [Aggregate Columns](#aggregate-columns)
 
 ## Defining Columns
 
@@ -370,3 +372,144 @@ let gantt: Gantt = new Gantt({
     }
 });
 ```
+
+---
+
+## Stacked Headers
+
+Group related grid columns with nested `columns` arrays. Parent headers organize leaf columns; leaf columns retain their own field and behavior.
+
+```typescript
+import { Gantt } from '@syncfusion/ej2-gantt';
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    columns: [
+        { field: 'TaskID', headerText: 'Task ID', width: 90 },
+        {
+            headerText: 'Task Information',
+            textAlign: 'Center',
+            columns: [
+                { field: 'TaskName', headerText: 'Task Name', width: 220 },
+                { field: 'Progress', headerText: 'Progress', width: 120 }
+            ]
+        },
+        {
+            headerText: 'Schedule',
+            textAlign: 'Center',
+            columns: [
+                { field: 'StartDate', headerText: 'Start Date', width: 140 },
+                { field: 'Duration', headerText: 'Duration', width: 110 }
+            ]
+        }
+    ]
+});
+gantt.appendTo('#Gantt');
+```
+
+- Stacked headers can contain multiple nested levels.
+- Sorting, filtering, resizing, reordering, editing, templates, formatting, and `visible` settings are configured on leaf columns.
+- `treeColumnIndex` can point to a leaf column containing expand/collapse icons.
+- Stacked headers remain compatible with exports, frozen columns, column menu, state persistence, and virtualization.
+- Configure parent headers for presentation only; do not map `field` or editing properties to a header that has no leaf column.
+- On narrow touch layouts, prefer fewer header levels and test responsive `hideAtMedia` behavior.
+
+---
+
+## Aggregate Columns
+
+Aggregate columns summarize child-task values in parent summary rows and footers.
+
+Inject `Aggregate` and configure `aggregates`:
+
+```typescript
+import { Gantt, Aggregate } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Aggregate);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    aggregates: [{
+        showChildSummary: true,
+        columns: [{
+            type: 'Sum',
+            field: 'Cost',
+            columnName: 'Cost',
+            format: 'C0',
+            footerTemplate: 'Phase Cost: ${Sum}'
+        }]
+    }],
+    columns: [
+        { field: 'TaskName', width: 240 },
+        { field: 'Cost', type: 'number', width: 170 }
+    ]
+});
+gantt.appendTo('#Gantt');
+```
+
+Supported aggregate types:
+
+| Type | Result |
+|---|---|
+| `Sum` | Sum of child values |
+| `Average` | Average of child values |
+| `Min` | Minimum child value |
+| `Max` | Maximum child value |
+| `Count` | Number of child records |
+| `Custom` | Value returned by `customAggregate` |
+
+For custom aggregation:
+
+```typescript
+import { Gantt, Aggregate } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Aggregate);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    height: '450px',
+    aggregates: [{
+        showChildSummary: true,
+        columns: [{
+            field: 'ActualCost',
+            columnName: 'ActualCost',
+            type: 'Custom',
+            customAggregate: budgetUtilizationAggregate,
+            footerTemplate: 'Utilization: ${Custom}%'
+        }]
+    }],
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        parentID: 'ParentID',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        progress: 'Progress'
+    },
+    columns: [
+        { field: 'TaskName', headerText: 'Task Name', width: 240 },
+        { field: 'PlannedBudget', headerText: 'Planned Budget', type: 'number', width: 170 },
+        { field: 'ActualCost', headerText: 'Actual Cost', type: 'number', width: 170 }
+    ]
+});
+gantt.appendTo('#Gantt');
+
+function budgetUtilizationAggregate(data: any): string {
+    const records = data.result || data;
+    let planned = 0;
+    let actual = 0;
+    for (const record of records) {
+        if (record.isSummaryRow) continue;
+        planned += record.PlannedBudget || 0;
+        actual += record.ActualCost || 0;
+    }
+    return planned > 0 ? ((actual / planned) * 100).toFixed(1) : '0.0';
+}
+```
+
+- `showChildSummary: true` (default) displays the aggregate in footer and parent summary rows.
+- Set `showChildSummary: false` for footer-only display.
+- Multiple aggregate entries can produce multiple summary rows.
+- Numeric fields should use compatible `type`/`format` values.
+- Custom aggregators must ignore summary rows and handle missing values.
+- Editing, filtering, exports, and virtualization can affect the records included; test custom and virtualized datasets.

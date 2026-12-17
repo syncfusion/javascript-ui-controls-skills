@@ -15,39 +15,35 @@ The Slash command in the Modern Rich Text Editor provides users with an efficien
 
 ## Enabling the slash command
 
-To use the Slash command, set the `enable` property within `slashCommandSettings` to `true`. By default, this feature is disabled. Once enabled, the Slash command popup will appear when the user types the `/` character in the editor.
+The slash command is a UI extension (`slashCommandExtension`). It is included in `standardExtension` and is not part of `basicExtension`. Add it to the `extensions` option to turn the feature on; the popup opens when the user types `/` in the editor. There is no `enable` property on `slashCommandSettings`.
 
 ```ts
-import { RichTextEditorUI, SlashCommand } from '@syncfusion/ej2-richtexteditor-ui';
-
-RichTextEditorUI.Inject(SlashCommand);
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
-    slashCommandSettings: {
-        enable: true
-    }
+    extensions: [standardExtension]
 });
 editor.appendTo('#editor');
 ```
 
-Setting `enable` to `false` at runtime removes the popup and stops listening for the `/` trigger. The editor continues to function normally without the Slash command feature.
+To add it to a smaller setup, list it explicitly:
+
+```ts
+import { RichTextEditorUI, basicExtension, slashCommandExtension } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, slashCommandExtension]
+});
+editor.appendTo('#editor');
+```
+
+To turn the feature off, leave `slashCommandExtension` out of `extensions`. The editor works normally without it.
 
 ## Module injection
 
-Slash command is a standalone module. Inject it through `RichTextEditorUI.Inject` before creating the editor instance. If you skip this step, the editor renders without the Slash command capability, even when `slashCommandSettings.enable` is `true`.
+The current editor does not use `RichTextEditorUI.Inject(SlashCommand)`. Features load through the `extensions` option, as shown above. The popup is built when the editor finishes initializing and is removed when the editor is destroyed.
 
-```ts
-import { RichTextEditorUI, SlashCommand } from '@syncfusion/ej2-richtexteditor-ui';
-
-RichTextEditorUI.Inject(SlashCommand);
-
-const editor: RichTextEditorUI = new RichTextEditorUI({
-    slashCommandSettings: { enable: true }
-});
-editor.appendTo('#editor');
-```
-
-The injection is a one-time, side-effect-only call. It registers the module class with the editor; subsequent `new RichTextEditorUI({...})` calls do not need to re-inject.
+Items contributed by other features (`Link`, `Image`, `Table`, `Emoji`, headings, lists, callouts, and so on) appear only when the extension that provides them is also loaded. For example, `Emoji` needs `emojiExtension` and `Table` needs `tableExtension`. Items whose extension is not loaded are filtered out of the popup.
 
 ## Available items
 
@@ -77,10 +73,11 @@ The Slash command ships with a curated set of built-in items. When `items` is no
 | `Link` | `Inline` | `InsertLink` (provided by the `Link` module) |
 | `Image` | `Media` | `InsertImage` (provided by the `Image` module) |
 | `Table` | `Basic Block` | `InsertTable` (provided by the `Table` module) |
+| `Emoji` | `Inline` | Opens the emoji picker at the caret (needs `emojiExtension`; not in the default `items`) |
 
 The `Dispatches` column shows the editor command the item routes through. Built-in items never raise the `itemSelect` event for their default action; the editor dispatches the command itself.
 
-`Link`, `Image`, and `Table` are contributed by their respective feature modules. They appear in the popup only when the corresponding module is also injected.
+`Link`, `Image`, and `Table` are contributed by their respective feature modules. They appear in the popup only when the corresponding extension is also loaded.
 
 ## Configure slash command items
 
@@ -93,7 +90,6 @@ The `items` property on `slashCommandSettings` controls which items appear in th
 
 ```ts
 slashCommandSettings: {
-    enable: true,
     items: ['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3', 'BulletList', 'NumberedList']
 }
 ```
@@ -101,12 +97,17 @@ slashCommandSettings: {
 The popup size can be customized through `popupWidth` and `popupHeight`. Both accept pixel values, numbers (treated as pixels), or CSS strings.
 
 ```ts
-slashCommandSettings: {
-    enable: true,
-    items: ['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3'],
-    popupWidth: 250,
-    popupHeight: 300
-}
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    slashCommandSettings: {
+        items: ['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3'],
+        popupWidth: 250,
+        popupHeight: 300
+    }
+});
+editor.appendTo('#editor');
 ```
 
 Items are filtered as the user types after `/`. The popup narrows to items whose `text` or `description` matches the typed query. Backspace restores the full list.
@@ -127,7 +128,6 @@ A custom item is any element of `items` that is not one of the built-in names li
 
 ```ts
 slashCommandSettings: {
-    enable: true,
     items: [
         'Paragraph',
         'Heading 1',
@@ -168,7 +168,6 @@ The event fires for every selection, including built-in items. For built-in item
 ```ts
 const editor: RichTextEditorUI = new RichTextEditorUI({
     slashCommandSettings: {
-        enable: true,
         items: [
             'Paragraph',
             'Heading 1',
@@ -201,9 +200,13 @@ Branching on `args.itemData.command` lets one handler serve many custom items. T
 
 - **Caret restoration** — the popup saves the editor's selection when filtering and restores it before the item is selected, so the chosen command always applies to the position where `/` was typed.
 - **Filtering** — items are filtered as the user types after `/`. The match is against the item's `text` and `description` fields.
-- **Read-only and disabled editors** — when the editor's `readonly` property is `true` or `enable` is `false`, the Slash command popup does not appear.
+- **Runtime changes** — `items`, `popupWidth` and `popupHeight` can be changed after creation, for example `editor.slashCommandSettings.popupHeight = '400px'`; the popup updates.
 - **Destroy** — when the editor instance is destroyed, the Slash command module removes its listeners and tears down the popup. No manual cleanup is required.
 - **Default labels** — the popup's text and descriptions are taken from the editor's locale. The default English strings are listed in the *Available items* table above.
+
+## Related guides
+
+For the block formats this popup can insert, see [callout.md](callout.md), [collapsible.md](collapsible.md), [block-quote.md](block-quote.md) and [lists.md](lists.md). For the `commands()` builder used in a custom `itemSelect` handler, see [editor-methods.md](editor-methods.md).
 
 ## API references
 
@@ -265,6 +268,7 @@ Lists the items available in the slash command popup.
 - `Table`
 - `Image`
 - `Link`
+- `Emoji`
 
 
 ### `SlashCommandSettings`
@@ -275,8 +279,6 @@ Configures the slash command settings of the RichTextEditor.
 
 #### Properties
 
-- `enable` — `boolean` — Specifies whether to enable or disable the slash command in the editor.
-  - **Defaults to `false`.**
 - `items` — `[]` — Defines the items to be displayed in the slash command popup.
   - **Defaults to `['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4', 'NumberedList', 'BulletList', 'Checklist', 'Blockquote', 'Table', 'Link', 'Image', 'Collapsible Paragraph', 'Collapsible Heading 1', 'Collapsible Heading 2', 'Collapsible Heading 3', 'Collapsible Heading 4', 'Info', 'Warning', 'Error', 'Success', 'Note']`.**
 - `popupHeight` — `string | number` — Specifies the height of the slash command popup. Can be defined in pixels, numbers, or percentages. A numeric value is treated as pixels.
@@ -306,7 +308,6 @@ Interface for the class `SlashCommandSettings`.
 
 #### Properties
 
-- `enable` — `boolean` — Specifies whether to enable or disable the slash command in the editor.
 - `items` — `[]` — Defines the items to be displayed in the slash command popup.
 - `popupHeight` — `string | number` — Specifies the height of the slash command popup. Can be defined in pixels, numbers, or percentages. A numeric value is treated as pixels.
 - `popupWidth` — `string | number` — Specifies the width of the slash command popup. Can be defined in pixels, numbers, or percentages. A numeric value is treated as pixels.

@@ -18,6 +18,7 @@
     - [attachmentRemoving](#attachmentremoving)
     - [attachmentRemoved](#attachmentremoved)
     - [attachmentClick](#attachmentclick)
+
 This guide covers all public methods and events available in the AI AssistView component.
 
 ---
@@ -26,14 +27,14 @@ This guide covers all public methods and events available in the AI AssistView c
 
 ### addPromptResponse
 
-Add prompts and responses to the AI AssistView programmatically. Supports an optional `isFinalUpdate` flag for streaming responses and an optional `TelemetryData` argument for telemetry reporting.
+Add prompts and responses to the AI AssistView programmatically. Supports an optional `isFinalUpdate` flag for streaming responses and an optional `ResponseDetails` argument for reasoning, usage, sources and status.
 
 #### Signature
 
 ```typescript
-addPromptResponse(promptResponse: string | PromptModel): void;
-addPromptResponse(promptResponse: string | PromptModel, isFinalUpdate?: boolean): void;
-addPromptResponse(promptResponse: string | PromptModel, isFinalUpdate?: boolean, telemetryData?: TelemetryData): void;
+addPromptResponse(response: string | PromptModel): void;
+addPromptResponse(response: string | PromptModel, isFinalUpdate?: boolean): void;
+addPromptResponse(response: string | Object, isFinalUpdate?: boolean, details?: ResponseDetails): void;
 ```
 
 #### Add Response as String
@@ -90,9 +91,15 @@ document.getElementById('addPair').addEventListener('click', () => {
 interface PromptModel {
     prompt?: string;
     response?: string;
-    promptIconCss?: string;
-    responseIconCss?: string;
-    toolbarItems?: ToolbarItemModel[];
+    regeneratedResponses?: (string | RegeneratedResponse)[];
+    attachedFiles?: FileInfo[];
+    suggestions?: string[];
+    sources?: Source[];
+    reasoning?: string;
+    reasoningDuration?: number;
+    usage?: Usage;
+    timing?: Timing;
+    model?: string;
 }
 ```
 
@@ -102,50 +109,45 @@ interface PromptModel {
 aiAssistView.addPromptResponse({
     prompt: 'Explain machine learning',
     response: '<p><strong>Machine Learning</strong> is a subset of AI...</p>',
-    promptIconCss: 'e-icons e-user',
-    responseIconCss: 'e-icons e-assistview-icon',
-    toolbarItems: [
-        { iconCss: 'e-icons e-copy', tooltip: 'Copy' },
-        { iconCss: 'e-icons e-edit', tooltip: 'Edit' }
-    ]
+    suggestions: ['What is deep learning?', 'Show an example']
 });
 ```
 
-#### With Streaming and Telemetry Data
+#### With Streaming and Response Details
 
-When telemetry is enabled via `telemetrySettings.enable`, pass a `TelemetryData` argument to attach AI usage details (model, token counts, custom attributes) to the generated telemetry report. See [telemetry.md](./telemetry.md) for the full feature guide.
+Pass a `ResponseDetails` argument on the final chunk to attach reasoning, usage and status to the response. Fields are those of the source interface.
 
 ```typescript
-import { AIAssistView, TelemetryData } from '@syncfusion/ej2-interactive-chat';
+import { AIAssistView, ResponseDetails } from '@syncfusion/ej2-interactive-chat';
 
 const aiAssistView: AIAssistView = new AIAssistView({
-    telemetrySettings: { enable: true },
     promptRequest: (args) => {
-        // Stream a response in chunks; isFinalUpdate: true marks the final chunk
+        // Stream a response in chunks; isFinalUpdate: false keeps the response open
         aiAssistView.addPromptResponse('Streaming response chunk...', false);
 
-        // Finalize the response and attach telemetry data
-        const telemetryData: TelemetryData = {
-            model: 'gpt-4o',
-            inputTokens: 128,
-            outputTokens: 512,
-            customAttributes: { region: 'us-east-1', tenant: 'acme' }
+        // Finalize the response with its details
+        const details: ResponseDetails = {
+            reasoning: 'Compared the two options.',
+            reasoningDurationMs: 900,
+            usage: { inputTokens: 128, cachedInputTokens: 0, outputTokens: 512, reasoningTokens: 0 },
+            status: 'complete'
         };
-        aiAssistView.addPromptResponse('Final streamed response.', true, telemetryData);
+        aiAssistView.addPromptResponse('Final streamed response.', true, details);
     }
 });
 ```
 
-#### TelemetryData Interface
+#### ResponseDetails Interface
 
 ```typescript
-interface TelemetryData {
-    model?: string;
-    inputTokens?: number;
-    outputTokens?: number;
-    reasoningTokens?: number;
-    cachedInputTokens?: number;
-    customAttributes?: { [key: string]: any };
+interface ResponseDetails {
+    reasoning?: string;           // Reasoning summary as Markdown; a later call replaces it
+    reasoningDurationMs?: number; // Milliseconds spent reasoning
+    sources?: Source[];
+    suggestions?: string[];
+    usage?: Usage;                // inputTokens, cachedInputTokens, outputTokens, reasoningTokens, toolCalls?, estimated?
+    timing?: Timing;              // durationMs, ttftMs, streamMs, waitMs?
+    status?: 'complete' | 'stopped' | 'error';
 }
 ```
 

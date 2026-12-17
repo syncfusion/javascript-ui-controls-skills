@@ -112,6 +112,7 @@ This section documents the file-upload-related public API surface — registry t
 | `cancel(uploadId)` | Cancel an in-flight upload. May trigger `FILE_UPLOAD_CANCELLED` or `FILE_UPLOAD_FAILED` event. | `void` |
 | `getPendingUpload(uploadId)` | Get a specific pending upload. | `PendingFileUpload \| undefined` |
 | `getPendingUploads()` | Get all pending uploads. Used for progress UI, debugging. | `PendingFileUpload[]` |
+| `hasUploadHandler()` | Whether an upload handler is registered. | `boolean` |
 | `setUploadHandler(handler)` | Register product's upload handler. MUST be called before file operations. | `void` |
 | `startUpload(file)` | Start uploading a file. Returns `uploadId` synchronously (no `await` needed). Actual upload happens asynchronously in background. | `string` |
 
@@ -187,6 +188,8 @@ The framework will:
 | `size` | `number` | Optional: server-side file size in bytes. |
 | `width` | `number` | Optional: image width (for image files). |
 
+The result also accepts additional custom properties (`[key: string]: unknown`).
+
 ### BeforeFileUploadEventArgs
 
 Payload for `BEFORE_FILE_UPLOAD` event. Published before a file upload is attempted. Extensions can inspect the file and cancel the upload if needed.
@@ -197,6 +200,7 @@ Payload for `BEFORE_FILE_UPLOAD` event. Published before a file upload is attemp
 |----------|------|-------------|
 | `cancel` | `boolean` | Set to `true` to cancel the upload. Extensions can set this in their event handler to prevent the upload from starting. |
 | `file` | `File` | The file about to be uploaded. |
+| `source` | `'paste' \| 'drop' \| 'api'` | How the file entered the editor. |
 
 ### FileReceivedEventArgs
 
@@ -207,3 +211,4 @@ Payload for `FILE_RECEIVED` event. Published when a file is received (pasted/dro
 | Property | Type | Description |
 |----------|------|-------------|
 | `file` | `File` | The file that was received. |
+| `source` | `'paste' \| 'drop' \| 'api'` | How the file entered the editor. |

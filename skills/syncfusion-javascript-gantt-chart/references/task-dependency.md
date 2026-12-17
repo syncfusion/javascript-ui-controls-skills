@@ -65,6 +65,39 @@ gantt.appendTo('#Gantt');
 
 ---
 
+## Cross-Page Dependency Rendering
+
+Connector lines remain accurate when predecessor or successor tasks scroll outside the rendered viewport. This behavior is automatic for normal dependencies; no separate cross-page property is required.
+
+```typescript
+import { Gantt, Edit, Selection, VirtualScroll } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Edit, Selection, VirtualScroll);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    height: '450px',
+    enableVirtualization: true,
+    enableTimelineVirtualization: true,
+    taskFields: {
+        id: 'TaskID', name: 'TaskName', startDate: 'StartDate',
+        duration: 'Duration', dependency: 'Predecessor', parentID: 'ParentID'
+    },
+    connectorLineWidth: 2,
+    connectorLineBackground: '#4a90e2'
+});
+gantt.appendTo('#Gantt');
+```
+
+- Lines are recalculated after vertical/horizontal scrolling, filtering, sorting, expand/collapse, add/delete/edit, and data refresh.
+- For DOM-row recycling, inject `DomVirtualization` and use `enableDomVirtualization: true` instead of `enableVirtualization: true`.
+- Normal `allowParentDependency`, `allowedDependencyTypes`, lag/lead offsets, validation, and connector styling apply.
+- A collapsed or filtered hidden endpoint is not drawn until it becomes visible.
+- `loadChildOnDemand` may defer connectors until children are loaded.
+- Unschedule, missing-ID, cyclic, or disallowed dependencies remain subject to normal restrictions.
+
+---
+
 ## Multiple Predecessors
 
 Assign comma-separated predecessor strings to define multiple dependencies on one task:

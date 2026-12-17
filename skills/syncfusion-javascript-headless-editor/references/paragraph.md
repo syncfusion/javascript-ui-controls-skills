@@ -17,10 +17,10 @@ The `paragraphExtension` registers the `paragraph` block node, which is the defa
 ```
 
 ```ts
-import { HeadlessEditor, paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, paragraphExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [paragraphExtension]
+    extensions: [basicExtensions, paragraphExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -41,17 +41,20 @@ The `paragraph` extension exposes an `htmlAttributes` option that adds custom HT
 | `htmlAttributes` | `Record<string, string>` | `{}` | Custom HTML attributes applied to the rendered `<p>` element. |
 
 ```ts
-import { HeadlessEditor, paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, paragraphExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         paragraphExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ## Commands
 

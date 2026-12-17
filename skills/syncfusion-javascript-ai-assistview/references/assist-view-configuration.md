@@ -12,6 +12,7 @@
 - [Show/Hide Header](#showhide-header)
 - [Enable Scroll to Bottom](#enable-scroll-to-bottom)
 - [Response Streaming](#response-streaming)
+- [Conversation Storage](#conversation-storage)
 
 This guide covers all configuration options for managing prompts, responses, suggestions, and UI controls in the AI AssistView component.
 
@@ -359,19 +360,20 @@ const aiAssistView: AIAssistView = new AIAssistView({
 
 ## Response Icon Customization
 
-Use the `responseIconCss` property to customize the AI responder's avatar icon.
+Use the `assistantIcon` property to customize the AI responder's icon, and `showResponseAvatar` to show or hide the avatar next to responses.
 
 ### Property
 
 ```typescript
-responseIconCss: string = null  // Default: 'e-assistview-icon'
+assistantIcon: string = ''        // Default: '' (default icon). Image URL or icon CSS classes.
+showResponseAvatar: boolean = true // Default: true
 ```
 
 ### Example
 
 ```typescript
 const aiAssistView: AIAssistView = new AIAssistView({
-    responseIconCss: "e-icons e-comment-show",
+    assistantIcon: "e-icons e-assist-ai-chat",
     prompts: [
         {
             prompt: "Hello",
@@ -383,18 +385,12 @@ const aiAssistView: AIAssistView = new AIAssistView({
 
 ### Custom AI Icon
 
-```html
-<style>
-    .custom-ai-icon::before {
-        content: '🤖';
-        font-size: 28px;
-    }
-</style>
-```
+An image URL also works for `assistantIcon`:
 
 ```typescript
 const aiAssistView: AIAssistView = new AIAssistView({
-    responseIconCss: "custom-ai-icon"
+    assistantIcon: "./logo.svg",
+    showResponseAvatar: true
 });
 ```
 
@@ -600,18 +596,47 @@ const aiAssistView: AIAssistView = new AIAssistView({
 ### Method Signature
 
 ```typescript
-addPromptResponse(outputResponse: string | PromptModel, isFinalUpdate?: boolean): void
+addPromptResponse(response: string | PromptModel, isFinalUpdate?: boolean, details?: ResponseDetails): void
 ```
 
 **Parameters:**
-- `outputResponse`: String or PromptModel object
+- `response`: String or PromptModel object
 - `isFinalUpdate`: `false` for streaming chunks, `true` for final update (default: `true`)
+- `details`: Optional `ResponseDetails` with `reasoning`, `reasoningDurationMs`, `usage`, `timing`, `sources`, `suggestions` and `status`
 
 **Use cases:**
 - Real-time AI responses (OpenAI, Gemini streaming)
 - Progressive text display
 - Better perceived performance
 - Engaging user experience
+
+---
+
+## Conversation Storage
+
+The `conversationStorage` property sets where conversations, drafts and preferences are kept. It takes a `ConversationStorage` value:
+
+| Value | Behaviour |
+|---|---|
+| `Memory` | Kept in memory. Cleared when the page reloads. |
+| `LocalStorage` | Kept in this browser (`localStorage`). |
+| `Auto` | Uses `LocalStorage`. This is the default. |
+
+```typescript
+import { AIAssistView, ConversationStorage } from '@syncfusion/ej2-interactive-chat';
+
+const aiAssistView: AIAssistView = new AIAssistView({
+    conversationStorage: ConversationStorage.Memory
+});
+aiAssistView.appendTo('#assistview');
+```
+
+### Custom Storage with persistenceAdapter
+
+The [persistenceAdapter](https://ej2.syncfusion.com/javascript/documentation/api/ai-assistview#persistenceadapter) property replaces the built-in storage with your own, for example IndexedDB or a server. It takes an object with the methods `loadThreads`, `saveThread`, `deleteThread`, `deleteAll`, `loadPreferences`, `savePreferences`, `loadDraft` and `saveDraft`. The default value is `null`.
+
+- When `persistenceAdapter` is set, `conversationStorage` is ignored.
+- Temporary chats are never passed to the adapter.
 
 ---
 
@@ -624,7 +649,7 @@ addPromptResponse(outputResponse: string | PromptModel, isFinalUpdate?: boolean)
 - `promptSuggestions`: Suggested prompts array
 - `promptSuggestionsHeader`: Header for suggestions
 - `promptIconCss`: User avatar icon
-- `responseIconCss`: AI avatar icon
+- `assistantIcon`: AI avatar icon (`showResponseAvatar` shows or hides it)
 - `showClearButton`: Show/hide clear button
 - `showHeader`: Show/hide header section
 - `enableScrollToBottom`: Auto-scroll button

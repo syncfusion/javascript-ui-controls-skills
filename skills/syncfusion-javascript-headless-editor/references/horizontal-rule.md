@@ -12,10 +12,10 @@ The `horizontalRuleExtension` registers the `horizontalRule` leaf node for visua
 ## Register the extension
 
 ```ts
-import { HeadlessEditor, horizontalRuleExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, horizontalRuleExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [horizontalRuleExtension]
+    extensions: [basicExtensions, horizontalRuleExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -25,16 +25,19 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 The `horizontalRule` extension exposes an `htmlAttributes` option that adds custom HTML attributes to rendered `<hr>` elements. It defaults to an empty object.
 
 ```ts
-import { HeadlessEditor, horizontalRuleExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, horizontalRuleExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         horizontalRuleExtension.configure({
             htmlAttributes: { class: 'custom-divider' }
-        })
+        }),
+        basicExtensions
     ]
 });
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ## Commands
 

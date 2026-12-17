@@ -30,10 +30,10 @@ The `imageExtension` registers the `image` block and `imageInline` inline nodes 
 ```
 
 ```ts
-import { HeadlessEditor, imageExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, imageExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [imageExtension]
+    extensions: [basicExtensions, imageExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -83,10 +83,11 @@ The `image` extension exposes options for default image behavior, persistence, a
 ```
 
 ```ts
-import { HeadlessEditor, imageExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, imageExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
+        basicExtensions,
         imageExtension.configure({
             display: 'block',
             align: 'none',

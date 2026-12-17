@@ -26,9 +26,9 @@ This page covers every inline format the component supports, the toolbar item th
 | Bold | Makes the selected text thicker and darker. | `toolbarSettings: { items: ['Bold'] }` |
 | Italic | Slants the selected text to the right. | `toolbarSettings: { items: ['Italic'] }` |
 | Underline | Adds a line beneath the selected text. | `toolbarSettings: { items: ['Underline'] }` |
-| StrikeThrough | Applies a line through the selected text. | `toolbarSettings: { items: ['StrikeThrough'] }` |
-| SubScript | Positions the selected text slightly below the normal line. | `toolbarSettings: { items: ['SubScript'] }` |
-| SuperScript | Positions the selected text slightly above the normal line. | `toolbarSettings: { items: ['SuperScript'] }` |
+| Strikethrough | Applies a line through the selected text. | `toolbarSettings: { items: ['Strikethrough'] }` |
+| Subscript | Positions the selected text slightly below the normal line. | `toolbarSettings: { items: ['Subscript'] }` |
+| Superscript | Positions the selected text slightly above the normal line. | `toolbarSettings: { items: ['Superscript'] }` |
 | LowerCase | Converts the selected text to lowercase. | `toolbarSettings: { items: ['LowerCase'] }` |
 | UpperCase | Converts the selected text to uppercase. | `toolbarSettings: { items: ['UpperCase'] }` |
 | InlineCode | Formats the selected text as inline code. | `toolbarSettings: { items: ['InlineCode'] }` |
@@ -38,10 +38,13 @@ This page covers every inline format the component supports, the toolbar item th
 | BackgroundColor | Applies a highlight (background) color to the selected text. | `toolbarSettings: { items: ['BackgroundColor'] }` |
 | ClearFormat | Removes all inline formatting from the selected text. | `toolbarSettings: { items: ['ClearFormat'] }` |
 
+Most of these formats need an extension: `Bold`, `Italic`, `Underline`, `Strikethrough` and `InlineCode` are in `basicExtension` (the default), while `Subscript`, `Superscript`, `LowerCase`, `UpperCase`, `FontName`, `FontSize`, `FontColor`, `BackgroundColor` and `ClearFormat` need `standardExtension` (or the individual extension). A toolbar item whose extension is not loaded is dropped with a dev-mode console warning. A non-empty `extensions` array replaces the default, so keep `basicExtension` or `standardExtension` in it.
+
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: [ 'Bold', 'Italic', 'Underline', 'Strikethrough', 'Subscript', 'Superscript', 'LowerCase', 'UpperCase', '|', 'InlineCode', '|', 'FontName', 'FontSize', 'FontColor', 'BackgroundColor', '|', 'ClearFormat'
       ]
@@ -55,7 +58,7 @@ editor.appendTo('#editor');
 
 ## Toggle text styles
 
-The toggle styles include `Bold`, `Italic`, `Underline`, `StrikeThrough`, `SubScript`, `SuperScript`, `LowerCase`, `UpperCase`, and `InlineCode`. They carry no value payload — clicking the toolbar item, or invoking the command without arguments, flips the mark for the selection or sets the active typing mark for a collapsed caret.
+The toggle styles include `Bold`, `Italic`, `Underline`, `Strikethrough`, `Subscript`, `Superscript`, `LowerCase`, `UpperCase`, and `InlineCode`. They carry no value payload — clicking the toolbar item, or invoking the command without arguments, flips the mark for the selection or sets the active typing mark for a collapsed caret.
 
 ## Font and styling
 
@@ -63,7 +66,7 @@ The `FontName`, `FontSize`, `FontColor`, and `BackgroundColor` toolbar items are
 
 ## Color commands
 
-The Modern Rich Text Editor exposes every inline format through two equivalent surfaces — a toolbar click and the fluent `editor.commands().<builder>().<setter>().apply()` chain. Both routes converge on the same `actionBegin` / `actionComplete` pipeline and share identical cancellation and history semantics.
+The Modern Rich Text Editor exposes every inline format through two equivalent surfaces — a toolbar click and the fluent `editor.commands().<builder>().<setter>().apply()` chain. Both routes converge on the same `beforeCommandExecute` / `commandExecuted` pipeline and share identical cancellation and history semantics.
 
 Toggle commands carry no payload. They flip the mark for the selection or set the active typing mark for a collapsed caret.
 
@@ -129,9 +132,10 @@ The Rich Text Editor initializes with a default font family, which inherits the 
 You can add the `FontName` tool to the Modern Rich Text Editor toolbar using the `toolbarSettings` items property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontName']
     },
@@ -146,9 +150,10 @@ editor.appendTo('#editor');
 The Modern Rich Text Editor supports providing custom fonts along with the existing list. To add additional font names to the font dropdown, configure the `items` field of the `fontFamily` property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontName']
     },
@@ -172,9 +177,10 @@ editor.appendTo('#editor');
 To use web fonts in the Modern Rich Text Editor, the web fonts do not need to be present on the local machine. To add web fonts to the editor, refer the web font links in your page and add the font names to the `fontFamily` property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontName']
     },
@@ -205,9 +211,10 @@ The Modern Rich Text Editor initializes with a default font size, which inherits
 You can add the `FontSize` tool to the Modern Rich Text Editor toolbar using the `toolbarSettings` items property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontSize']
     },
@@ -222,9 +229,10 @@ editor.appendTo('#editor');
 The Modern Rich Text Editor supports providing custom sizes along with the existing list. To add additional sizes to the font size dropdown, configure the `items` field of the `fontSize` property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontSize']
     },
@@ -251,9 +259,10 @@ editor.appendTo('#editor');
 You can add the `FontColor` and `BackgroundColor` tools to the Modern Rich Text Editor toolbar using the `toolbarSettings` `items` property.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontColor', 'BackgroundColor']
     },
@@ -270,9 +279,10 @@ The `FontColor` and `BackgroundColor` properties offer two modes — `Picker` an
 The number of columns in the color palette for both `FontColor` and `BackgroundColor` can be configured using the `columns` property. The `default` property specifies the default color that is applied when no color is explicitly selected by the user.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['FontColor', 'BackgroundColor']
     },
@@ -300,9 +310,10 @@ The `ClearFormat` toolbar item strips every inline mark (bold, italic, underline
 ## Programmatic end-to-end example
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: [
             'Bold', 'Italic', 'Underline', 'Strikethrough',
@@ -376,7 +387,16 @@ The Modern Rich Text Editor provides the following built-in keyboard shortcuts f
 | Uppercase | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>U</kbd> | Transforms the selection to uppercase. |
 | Lowercase | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>L</kbd> | Transforms the selection to lowercase. |
 
-To override or remap a shortcut, use the `keyBindings` property on `toolbarSettings` — see [toolbar.md](toolbar.md) → *Configuring keyboard shortcuts*.
+To override or remap a shortcut, use the component-level `keyBindings` property (`EditorKeyBindingMap`) — see [toolbar.md](toolbar.md). Actions you do not list keep their defaults, and an empty string removes a shortcut:
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    keyBindings: { strikethrough: 'ctrl+alt+s', 'clear-format': '' }
+});
+```
+
+The `keyBindings` action names are `bold`, `italic`, `underline`, `strikethrough`, `subscript`, `superscript`, `inlinecode`, `uppercase`, `lowercase` and `clear-format`. Font family, font size, colors and line height have no default shortcut.
 
 
 ## API references
@@ -719,6 +739,17 @@ Typed interface for font size dropdown items. Represents a single font size opti
 - `id` — `string` — Unique identifier for the dropdown menu item.
 - `text` — `string` — Display text for the item (e.g., `'14'`).
 - `value` — `string` — Font size value payload with CSS unit (e.g., `{ size: '14px' }`).
+
+### `AlignmentCommandBuilder`
+
+Source: <https://ej2.syncfusion.com/documentation/api/richtexteditor-ui/alignmentcommandbuilder>
+
+Builder for the text alignment command.
+
+#### Methods
+
+- `align(alignment)` — Set the text alignment (`'left'` | `'center'` | `'right'` | `'justify'`). Returns `this`.
+- `apply` — Execute the alignment command with set options. Returns `void`.
 
 ### `TextAlignment`
 

@@ -259,3 +259,56 @@ actionBegin: (args) => {
 - `'beforeOpenAddDialog'` — before the add dialog opens
 - `'beforeOpenEditDialog'` — before the edit dialog opens
 - `'taskbarEditing'` — during taskbar drag (can cancel)
+
+---
+
+## Task Copy and Paste
+
+Copy selected tasks and paste them below the selected row:
+
+```typescript
+import { Gantt, Edit, Selection } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Edit, Selection);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    allowTaskCopyPaste: true,
+    allowSelection: true,
+    selectionSettings: {
+        mode: 'Row',
+        type: 'Multiple'
+    },
+    editSettings: { allowAdding: true },
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        progress: 'Progress',
+        parentID: 'ParentID'
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+Prerequisites:
+
+- Inject `Edit` and `Selection`.
+- Set `allowSelection: true`.
+- Use `selectionSettings.mode: 'Row'` or `'Both'`.
+- Use `selectionSettings.type: 'Multiple'` to copy several tasks; otherwise only one task is copied.
+- Set `editSettings.allowAdding: true` because pasted tasks are added records.
+
+Keyboard actions:
+
+- Ctrl+C / Command+C copies selected task(s).
+- Ctrl+V / Command+V pastes them below the selected row.
+
+Copying a parent includes eligible child tasks and preserves hierarchy. Pasted tasks receive normal add-action validation and must receive unique primary-key IDs. Pasted dependencies must point to valid copied/task IDs. Auto/Manual/Custom scheduling and task calendars apply to pasted schedules according to normal rules.
+
+Limitations:
+
+- No toolbar button or touch gesture is built in.
+- Copy/paste is not supported in cell-selection mode.
+- Browser and Gantt focus must remain suitable for keyboard clipboard events.

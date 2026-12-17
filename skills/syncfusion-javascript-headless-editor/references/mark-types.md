@@ -1,6 +1,6 @@
 # Mark Types in TypeScript Headless Editor
 
-The TypeScript Headless Editor ships with built-in marks for inline text formatting, each contributed by its own extension. The preset `basicExtensions` includes the `bold`, `italic`, `underline`, and `strikethrough` marks; other marks such as link, inline code, font color, background color, font family, font size, subscript, superscript, and case transforms are registered individually as needed.
+The TypeScript Headless Editor ships with built-in marks for inline text formatting, each contributed by its own extension. The preset `basicExtensions` includes the `bold`, `italic`, `underline`, `strikethrough`, `inlineCode`, and `link` marks; other marks such as font color, background color, font family, font size, subscript, superscript, and case transforms are registered individually as needed.
 
 ## Table of Contents
 
@@ -27,6 +27,7 @@ The TypeScript Headless Editor ships with built-in marks for inline text formatt
 - [To Lower Case](#to-lower-case)
 - [To Upper Case](#to-upper-case)
 - [Generic Mark Payload](#generic-mark-payload)
+  - [Toggle behavior with `removeWhenPresent`](#toggle-behavior-with-removewhenpresent)
   - [SetMarkPayload](#setmarkpayload)
 
 ## Bold Mark
@@ -40,10 +41,10 @@ The `boldExtension` registers the `bold` mark, which applies semantic bold forma
 ```
 
 ```ts
-import { HeadlessEditor, boldExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, boldExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [boldExtension]
+    extensions: [basicExtensions, boldExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -62,27 +63,33 @@ The `bold` extension exposes an `htmlAttributes` option that adds custom HTML at
 ```
 
 ```ts
-import { HeadlessEditor, boldExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, boldExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         boldExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
 
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
+
 ### Commands
 
 | Command | Description |
 |---------|-------------|
-| `toggleBold()` | Toggles bold formatting on the current selection. |
+| `toggleBold({ removeWhenPresent? })` | Toggles bold formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleBold();
+
+// Apply bold across a selection that is only partly bold
+editor.commands.toggleBold({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
@@ -113,10 +120,10 @@ The `italicExtension` registers the `italic` mark, which applies semantic italic
 ```
 
 ```ts
-import { HeadlessEditor, italicExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, italicExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [italicExtension]
+    extensions: [basicExtensions, italicExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -135,13 +142,14 @@ The `italic` extension exposes an `htmlAttributes` option that adds custom HTML 
 ```
 
 ```ts
-import { HeadlessEditor, italicExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, italicExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         italicExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 
@@ -152,10 +160,13 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 
 | Command | Description |
 |---------|-------------|
-| `toggleItalic()` | Toggles italic formatting on the current selection. |
+| `toggleItalic({ removeWhenPresent? })` | Toggles italic formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleItalic();
+
+// Apply italic across a selection that is only partly italic
+editor.commands.toggleItalic({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
@@ -186,10 +197,10 @@ The `underlineExtension` registers the `underline` mark, which applies underline
 ```
 
 ```ts
-import { HeadlessEditor, underlineExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, underlineExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [underlineExtension]
+    extensions: [basicExtensions, underlineExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -208,13 +219,14 @@ The `underline` extension exposes an `htmlAttributes` option that adds custom HT
 ```
 
 ```ts
-import { HeadlessEditor, underlineExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, underlineExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         underlineExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 
@@ -225,10 +237,13 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 
 | Command | Description |
 |---------|-------------|
-| `toggleUnderline()` | Toggles underline formatting on the current selection. |
+| `toggleUnderline({ removeWhenPresent? })` | Toggles underline formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleUnderline();
+
+// Apply underline across a selection that is only partly underlined
+editor.commands.toggleUnderline({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
@@ -259,10 +274,10 @@ The `strikethroughExtension` registers the `strikethrough` mark, which applies s
 ```
 
 ```ts
-import { HeadlessEditor, strikethroughExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, strikethroughExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [strikethroughExtension]
+    extensions: [basicExtensions, strikethroughExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -281,13 +296,14 @@ The `strikethrough` extension exposes an `htmlAttributes` option that adds custo
 ```
 
 ```ts
-import { HeadlessEditor, strikethroughExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, strikethroughExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         strikethroughExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 
@@ -298,10 +314,13 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 
 | Command | Description |
 |---------|-------------|
-| `toggleStrikethrough()` | Toggles strikethrough formatting on the current selection. |
+| `toggleStrikethrough({ removeWhenPresent? })` | Toggles strikethrough formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleStrikethrough();
+
+// Apply strikethrough across a selection that is only partly struck through
+editor.commands.toggleStrikethrough({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
@@ -332,10 +351,10 @@ The `linkExtension` registers the `link` mark, which applies hyperlink formattin
 ```
 
 ```ts
-import { HeadlessEditor, linkExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, linkExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [linkExtension]
+    extensions: [basicExtensions, linkExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -355,14 +374,15 @@ The `link` extension exposes the following options. Use `.configure()` to set th
 ```
 
 ```ts
-import { HeadlessEditor, linkExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, linkExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         linkExtension.configure({
             htmlAttributes: { class: 'my-custom-class' },
             openOnClick: false
-        })
+        }),
+        basicExtensions
     ]
 });
 
@@ -400,6 +420,12 @@ editor.commands.setLink({
 editor.commands.unsetLink();
 ```
 
+### Keyboard shortcut
+
+| Action | Windows | Mac |
+|--------|---------|-----|
+| Set Link | <kbd>Ctrl</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> |
+
 ### Markdown input rules
 
 The Link mark supports Markdown-style input rules using `[label](url)` syntax. Bare URLs, `www.` host names, and email addresses are also recognized.
@@ -420,6 +446,9 @@ The following protocols are allowed:
 - `mailto:`
 - `tel:`
 - `ftp://`
+- Root-relative paths (starting with `/`), relative paths (starting with `.`), in-page anchors (starting with `#`), and bare host names such as `example.com`
+
+The `javascript:`, `data:`, and `vbscript:` protocols are always rejected.
 
 ### API references
 
@@ -455,10 +484,10 @@ The `inlineCodeExtension` registers the `code` mark, which applies inline code f
 ```
 
 ```ts
-import { HeadlessEditor, inlineCodeExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, inlineCodeExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [inlineCodeExtension]
+    extensions: [basicExtensions, inlineCodeExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -477,13 +506,14 @@ The `inlineCode` extension exposes an `htmlAttributes` option that adds custom H
 ```
 
 ```ts
-import { HeadlessEditor, inlineCodeExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, inlineCodeExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         inlineCodeExtension.configure({
             htmlAttributes: { class: 'my-custom-class' }
-        })
+        }),
+        basicExtensions
     ]
 });
 
@@ -494,10 +524,13 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 
 | Command | Description |
 |---------|-------------|
-| `toggleCodeMark()` | Toggles inline code formatting on the current selection. |
+| `toggleCodeMark({ removeWhenPresent? })` | Toggles inline code formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleCodeMark();
+
+// Apply inline code across a selection that is only partly code
+editor.commands.toggleCodeMark({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
@@ -530,10 +563,10 @@ Supported color formats include hex values (`#ff0000`), RGB/RGBA values (`rgb(25
 ```
 
 ```ts
-import { HeadlessEditor, fontColorExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, fontColorExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [fontColorExtension]
+    extensions: [basicExtensions, fontColorExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -579,10 +612,10 @@ Supported color formats include hex values (`#ffff00`), RGB/RGBA values (`rgb(25
 ```
 
 ```ts
-import { HeadlessEditor, backgroundColorExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, backgroundColorExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [backgroundColorExtension]
+    extensions: [basicExtensions, backgroundColorExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -626,10 +659,10 @@ The `fontFamilyExtension` registers the `fontFamily` capability, which applies a
 ```
 
 ```ts
-import { HeadlessEditor, fontFamilyExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, fontFamilyExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [fontFamilyExtension]
+    extensions: [basicExtensions, fontFamilyExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -678,10 +711,10 @@ Supported size formats include absolute units (`14px`, `12pt`), relative units (
 ```
 
 ```ts
-import { HeadlessEditor, fontSizeExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, fontSizeExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [fontSizeExtension]
+    extensions: [basicExtensions, fontSizeExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -725,10 +758,10 @@ The `subscriptExtension` registers the `subscript` mark, which applies subscript
 ```
 
 ```ts
-import { HeadlessEditor, subscriptExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, subscriptExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [subscriptExtension]
+    extensions: [basicExtensions, subscriptExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -746,17 +779,20 @@ The `subscript` extension exposes an `htmlAttributes` option that adds custom HT
 
 | Command | Description |
 |---------|-------------|
-| `toggleSubscript()` | Toggles subscript formatting on the current selection. |
+| `toggleSubscript({ removeWhenPresent? })` | Toggles subscript formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleSubscript();
+
+// Apply subscript across a selection that is only partly subscript
+editor.commands.toggleSubscript({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
 
 | Action | Windows | Mac |
 |--------|---------|-----|
-| Toggle Subscript | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd> | <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd> |
+| Toggle Subscript | <kbd>Ctrl</kbd> + <kbd>,</kbd> | <kbd>⌘</kbd> + <kbd>,</kbd> |
 
 ### Input rules
 
@@ -780,10 +816,10 @@ The `superscriptExtension` registers the `superscript` mark, which applies super
 ```
 
 ```ts
-import { HeadlessEditor, superscriptExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, superscriptExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [superscriptExtension]
+    extensions: [basicExtensions, superscriptExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -801,17 +837,20 @@ The `superscript` extension exposes an `htmlAttributes` option that adds custom 
 
 | Command | Description |
 |---------|-------------|
-| `toggleSuperscript()` | Toggles superscript formatting on the current selection. |
+| `toggleSuperscript({ removeWhenPresent? })` | Toggles superscript formatting on the current selection. Optional `removeWhenPresent` (default `true`); see [Toggle behavior](#toggle-behavior-with-removewhenpresent). |
 
 ```ts
 editor.commands.toggleSuperscript();
+
+// Apply superscript across a selection that is only partly superscript
+editor.commands.toggleSuperscript({ removeWhenPresent: false });
 ```
 
 ### Keyboard shortcut
 
 | Action | Windows | Mac |
 |--------|---------|-----|
-| Toggle Superscript | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>.</kbd> | <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>.</kbd> |
+| Toggle Superscript | <kbd>Ctrl</kbd> + <kbd>.</kbd> | <kbd>⌘</kbd> + <kbd>.</kbd> |
 
 ### Input rules
 
@@ -835,10 +874,10 @@ The `toLowerCaseExtension` registers the `toLowerCase` command, which transforms
 ```
 
 ```ts
-import { HeadlessEditor, toLowerCaseExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, toLowerCaseExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [toLowerCaseExtension]
+    extensions: [basicExtensions, toLowerCaseExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -867,10 +906,10 @@ The `toUpperCaseExtension` registers the `toUpperCase` command, which transforms
 ```
 
 ```ts
-import { HeadlessEditor, toUpperCaseExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, toUpperCaseExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [toUpperCaseExtension]
+    extensions: [basicExtensions, toUpperCaseExtension]
 });
 
 editor.mount(document.getElementById('editor') as HTMLElement);
@@ -889,6 +928,15 @@ editor.commands.toUpperCase();
 ## Generic Mark Payload
 
 Most mark toggle / set commands accept a per-mark payload type that lives with that mark (for example, `SetLinkPayload` lives in the Link Mark section above). There is also a generic `SetMarkPayload` payload for commands that accept any mark type by name — useful when building tools that operate on marks dynamically.
+
+### Toggle behavior with `removeWhenPresent`
+
+The public mark-toggle commands (`toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrikethrough`, `toggleCodeMark`, `toggleSubscript`, and `toggleSuperscript`) accept an optional `removeWhenPresent` payload property:
+
+| Value | Behavior when the selection contains both marked and unmarked content |
+|-------|------------------------------------------------------------------------|
+| `true` (default) | Removes the mark when any part of the selection already has it. |
+| `false` | Removes the mark only when the entire selection has it. Otherwise, applies the mark across the whole selection. |
 
 ### SetMarkPayload
 

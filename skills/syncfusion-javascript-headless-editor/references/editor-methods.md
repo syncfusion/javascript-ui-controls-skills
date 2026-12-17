@@ -121,9 +121,19 @@ Returns the `FileHandler` instance for file upload operations. The `FileHandler`
 
 #### `getHtml()`
 
-Serializes the entire document to HTML. Uses the schema's `parseDOM` and serialization rules to generate valid HTML. All extension node specs and mark specs contribute to serialization via their `toDOM` specifications.
+Serializes the entire document to HTML. Uses the schema's `parseDOM` and serialization rules to generate valid HTML. All extension node specs and mark specs contribute to serialization via their `toDOM` specifications. An optional `GetHtmlOptions` argument filters the output: `excludeMarks` removes the listed marks (the text stays), `excludeAttributes` resets the listed node attributes to their schema default, and `document` serializes the supplied `DocumentRoot` instead of the live document without touching the editor (an invalid document throws `DeserializationError`).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `options` | `GetHtmlOptions` | Optional. `{ excludeMarks?: readonly string[]; excludeAttributes?: readonly string[]; document?: DocumentRoot }`. |
 
 **Returns:** `string`
+
+#### `getCodeBlockContent()`
+
+Returns the plain text of the code block at the current selection.
+
+**Returns:** `string` — an empty string when the selection is not in a code block.
 
 #### `getSelectedBlocks()`
 
@@ -151,7 +161,7 @@ Returns the current selection range as absolute document positions. Provides the
 
 #### `getSelectionContext()`
 
-Returns the formatting marks and structural nodes relevant to the current selection. Marks are limited to those present at the selection start. A mark is mixed when its attributes differ or it is absent from part of the range. Structural wrapper nodes that do not represent toolbar context are omitted.
+Returns the formatting marks and the focused structural node relevant to the current selection. Marks are limited to those present at the selection start. A mark is `mixed` when its attributes differ or it is absent from part of the range. The focused node is returned as `node` (or `null`), and its structural ancestors are available through the `parent` chain. List nodes carry a zero-based `listDepth`, and both marks and nodes report a `state` of `active` or `mixed`. Wrapper nodes such as `listItem`, `taskItem`, `tableCell`, and `tableRow` are skipped.
 
 **Returns:** `SelectionContext`
 
@@ -266,6 +276,8 @@ Supported properties:
 - `autofocus` — Update autofocus behavior (applies on next mount if unmounted).
 - `autoSaveSelectionOnBlur` — Update blur selection auto-save.
 - `enableInputRules` — Update input rules enabled state.
+- `enableTabKey` — Update Tab / Shift+Tab behavior.
+- `textDirection` — Update text direction (`'ltr'` or `'rtl'`).
 
 Unsupported properties (structural, require re-init): `document`, `content`, `extensions`, `schema`.
 

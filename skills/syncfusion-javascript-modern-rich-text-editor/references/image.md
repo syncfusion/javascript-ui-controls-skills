@@ -11,6 +11,9 @@ Image insertion in the Modern Rich Text Editor supports multiple methods to acco
 - [Resizing](#resizing)
 - [Image quick toolbar](#image-quick-toolbar)
 - [Remote upload](#remote-upload)
+  - [Server-side configuration](#server-side-configuration)
+  - [Rename images before inserting](#rename-images-before-inserting)
+  - [Secure image upload with authentication](#secure-image-upload-with-authentication)
 - [Keyboard shortcut](#keyboard-shortcut)
 - [API references](#api-references)
 
@@ -416,9 +419,257 @@ const editor = new RichTextEditorUI({
 editor.appendTo('#editor');
 ```
 
+### Server-side configuration
+
+```cs
+// ============================================
+// SERVER-SIDE: ASP.NET Core Host Configuration (program.cs)
+// ============================================
+// Wire up the services and middleware required for the
+// Modern Rich Text Editor image upload endpoints to work.
+using Microsoft.Extensions.FileProviders;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add framework services (controllers, model binding, etc.).
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
+// Optional: allow directory browsing for diagnostic purposes.
+builder.Services.AddDirectoryBrowser();
+
+// CORS: allow the editor's client during development.
+// Restrict origins in production.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAllOrigins", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// Increase multipart body length limit (10 MB) for image uploads.
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10 MB
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+// 1. Serve default wwwroot static files.
+app.UseStaticFiles();
+
+// 2. File provider for the folder the controller writes uploaded images to.
+var richTextFolderProvider = new PhysicalFileProvider(
+    Path.Combine(app.Environment.ContentRootPath, "wwwroot", "RichTextEditor")
+);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = richTextFolderProvider,
+    RequestPath  = "/public"
+});
+
+app.UseDirectoryBrowser(new DirectoryBrowserOptions
+{
+    FileProvider = richTextFolderProvider,
+    RequestPath  = "/public"
+});
+
+// Routing must come before CORS/Authorization.
+app.UseRouting();
+app.UseCors("AllowAllOrigins");
+app.UseAuthorization();
+app.MapControllers();
+app.Run();
+```
+
+> The server snippets are labelled `cs` because they are C# controller and host code, not TypeScript.
+
+### Rename images before inserting
+
+Implement server-side renaming so all uploaded images follow your naming standards. The client receives the renamed filename and inserts it using the `imageUrl` setting.
+
+```cs
+// SERVER-SIDE: Rename Images During Upload (ASP.NET Core)
+// Generates a deterministic, user-scoped filename on the server. The new
+// filename is returned and the editor resolves it through `imageSettings.imageUrl`.
+[HttpPost("SaveFile")]
+[Authorize]  // Authenticate user via the configured auth scheme.
+public IActionResult SaveFile([FromForm] IList<IFormFile> UploadFiles)
+{
+    try
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (UploadFiles == null || UploadFiles.Count == 0)
+        {
+            return BadRequest(new { error = "No file provided" });
+        }
+
+        var file = UploadFiles[0];
+
+        // Preserve the original file extension.
+        var fileExtension = Path.GetExtension(file.FileName);
+
+        // Build a standardized, collision-resistant filename with user context.
+        var timestamp   = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+        var newFilename = $"img-user{userId}-{timestamp}{fileExtension}";
+
+        var webRoot     = _webHostEnvironment.WebRootPath
+                          ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        var uploadsPath = Path.Combine(webRoot, "uploads");
+        Directory.CreateDirectory(uploadsPath);
+
+        var savePath = Path.Combine(uploadsPath, newFilename);
+
+        using (var fs = System.IO.File.Create(savePath))
+        {
+            file.CopyTo(fs);
+            fs.Flush();
+        }
+
+        // Return the renamed filename so the editor can resolve it
+        // against the configured `imageUrl` base path.
+        return Ok(new { name = newFilename });
+    }
+    catch (Exception)
+    {
+        return StatusCode(500, new { error = "Upload failed" });
+    }
+}
+```
+
+Client side, track the upload with the `fileUploadSuccess` event:
+
+```ts
+import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    imageSettings: {
+        uploadUrl: 'https://api.example.com/images/upload',
+        imageUrl: '/uploads/'
+    },
+    fileUploadSuccess: (args: any): void => {
+        if (args.source === 'Image') {
+            console.log('Image uploaded successfully');
+            console.log('Renamed filename:', args.response);
+        }
+    }
+});
+editor.appendTo('#editor');
+```
+
+### Secure image upload with authentication
+
+Use the `fileUploading` event to access the current request and set request headers before the upload is sent. On the server, read the custom header from the request. `setRequestHeader` works in the dialog upload path; for paste/drop uploads see the guarded example in [media.md](media.md).
+
+```ts
+import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    imageSettings: {
+        uploadUrl: 'https://api.example.com/images/upload',
+        imageUrl: '/uploads/'
+    },
+    fileUploading: (args: any): void => {
+        args.currentRequest.setRequestHeader('Authorization', 'Syncfusion');
+    }
+});
+editor.appendTo('#editor');
+```
+
+```cs
+// SERVER-SIDE: Secure Image Upload with Authentication (ASP.NET Core)
+// Same endpoint as the basic version, with a custom `Authorization` header check
+// that the client sets inside the `fileUploading` event.
+[HttpPost("SaveFile")]
+[EnableCors("AllowAllOrigins")]
+public IActionResult SaveFile(IList<IFormFile> UploadFiles)
+{
+    try
+    {
+        string? authorizationHeader = Request.Headers["Authorization"].FirstOrDefault();
+
+        if (string.IsNullOrEmpty(authorizationHeader))
+        {
+            return StatusCode(401, new { error = "Authorization header missing" });
+        }
+
+        // Optional: validate the token here (e.g. JWT, API key, session id).
+
+        if (UploadFiles == null || UploadFiles.Count == 0)
+        {
+            return BadRequest("No files provided.");
+        }
+
+        if (UploadFiles.Count > 1)
+        {
+            return BadRequest("Too many files. Maximum 1 file allowed per request.");
+        }
+
+        foreach (IFormFile uploadFile in UploadFiles)
+        {
+            var fileNameSegment = ContentDispositionHeaderValue
+                .Parse(uploadFile.ContentDisposition).FileName;
+            string? fileName = fileNameSegment.HasValue
+                ? fileNameSegment.Value.Trim('"')
+                : null;
+
+            // DOS PREVENTION - Filename length limit.
+            if (fileName?.Length > 255)
+            {
+                return BadRequest("Filename too long. Maximum 255 characters allowed.");
+            }
+
+            // PATH TRAVERSAL PREVENTION - Block dangerous characters.
+            if (fileName != null && (fileName.Contains("..") ||
+                                     fileName.Contains("/")  ||
+                                     fileName.Contains("\\")))
+            {
+                return BadRequest("Invalid filename - path traversal detected.");
+            }
+
+            string filePath = Path.Combine(
+                _webHostEnvironment.WebRootPath,
+                "RichTextEditor",
+                fileName!);
+
+            if (System.IO.File.Exists(filePath))
+            {
+                System.IO.File.Delete(filePath);
+            }
+
+            using (FileStream fs = System.IO.File.Create(filePath))
+            {
+                uploadFile.CopyTo(fs);
+                fs.Flush();
+            }
+        }
+
+        return Ok("Files saved successfully.");
+    }
+    catch (Exception)
+    {
+        return StatusCode(500, "An error occurred while saving the file.");
+    }
+}
+```
+
 ## Keyboard shortcut
 
-The default keyboard shortcut for inserting an image is **Ctrl+Shift+I** (Windows) / `⌘ ⇧ I` (macOS). To remap the shortcut, override `keyBindings.image` on `toolbarSettings` — see [toolbar.md](toolbar.md) → *Configuring keyboard shortcuts*.
+The default keyboard shortcut for inserting an image is **Ctrl+Shift+I** (Windows) / `⌘ ⇧ I` (macOS). To remap the shortcut, override `image` in the top-level `keyBindings` option, for example `keyBindings: { image: 'ctrl+alt+i' }` — see [toolbar.md](toolbar.md).
+
+See [toolbar.md](toolbar.md) for the `ImageQuickToolbarItem` union and custom quick-toolbar items.
 
 
 ## API references

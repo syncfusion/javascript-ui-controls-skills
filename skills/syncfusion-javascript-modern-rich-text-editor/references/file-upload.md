@@ -13,11 +13,45 @@ The editor exposes a typed upload pipeline for the `Image` feature (the only fea
 
 The flow:
 
-1. **Drop or paste** a file → `beforeFileDrop` (`BeforeFileDropEventArgs`) — cancel here to keep the document untouched.
+1. **Drop or paste** a file → `beforeFileDrop` (`BeforeFileDropEventArgs`) is declared for this step, but the current source never raises it, so do not rely on it.
 2. **Select** a file from the file dialog → `fileSelected` (`FileSelectedEventArgs`).
 3. **Per-file upload decisions** → `beforeFileUpload` (`BeforeFileUploadEventArgs`), then per-request `fileUploading` (`FileUploadingEventArgs`).
 4. **Outcome** → `fileUploadSuccess` (`FileUploadSuccessEventArgs`) or `fileUploadFailed` (`FileUploadFailedEventArgs`).
 5. **Removal** → `fileRemoving` (`FileRemovingEventArgs`) when an already-uploaded image is removed (Blob revocation client-side, or `removeUrl` POST server-side).
+
+Pass the handlers as constructor options:
+
+```ts
+import {
+    RichTextEditorUI, FileUploadingEventArgs,
+    FileUploadSuccessEventArgs, FileUploadFailedEventArgs, FileRemovingEventArgs
+} from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    imageSettings: { uploadUrl: 'https://api.example.com/images/upload', imageUrl: '/uploads/' },
+    fileUploading: (args: FileUploadingEventArgs): void => {
+        args.currentRequest?.setRequestHeader('Authorization', 'Bearer <token>');
+    },
+    fileUploadSuccess: (args: FileUploadSuccessEventArgs): void => {
+        console.log(args.source, args.file?.name);
+    },
+    fileUploadFailed: (args: FileUploadFailedEventArgs): void => {
+        console.log('Upload failed', args.statusText);
+    },
+    fileRemoving: (args: FileRemovingEventArgs): void => {
+        args.cancel = false; // set true to keep the image
+    }
+});
+editor.appendTo('#editor');
+```
+
+Notes:
+
+- `beforeFileDrop` is declared on the editor, but the current source does not raise it; do not rely on it. See [media.md](media.md) for the dialog and paste/drop upload paths.
+- The editor needs the `imageExtension` (in `standardExtension`, not in `basicExtension`) for image upload.
+- The upload form field name is `UploadFiles`; the server returns the file name, which is combined with `imageSettings.imageUrl`.
+- Without `uploadUrl`, no server request is made and `imageSettings.saveFormat` (`'Blob'` or `'Base64'`) creates a local image source.
+- Do not use `Inject`; use the events above.
 
 Upload settings live on the editor root and are documented in [image.md](image.md) under `ImageSettings`. The dedicated `UploadFiles` form field name is also surfaced there.
 

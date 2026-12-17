@@ -80,10 +80,13 @@ Use a custom extension when the built-in extensions cannot express the behavior 
 |-------|---------|
 | `name` | Unique identifier for the extension within an editor instance. |
 | `priority` | Controls the order in which the extension's nodes are added to the schema. Defaults to `50`. |
+| `selectNodeOnDelete` | When `true`, <kbd>Backspace</kbd> or <kbd>Delete</kbd> first selects the extension's block node; pressing the key again deletes it. Defaults to `false`. |
 | `defineOptions` | Factory that returns the extension's default option values. |
+| `addStorage` | Factory that returns mutable runtime storage, available as `this.storage` and `editor.storage[name]`. Not part of the document. |
 | `addExtensions` | Contribute additional extensions (composition). |
 | `nodes` | Contribute node type definitions. |
 | `marks` | Contribute mark type definitions. |
+| `globalAttributes` | Contribute attributes to nodes and marks owned by other extensions. Each entry has `types` (node names or `'*'`), optional `exclude`, `marks`, `excludeMarks`, `parseRejectedBy`, and an `attributes` map of specs (`default`, `type`, `values`, `omitWhenNull`, `omitWhenDefault`, `parseHTML`, `renderHTML`). |
 | `commands` | Contribute command definitions. |
 | `keyboardShortcuts` | Contribute keyboard shortcut handlers. |
 | `inputRules` | Contribute input rule definitions. |
@@ -120,6 +123,9 @@ The deep-dive documentation for each contributor (nodes, marks, commands, keyboa
 | `keyboardShortcuts` | `Object` | Contribute keyboard shortcut definitions. |
 | `marks` | `Object` | Contribute mark type definitions. |
 | `name` | `string` | Unique extension identifier within an editor instance. |
+| `addStorage` | `Object` | Contribute runtime storage, available as `this.storage` and `editor.storage[name]`. |
+| `globalAttributes` | `Object` | Contribute attributes to nodes and marks owned by other extensions. |
+| `selectNodeOnDelete` | `boolean` | Select the extension's block node before deleting it with <kbd>Backspace</kbd> or <kbd>Delete</kbd>. Default `false`. |
 | `nodeViews` | `Object` | Contribute NodeView factories for custom node rendering. Called during `bindEditorAndFinalize()` so the editor reference is available on `this`. Return a map of `node-type-name` → `NodeViewConstructor`. NodeViews take precedence over `domSpecs` for the same node type. Implementations must NOT import any PM types — use `editor.commands.*` for all state mutations. |
 | `nodes` | `Object` | Contribute node type definitions. |
 | `pasteRules` | `Object` | Contribute paste rule definitions. |
@@ -149,12 +155,13 @@ The deep-dive documentation for each contributor (nodes, marks, commands, keyboa
 
 #### Extension authoring static factories
 
-`HeadlessEditor` exposes five static factories for authoring extension input rules without needing an editor instance. They live on the class because they construct immutable `ExtensionDefinition` / `InputRuleDefinition` values that exist independently of a live editor.
+The package exports six standalone factory functions (imported from `@syncfusion/ej2-headless-editor`, not static members of `HeadlessEditor`) for authoring extensions and input rules without needing an editor instance. They construct immutable `ExtensionDefinition` / `InputRuleDefinition` values that exist independently of a live editor.
 
 | Function | Description | Returns |
 |----------|-------------|---------|
 | `defineExtension(config)` | Creates an immutable extension definition from the given configuration. | `ExtensionDefinition` |
 | `createLinkRule(options)` | Creates a link input rule definition. Generates a reusable input rule that detects URL patterns and Markdown link syntax, then converts them into link marks in the document. Supports both auto-linking (plain URLs) and explicit Markdown syntax. The handler receives the matched positions and dispatches an `'inputRuleMark'` command. | `InputRuleDefinition` |
+| `createNodeRule(options)` | Creates a node insertion input rule definition. Detects a text pattern and inserts a node of the `target` type (for example, `horizontalRule`). | `InputRuleDefinition` |
 | `createMarkRule(options)` | Creates a mark (inline format) input rule definition. Generates a reusable input rule that detects text patterns and applies inline formatting marks. The handler receives the matched positions and dispatches an `'inputRuleMark'` command. | `InputRuleDefinition` |
 | `createTextBlockRule(options)` | Creates a text block transformation input rule definition. Generates a reusable input rule that detects text patterns and transforms the current text block into a different node type. The handler receives the matched positions and dispatches an `'inputRuleTransform'` command. | `InputRuleDefinition` |
 | `createWrappingRule(options)` | Creates a block wrapping input rule definition. Generates a reusable input rule that detects text patterns and wraps the current block within a container node. Useful for creating lists, blockquotes, and other wrapper structures. The handler receives the matched positions and dispatches an `'inputRuleWrap'` command. | `InputRuleDefinition` |
@@ -451,7 +458,7 @@ Once the editor is created, custom commands are reachable through the same `exec
 
 ```ts
 const editor = HeadlessEditor.create({
-    extensions: [counterExtension]
+    extensions: [basicExtensions, counterExtension]
 });
 
 editor.execute('incrementCounter');

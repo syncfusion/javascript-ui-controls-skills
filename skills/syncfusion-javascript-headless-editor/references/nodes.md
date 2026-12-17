@@ -1,6 +1,6 @@
 # Node Types Overview
 
-The TypeScript Headless Editor ships with built-in block and inline node types, each contributed by its own extension. The preset `basicExtensions` includes `document`, `paragraph`, `heading`, `blockquote`, `text`, `codeBlock`, `inlineCode`, `horizontalRule`, `hardBreak`, `list`, `taskList`, and `undoRedo`; other nodes such as `table`, `image`, `callout`, and `collapsible` are registered individually as needed.
+The TypeScript Headless Editor ships with built-in block and inline node types, each contributed by its own extension. The preset `basicExtensions` includes `document`, `paragraph`, `heading`, `blockquote`, `text`, `horizontalRule`, `hardBreak`, `list`, `listKeymap`, and `undoRedo` (plus the `inlineCode` and `link` marks); other nodes such as `codeBlock`, `taskList`, `table`, `image`, `callout`, and `collapsible` are registered individually as needed.
 
 This page is the index of every per-node reference file. Use it to locate the right file for a given feature; each per-node file contains the verbatim registration, attributes, options, commands, shortcuts, input rules, and related types for that single node.
 
@@ -22,11 +22,15 @@ This page is the index of every per-node reference file. Use it to locate the ri
 - 📄 [callout.md](callout.md) — `callout` (highlighted info/warning/note/success/error/tip boxes; supports `variant`, `htmlAttributes`)
 - 📄 [collapsible.md](collapsible.md) — `collapsible`, `collapsibleHeader`, `collapsibleBody` (expandable sections; supports `collapsed`, `htmlAttributes`)
 
-### Standalone nodes (registered individually, not in `basicExtensions`)
+### Standalone nodes (registered individually, not in `basicExtensions`; `codeBlock`, `taskList`, `callout`, and `collapsible` above are also registered individually)
 - 📄 [table.md](table.md) — `table`, `tableRow`, `tableCell`, `tableHeader` (rows, columns, cells, headers, resize)
 - 📄 [image.md](image.md) — `image` (block), `imageInline` (inline); supports captions, alignment, wrap, resize
+- 📄 [video.md](video.md) — `video` (block), `videoInline` (inline); HTML5 and YouTube, captions, alignment, wrap, resize
+- 📄 [audio.md](audio.md) — `audio` (block), `audioInline` (inline); captions, alignment, wrap, playback options
+- 📄 [block-container.md](block-container.md) — `blockContainer` (generic `div`/`section`/`article`... wrapper)
 
 ### Inline nodes
+- 📄 [mention.md](mention.md) — `mention` (inline atom for `@` references)
 - 📄 [text-node.md](text-node.md) — `text` (mandatory inline leaf; auto-registered)
 - 📄 [hard-break.md](hard-break.md) — `hard_break` (inline `<br>` line break)
 

@@ -125,7 +125,7 @@ The public configuration object for creating a Headless Editor instance. Provide
 ```ts
 const editor = new HeadlessEditor({
     content: '<h1>Welcome</h1>',
-    extensions: [boldExtension, italicExtension],
+    extensions: [basicExtensions],
     enableInputRules: true,
     autoSaveSelectionOnBlur: true,
     contentChanged: (args) => console.log('Content updated')
@@ -136,15 +136,18 @@ const editor = new HeadlessEditor({
 |----------|------|-------------|
 | `content` | `string` | Initial document content as HTML markup. Convenience property for importing HTML content (templates, copy-paste, or migration scenarios). Read once at creation. To replace the content of a live editor later, use `editor.setContent(html)`. Requires an HTML content parser extension to be loaded. If `document` is also provided, it takes precedence and `content` is ignored. |
 | `document` | `DocumentRoot` | Initial document content as a structured object. Use this when you have pre-built document data. Read once at creation. To replace the document of a live editor later, use `editor.setDocument(doc)`. If both `document` and `content` are provided, `document` takes precedence. |
+| `contentFormat` | `'html' \| 'markdown' \| 'json'` | Format of the `content` string. Default `'json'` (a serialized `DocumentRoot`). `'html'` parses HTML through the schema. `'markdown'` requires the Markdown extension; otherwise creation falls back to an empty document with a diagnostic warning. Ignored when `document` is set or `content` is omitted. |
 | `extensions` | `ExtensionDefinition[]` | Array of extensions that provide formatting, blocks, and behaviors. |
+| `textDirection` | `'ltr' \| 'rtl'` | Editor-level text direction. Default `'ltr'`. Toggles the `e-rtl` class on the editor root. Can be changed at runtime with `setOptions()`. |
+| `fileUploadHandler` | `FileUploadHandler` | Handler used to upload files for media extensions. See [file-upload.md](file-upload.md). |
 | `autofocus` | `boolean \| 'auto' \| 'start' \| 'end'` | Auto-focus the editor when mounted. `true` / `'auto'`: focus at the last known selection (or start if none). `'start'`: focus at document beginning. `'end'`: focus at document end. `undefined`: no auto-focus (default). |
 | `readOnly` | `boolean` | Render editor in read-only mode. When enabled, all mutations are blocked. Content is viewable only. Commands execute but do not modify state. |
 | `enableInputRules` | `boolean` | Enable automatic formatting from text patterns. When enabled, typing patterns like `**text**`, `# heading`, or `> quote` are automatically converted. Commands always work regardless of this setting. |
 | `enableTabKey` | `boolean` | Enables Tab and Shift+Tab keyboard behavior. |
 | `autoSaveSelectionOnBlur` | `boolean` | Automatically save selection when editor loses focus. Essential for toolbar-based editors where toolbar clicks blur the editor. |
 | `clipboard` | `ClipboardOptions` | Clipboard transformation hooks for product-level paste policy. |
-| `created` | `(args) => void` | Invoked once after the editor is fully initialized and ready for use. |
-| `destroyed` | `(args) => void` | Invoked before the editor starts its teardown sequence. |
+| `created` | `() => void` | Invoked once after the editor is fully initialized and ready for use. |
+| `destroyed` | `() => void` | Invoked before the editor starts its teardown sequence. |
 | `contentChanged` | `(args: ContentChangedEventArgs) => void` | Invoked after content is modified (document change committed). |
 | `documentChanged` | `(args: DocumentChangedEventArgs) => void` | Invoked after the document is modified (document change committed). |
 | `selectionChanged` | `(args) => void` | Invoked when the cursor or selection moves (without document change). |
@@ -155,6 +158,11 @@ const editor = new HeadlessEditor({
 | `resizeStart` | `(args) => void` | Invoked before a resize operation starts on a resizable element. Set `cancel` to `true` in the event arguments to prevent the resize. |
 | `resizeStop` | `(args) => void` | Invoked when a resize operation on a resizable element completes. |
 | `resizing` | `(args) => void` | Invoked for every dimension update during an active resize operation. |
+| `beforeFileUpload` | `(args: BeforeFileUploadEventArgs) => void` | Invoked before a file is uploaded. Set `cancel` to `true` to stop the upload. |
+| `fileReceived` | `(args: FileReceivedEventArgs) => void` | Invoked after a file is received. |
+| `beforeCommandExecute` | `(args: BeforeCommandExecuteEventArgs) => void` | Invoked before a command runs. Set `cancel` to `true` to stop it; `commandExecuted` is then not published. |
+| `commandExecuted` | `(args: CommandExecutedEventArgs) => void` | Invoked after a command has run. |
+| `beforeKeyAction` | `(args: BeforeKeyActionEventArgs) => void` | Invoked on keydown of `Enter`, `Backspace`, or `Delete`, before any editor handler. Set `cancel` to `true` to stop every editor handler and the browser default. |
 
 ## Mounting and unmounting
 
@@ -191,6 +199,8 @@ The properties supported by `setOptions()` are:
 | `autofocus` | Updates the autofocus behavior for the next mount. |
 | `autoSaveSelectionOnBlur` | Enables or disables selection auto-save. |
 | `enableInputRules` | Enables or disables markdown-style input rules. |
+| `enableTabKey` | Enables or disables Tab and Shift+Tab behavior. |
+| `textDirection` | Switches the editor between `'ltr'` and `'rtl'` without changing the document, selection, or undo history. |
 
 Structural properties such as `document`, `content`, `extensions`, and `clipboard` cannot be changed after creation. To change them, destroy the editor and create a new one.
 
@@ -303,13 +313,21 @@ if (selection) {
 
 ### `getSelectionContext()`
 
-Returns the formatting marks and structural nodes relevant to the current selection. Marks are limited to those present at the selection start. A mark is mixed when its attributes differ or it is absent from part of the range. Structural wrapper nodes that do not represent toolbar context are omitted.
+Returns the formatting marks and the focused structural node relevant to the current selection. Marks are limited to those present at the selection start. A mark is `mixed` when its attributes differ or it is absent from part of the range. The focused node is exposed through `node`, and its structural ancestors are available through the `parent` chain. Wrapper nodes such as `listItem`, `taskItem`, `tableCell`, `tableRow`, `collapsibleHeader`, and `collapsibleBody` are skipped. `node` is `null` when the selection does not focus a structural node (for example, an `AllSelection` or a destroyed editor).
 
 ```ts
 const ctx = editor.getSelectionContext();
-ctx.marks.forEach((m) => console.log(m.type, m.attrs));
-ctx.nodes.forEach((n) => console.log(n.type, n.attrs));
+ctx.marks.forEach((m) => console.log(m.type, m.attrs, m.state));
+
+// Walk from the focused node outward through its parents
+let current = ctx.node;
+while (current) {
+    console.log(current.type, current.state, current.listDepth);
+    current = current.parent ?? null;
+}
 ```
+
+For list nodes (`bulletList`, `orderedList`, `taskList`), `listDepth` is the zero-based nesting level: `0` for the outermost list, `1` for a list nested directly inside another list, and so on.
 
 ### `getSelectedBlocks()`
 
@@ -342,7 +360,7 @@ Returns all currently selected table cells (for `CellSelection`). For non-`CellS
 | Property | Type | Description |
 |----------|------|-------------|
 | `marks` | `SelectionMark[]` | Gets the formatting marks applied to the current selection. The state indicates whether the mark is active across the entire selection or mixed across the selected content. |
-| `nodes` | `SelectionNode[]` | Gets the relevant structural nodes associated with the current selection. |
+| `node` | `SelectionNode \| null` | Gets the focused structural node associated with the current selection. Its `parent` chain holds the structural ancestors, walking outward. `null` when the selection does not focus a structural node. |
 
 #### SelectionMark
 
@@ -351,6 +369,7 @@ Returns all currently selected table cells (for `CellSelection`). For non-`CellS
 | Property | Type | Description |
 |----------|------|-------------|
 | `attrs` | `Record` | Gets the attributes associated with the formatting mark. |
+| `state` | `'active' \| 'mixed'` | Gets the formatting state within the current selection. `active` indicates the mark is consistently applied; `mixed` indicates the mark or its attributes differ within the selection. |
 | `type` | `string` | Gets the name of the formatting mark. |
 
 #### SelectionNode
@@ -360,6 +379,9 @@ Returns all currently selected table cells (for `CellSelection`). For non-`CellS
 | Property | Type | Description |
 |----------|------|-------------|
 | `attrs` | `Record` | Gets the attributes associated with the structural node. |
+| `listDepth` | `number` (optional) | Zero-based nesting depth of a list node within other lists (`0` is the outermost list). Present only for `bulletList`, `orderedList`, and `taskList`. |
+| `parent` | `SelectionNode` (optional) | The nearest ancestor structural node in the same context. The `parent` chain skips wrapper nodes such as `listItem`, `taskItem`, `tableCell`, `tableRow`, `collapsibleHeader`, and `collapsibleBody`. |
+| `state` | `'active' \| 'mixed'` | Gets the selection state relative to the focused node. `active` indicates the selection is contained within the focused node; `mixed` indicates it begins in the focused node and ends in a different structural node. |
 | `type` | `string` | Gets the name of the structural node type. |
 
 ## Selection snapshots
@@ -390,7 +412,7 @@ Applies a previously captured selection snapshot to the current editor state. Re
 
 #### Static selection factories
 
-`HeadlessEditor` exposes two static factories for working with selection snapshots without needing an editor instance:
+The package exports two standalone functions (imported from `@syncfusion/ej2-headless-editor`, not static members of `HeadlessEditor`) for working with selection snapshots without needing an editor instance:
 
 | Function | Description | Returns |
 |----------|-------------|---------|
@@ -455,6 +477,35 @@ Payload for `contentChanged` — aggregated from `TransactionApplied` + `History
 |----------|------|-------------|
 | `document` | `DocumentRoot` | The document state after the change. |
 | `selection` | `Selection` | The selection state after the change. |
+
+#### BeforeCommandExecuteEventArgs
+
+Payload for `beforeCommandExecute`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `name` | `string` | The registered command name (for example, `'toggleBold'`). |
+| `payload` | `unknown` | The payload passed to the command, when supplied. |
+| `cancel` | `boolean` | Set to `true` to stop the command before it changes the document. |
+
+#### CommandExecutedEventArgs
+
+Payload for `commandExecuted`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `name` | `string` | The registered command name. |
+| `payload` | `unknown` | The payload passed to the command, when supplied. |
+
+#### BeforeKeyActionEventArgs
+
+Payload for `beforeKeyAction`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `key` | `'Enter' \| 'Backspace' \| 'Delete'` | The key being pressed. |
+| `event` | `KeyboardEvent` | The DOM keydown event. |
+| `cancel` | `boolean` | Set to `true` to stop every editor handler for this key. |
 
 #### DocumentChangedEventArgs
 

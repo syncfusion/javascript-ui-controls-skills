@@ -21,10 +21,10 @@ The `calloutExtension` registers the `callout` block container node for renderin
 ```
 
 ```ts
-import { HeadlessEditor, calloutExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, calloutExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [calloutExtension]
+    extensions: [basicExtensions, calloutExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -51,10 +51,11 @@ Use `.configure()` to apply custom settings:
 ```
 
 ```ts
-import { HeadlessEditor, calloutExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, calloutExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
+        basicExtensions,
         calloutExtension.configure({
             defaultVariant: 'note',
             htmlAttributes: { class: 'custom-callout' }
@@ -88,7 +89,7 @@ editor.commands.toggleCallout({ variant: 'warning' });
 
 Type the following triggers followed by a space at the start of a line to wrap the current block in a callout:
 
-* `!!!` creates an `info` callout
+* `!!!` creates a callout with the `defaultVariant` (`info` by default)
 * `:::` creates a `note` callout
 
 ## API references

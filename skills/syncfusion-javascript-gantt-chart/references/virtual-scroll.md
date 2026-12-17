@@ -4,6 +4,7 @@
 - [Overview](#overview)
 - [Row Virtualization](#row-virtualization)
 - [Timeline Virtualization](#timeline-virtualization)
+- [DOM Virtualization](#dom-virtualization)
 - [Get Filtered Data with Virtual Scrolling](#get-filtered-data-when-virtual-scrolling-is-enabled)
 - [Limitations](#limitations)
 - [Key Properties](#key-properties)
@@ -67,6 +68,41 @@ let gantt: Gantt = new Gantt({
 
 ---
 
+## DOM Virtualization
+
+DOM virtualization renders viewport rows plus a configurable buffer and recycles DOM row elements.
+
+```typescript
+import { Gantt, Selection, DomVirtualization } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Selection, DomVirtualization);
+
+let gantt: Gantt = new Gantt({
+    dataSource: virtualData,
+    height: '450px',
+    enableDomVirtualization: true,
+    domVirtualizationSettings: { rowBuffer: 20 },
+    allowSelection: true
+});
+gantt.appendTo('#Gantt');
+```
+
+| API | Default | Description |
+|---|---|---|
+| `enableDomVirtualization` | `false` | Enable viewport-row DOM recycling |
+| `domVirtualizationSettings.rowBuffer` | `20` | Extra rows mounted above and below the viewport |
+
+- Inject `DomVirtualization` before initialization.
+- `enableVirtualization` and `enableDomVirtualization` are mutually exclusive; enable only one row-virtualization mode.
+- Use a fixed pixel `height`.
+- Cross-page dependencies are recalculated and redrawn as endpoints enter/leave the viewport.
+- Taskbars, baselines, rollups, progress line, S-Curve, segment tooltips, labels, and custom templates refresh as visible rows recycle.
+- Filtering, sorting, expansion/collapse, editing, add/delete, and data refresh recalculate visible ranges.
+- Custom DOM/overlay code must not assume every data-source row is mounted.
+- Refresh external overlays in `dataBound` or `actionComplete`.
+
+---
+
 ## Get Filtered Data When Virtual Scrolling is Enabled
 
 When virtual scrolling is enabled, the DOM only renders visible rows — so `args.rows` from filter events doesn't reflect the full filtered dataset. Use `gantt.treeGrid.filterModule.filteredResult` in `actionComplete` to get the accurate filtered record count, and `gantt.flatData` for the total dataset count:
@@ -122,6 +158,8 @@ gantt.appendTo('#Gantt');
 - **Height must be in pixels**: The Gantt `height` property must be set in pixels (not `%`) when virtual scrolling is enabled.
 - **Row count depends on height**: The number of rendered rows is determined by the `height` property value.
 - **Multi-taskbar not supported**: Virtual scroll does not support multi-taskbar in Resource View.
+- **DOM mode mutual exclusion**: `enableDomVirtualization` and `enableVirtualization` must not be enabled together.
+- **Cross-page dependencies**: dependencies that cross the viewport remain valid and are redrawn after scrolling/refresh, but collapsed or filtered endpoints are not rendered.
 
 ---
 
@@ -131,3 +169,7 @@ gantt.appendTo('#Gantt');
 |----------|-------------|
 | `enableVirtualization` | Enable row virtualization |
 | `enableTimelineVirtualization` | Enable on-demand horizontal timeline rendering |
+| `enableDomVirtualization` | Enable DOM-row recycling |
+| `domVirtualizationSettings.rowBuffer` | Visible viewport row buffer (default `20`) |
+| `enableDomVirtualization` | Enable viewport-row DOM recycling |
+| `domVirtualizationSettings.rowBuffer` | Number of buffer rows above and below viewport (default `20`) |

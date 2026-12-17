@@ -461,3 +461,55 @@ includeWeekend: true
 - If a day is a holiday or non-working day **and** listed in `weekWorkingTime`, it remains non-working
 
 > Weekends and non-working hours are skipped when calculating auto-scheduled task end dates.
+
+---
+
+## Inactive Tasks
+
+Inactive tasks remain visible but are excluded from active scheduling calculations.
+
+Inject `InactiveTask` and map a boolean field:
+
+```typescript
+import { Gantt, InactiveTask, Edit } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(InactiveTask, Edit);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    height: '450px',
+    taskFields: {
+        id: 'TaskID', name: 'TaskName', startDate: 'StartDate',
+        endDate: 'EndDate', duration: 'Duration', progress: 'Progress',
+        dependency: 'Predecessor', parentID: 'ParentID',
+        inactiveState: 'inActive'
+    },
+    editSettings: { allowEditing: true, allowAdding: true }
+});
+gantt.appendTo('#Gantt');
+```
+
+When `taskFields.inactiveState` is mapped, `true` marks a task inactive and the module provides state editing through a checkbox/Advanced dialog.
+
+Runtime updates:
+
+```typescript
+gantt.updateRecordByID({ TaskID: 2, inActive: true });
+
+gantt.updateInActiveTaskStateByID([
+    { id: 2, isInActive: true },
+    { id: 4, isInActive: false }
+]);
+```
+
+Hierarchy and dependency behavior:
+
+- Inactivating a parent makes descendants inactive.
+- A parent is inactive when all child tasks are inactive.
+- Reactivating a child reactivates its parent; inactive siblings remain inactive.
+- Inactive predecessors do not move active successors.
+- Active predecessors can still influence inactive successors.
+- Existing dependency links remain stored and may still be validated.
+- Editing/dragging/resizing an inactive task changes only that task's own dates.
+- Inactive tasks are excluded from critical-path calculations.
+- Undo/Redo can track state changes as a single action when `UndoRedo` is enabled.

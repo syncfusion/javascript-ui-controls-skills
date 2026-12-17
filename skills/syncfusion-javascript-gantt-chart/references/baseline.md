@@ -294,3 +294,58 @@ function baselineTemplate(props: any): string {
         '</div>');
 }
 ```
+
+---
+
+## Multiple Baseline Support
+
+In addition to the primary baseline, maintain up to five additional baselines. Map all start/end/duration fields in `taskFields`:
+
+```typescript
+import { Gantt } from '@syncfusion/ej2-gantt';
+
+let gantt: Gantt = new Gantt({
+    dataSource: multipleBaselineData,
+    height: '450px',
+    renderBaseline: true,
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        progress: 'Progress',
+        parentID: 'ParentID',
+        baselineStartDate: 'BaselineStartDate',
+        baselineEndDate: 'BaselineEndDate',
+        baselineDuration: 'BaselineDuration',
+        baselineStartDate1: 'BaselineStartDate1',
+        baselineEndDate1: 'BaselineEndDate1',
+        baselineDuration1: 'BaselineDuration1',
+        baselineStartDate5: 'BaselineStartDate5',
+        baselineEndDate5: 'BaselineEndDate5',
+        baselineDuration5: 'BaselineDuration5'
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+| Baseline | Mappings |
+|---|---|
+| Primary | `baselineStartDate`, `baselineEndDate`, `baselineDuration` |
+| 1-5 | `baselineStartDate1` through `baselineStartDate5`, `baselineEndDate1` through `baselineEndDate5`, `baselineDuration1` through `baselineDuration5` |
+
+Runtime methods:
+
+```typescript
+gantt.setBaseline(0);                       // capture current schedule into baseline 0
+gantt.setBaseline(2);                       // capture current schedule into baseline 2
+gantt.showBaseline('baseline2', true);      // show baseline 2
+gantt.showBaseline('baseline1', false);     // hide baseline 1
+gantt.clearBaseline('baseline5');           // clear baseline 5 data
+```
+
+- `baselineIndex` for `setBaseline` is `0` through `5`.
+- Baselines do not change active task dates or scheduling.
+- Calling `setBaseline` overwrites the selected baseline fields with the current schedule.
+- `clearBaseline` removes only the selected baseline.
+- Use `baselineTemplate` for custom rendering beyond the built-in baseline visual.

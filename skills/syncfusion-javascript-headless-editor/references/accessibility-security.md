@@ -251,10 +251,10 @@ Use the editor's schema and extension configuration to control the content that 
 The link command validates URLs before applying a link mark. It rejects empty values and dangerous protocols such as `javascript:`, `data:`, and `vbscript:`. Common safe protocols include `http:`, `https:`, `mailto:`, `tel:`, `ftp:`, relative paths, and in-page anchors.
 
 ```ts
-import { HeadlessEditor, linkExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions } from '@syncfusion/ej2-headless-editor';
 
 const editor: HeadlessEditor = HeadlessEditor.create({
-  extensions: [linkExtension]
+  extensions: [basicExtensions]
 });
 
 const accepted = editor.execute('setLink', {

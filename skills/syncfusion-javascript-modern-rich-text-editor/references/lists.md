@@ -12,8 +12,28 @@ The List feature in the Rich Text Editor enables users to create and format diff
 - [NumberFormat list](#numberformat-list)
 - [BulletFormat list](#bulletformat-list)
 - [Checklist](#checklist)
+- [Setup and required extensions](#setup-and-required-extensions)
+- [Nested lists](#nested-lists)
+- [Slash command and markdown triggers](#slash-command-and-markdown-triggers)
+- [Intercepting list commands](#intercepting-list-commands)
 - [Keyboard shortcuts](#keyboard-shortcuts)
+- [Pitfalls and troubleshooting](#pitfalls-and-troubleshooting)
 - [API references](#api-references)
+
+## Setup and required extensions
+
+| Feature | Extension | Preset |
+| --- | --- | --- |
+| Numbered / bulleted lists, list style dropdowns | `listExtension` | basic (default) |
+| Checklist (task list) | `checklistExtension` **plus** `listExtension` | standard |
+| Tab / Shift+Tab nesting, `Indent` / `Outdent` items | `indentOutdentExtension` | standard |
+| Slash command list items | `slashCommandExtension` | standard |
+
+`checklistExtension` only adds the task-list schema; the Checklist action is routed by the list plugin, so `listExtension` must be loaded too. `basicExtension` and `standardExtension` already include `listExtension`, so `[basicExtension, checklistExtension]` works. Do not write `[checklistExtension]` alone.
+
+- A non-empty `extensions` array replaces the default `basicExtension`; include a preset together with individual extensions.
+- Loading an extension does not add toolbar items; add them to `toolbarSettings.items`. Items whose extension is missing are dropped with a console warning.
+- Toolbar items: `NumberedList`, `BulletList`, `NumberFormatList` (split button), `BulletFormatList` (split button), `Checklist`. The default toolbar already contains `NumberFormatList` and `BulletFormatList`. Classic-editor names `OrderedList` / `UnorderedList` do not exist here.
 
 ## List types overview
 
@@ -30,9 +50,10 @@ The Rich Text Editor provides three distinct list types, each designed for diffe
 To configure which list format options appear in the toolbar, use the toolbar item configuration. List items are configured through the `listSettings` property when setting up toolbar items.
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, basicExtension, checklistExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
-const editor = new RichTextEditorUI({
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, checklistExtension],
     toolbarSettings: {
         items: [
             'NumberFormatList',  // Displays configured number formats
@@ -52,7 +73,12 @@ const editor = new RichTextEditorUI({
         checklistType: 'Square'
     }
 });
+editor.appendTo('#editor');
 ```
+
+Each entry is a built-in style string (keeps its default label) or a `{ text, listType }` object. Default dropdown entries: Number (`decimal`), Lower Greek, Lower Roman, Upper Alpha, Lower Alpha, Upper Roman for numbers; Disc, Circle, Square for bullets. `listSettings` can be changed at runtime and the dropdown items are refreshed.
+
+> `CustomFormatListItem.listType` is typed `string`, but the list plugin only applies `decimal`, `lower-alpha`, `upper-alpha`, `lower-roman`, `upper-roman`, `lower-greek` (numbered) and `disc`, `circle`, `square` (bulleted). Other values (for example `lower-latin` or an emoji marker) are ignored. Custom labels for built-in styles work; new styles are not supported. The UG sample form `{ id, text, command, listType }` is not needed: the toolbar always uses `text` as the id and `setListStyle` as the command.
 
 ## Common commands
 
@@ -60,15 +86,18 @@ All list operations use the following commands:
 
 - `numberedList` — Create a numbered list.
 - `bulletList` — Create a bulleted list.
-- `toggleTaskList` — Create a checklist.
+- `toggleTaskList` — Toggle a checklist (its event command name is `checklist`; there is no `checklist()` or `taskList()` builder).
 - `setListStyle` — Change the current list style.
 
 ```ts
 // Create a bullet list
 editor.commands().bulletList().apply();
 
-// Change to Roman numerals
+// Numbered list with a style (options: listType, keepMarks)
 editor.commands().numberedList().options({ listType: 'upper-alpha' }).apply();
+
+// Apply a style to the current list (creates the list if needed)
+editor.commands().setListStyle().listType('lower-roman').apply();
 
 // Toggle checklist
 editor.commands().toggleTaskList().apply();
@@ -171,7 +200,7 @@ Change number format:
 
 ```ts
 // Change current list to Uppercase letters
-editor.commands().numberedList().options({ listType: 'upper-alpha' }).apply();
+editor.commands().setListStyle().listType('upper-alpha').apply();
 ```
 
 ## BulletFormat list
@@ -224,7 +253,8 @@ const editor: RichTextEditorUI = new RichTextEditorUI({
     },
     listSettings: {
         bulletFormatListItems: [
-            { text: 'Thumbs-Up', listType: '\u{1F44D}' }
+            { text: 'Dot', listType: 'disc' },
+            { text: 'Box', listType: 'square' }
         ]
     },
     placeholder: 'Type something ...'
@@ -244,7 +274,7 @@ Create bulleted list:
 
 ```ts
 // Insert a bulleted list with default disc bullets
-this.parent.commands().numberedList().apply();
+editor.commands().bulletList().apply();
 ```
 
 Change bullet style:
@@ -259,8 +289,8 @@ Change bullet style:
   - `'square'` — Square bullet (■)
 
 ```ts
-// Change to disc bullets
-editor.commands().bulletList().options({ listType: 'square' }).apply();
+// Change to square bullets
+editor.commands().setListStyle().listType('square').apply();
 ```
 
 ## Checklist
@@ -279,17 +309,19 @@ Available shapes:
 - `'Circle'` — Circular checkbox (○ / ◉)
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, basicExtension, checklistExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 // Create a Rich Text Editor with default square checkboxes
-const editor = new RichTextEditorUI({
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, checklistExtension],
     toolbarSettings: {
         items: ['Checklist']
     },
 });
 
 // Use circular checkboxes
-const editor = new RichTextEditorUI({
+const circleEditor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, checklistExtension],
     listSettings: {
         checklistType: 'Circle'
     }
@@ -299,16 +331,76 @@ const editor = new RichTextEditorUI({
 editor.listSettings.checklistType = 'Square';
 ```
 
+> `listSettings.checklistType` exists in the model, but no code outside the model reads it in the current source, so the visual effect could not be verified. Saved HTML uses `<li data-type="taskItem">` items.
+
 ### Checklist commands
 
 Create checklist:
 
-- **Command:** `taskList`
+- **Command:** `checklist` (builder: `toggleTaskList()`)
 - **Description:** Inserts a checklist at the current cursor position or applies checklist formatting to the selected content. If the selected content is already formatted as a checklist, executing the same command again removes the checklist formatting and reverts it to a normal paragraph.
 
 ```ts
 // Insert a checklist with default settings
 editor.commands().toggleTaskList().apply();
+```
+
+## Nested lists
+
+Press Tab at the start of a list item to nest it under the previous item and Shift + Tab to lift it out. These are the `indents` / `outdents` key bindings registered by `indentOutdentExtension` (in `standardExtension`). The `Indent` / `Outdent` toolbar items and `commands().indent()` / `outdent()` do the same.
+
+```ts
+import { RichTextEditorUI, basicExtension, indentOutdentExtension } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, indentOutdentExtension],
+    toolbarSettings: { items: ['NumberFormatList', 'BulletFormatList', '|', 'Outdent', 'Indent'] },
+    value: '<ol><li><p>Parent</p><ol><li><p>Child</p></li></ol></li></ol>'
+});
+editor.appendTo('#editor');
+```
+
+To disable Tab nesting, clear the bindings: `keyBindings: { indents: '', outdents: '' }`.
+
+## Slash command and markdown triggers
+
+With `slashCommandExtension`, the slash items `NumberedList`, `BulletList` and `Checklist` (the last also needs `checklistExtension`) are in the default `slashCommandSettings.items`:
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    slashCommandSettings: {
+        items: ['Paragraph', 'Heading 2', 'NumberedList', 'BulletList', 'Checklist']
+    }
+});
+```
+
+Auto-format (`interactionSettings.enableAutoFormat`, default `true`): `1. ` at the start of a paragraph starts a numbered list; `- ` or `* ` starts a bulleted list. Setting it to `false` also disables heading, quote and code auto-format.
+
+## Intercepting list commands
+
+```ts
+import { RichTextEditorUI, standardExtension, BeforeCommandExecuteEventArgs, CommandExecutedEventArgs } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    beforeCommandExecute: (args: BeforeCommandExecuteEventArgs) => {
+        // Force numbered lists created from toolbar/keyboard to use upper-roman.
+        if (args.command === 'numberedList' && !args.value?.listType) {
+            args.value = { ...(args.value || {}), listType: 'upper-roman' };
+        }
+        // Disallow checklists in this form.
+        if (args.command === 'checklist') {
+            args.cancel = true;
+        }
+    },
+    commandExecuted: (args: CommandExecutedEventArgs) => {
+        if (args.command === 'setListStyle') {
+            console.log('List style now', args.value.listType, args.status);
+        }
+    }
+});
+editor.appendTo('#editor');
 ```
 
 ## Keyboard shortcuts
@@ -323,7 +415,22 @@ The Modern Rich Text Editor provides the following built-in keyboard shortcuts f
 | Indent | <kbd>Tab</kbd> | <kbd>Tab</kbd> | Increases the indentation level of a list item or text. |
 | Outdent | <kbd>Shift</kbd> + <kbd>Tab</kbd> | <kbd>Shift</kbd> + <kbd>Tab</kbd> | Decreases the indentation level of a list item or text. |
 
-To override or remap a shortcut, use the `keyBindings` property on `toolbarSettings` — see [toolbar.md](toolbar.md) → *Configuring keyboard shortcuts*.
+The binding keys are `ordered-list`, `unordered-list`, `checklist`, `indents` and `outdents`. To remap or remove one, use the top-level `keyBindings` property, for example `keyBindings: { 'ordered-list': 'ctrl+alt+n', 'unordered-list': '' }` — see [toolbar.md](toolbar.md).
+
+> `checklist: 'ctrl+shift+7'` is in the default key bindings, but no extension in the current source registers it, so treat the checklist shortcut as unverified.
+
+## Pitfalls and troubleshooting
+
+| Symptom | Cause / Fix |
+| --- | --- |
+| `Checklist` item missing (console: `"task-list" extension is not loaded`) | Add `checklistExtension` |
+| Checklist toggles nothing | `listExtension` missing; use a preset or add `listExtension` |
+| `OrderedList` / `UnorderedList` items ignored | Use `NumberedList`, `BulletList`, `NumberFormatList`, `BulletFormatList` |
+| Custom list style (`lower-latin`, emoji marker) does nothing | Only the 9 built-in styles are applied |
+| Tab does not nest list items | Load `indentOutdentExtension` (or `standardExtension`); check `keyBindings.indents` is not cleared |
+| `commands().checklist()` / `commands().taskList()` undefined | Use `commands().toggleTaskList()` |
+| `checklistType: 'Circle'` has no visible effect | See the note in [Checklist](#checklist) |
+| Used `executeCommand('insertOrderedList')` | Not in this editor; use `beforeCommandExecute` and `commands()` |
 
 
 ## API references

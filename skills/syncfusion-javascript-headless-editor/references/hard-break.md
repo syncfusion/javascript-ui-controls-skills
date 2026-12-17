@@ -15,10 +15,10 @@ The `hardBreakExtension` registers the `hard_break` inline node, which inserts a
 ```
 
 ```ts
-import { HeadlessEditor, hardBreakExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, hardBreakExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [hardBreakExtension]
+    extensions: [basicExtensions, hardBreakExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```

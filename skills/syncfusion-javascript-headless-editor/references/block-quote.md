@@ -17,10 +17,10 @@ The `blockquoteExtension` registers the `blockquote` block container node, which
 ```
 
 ```ts
-import { HeadlessEditor, blockquoteExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, blockquoteExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [blockquoteExtension]
+    extensions: [basicExtensions, blockquoteExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -34,17 +34,20 @@ The `blockquote` extension exposes an `htmlAttributes` option that adds custom H
 | `htmlAttributes` | `Record<string, string>` | `{}` | Custom HTML attributes applied to the rendered `<blockquote>` element. |
 
 ```ts
-import { HeadlessEditor, blockquoteExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, blockquoteExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         blockquoteExtension.configure({
             htmlAttributes: { class: 'custom-quote' }
-        })
+        }),
+        basicExtensions
     ]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ## Commands
 

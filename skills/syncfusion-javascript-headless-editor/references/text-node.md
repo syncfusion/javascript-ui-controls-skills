@@ -11,10 +11,10 @@ The `textExtension` registers the inline `text` node used to represent plain tex
 The `text` extension has no configurable options. Add it to the `extensions` array when initializing the editor.
 
 ```ts
-import { HeadlessEditor, textExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, textExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [textExtension]
+    extensions: [basicExtensions, textExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```

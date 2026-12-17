@@ -26,11 +26,10 @@ All five variants funnel through the same `callout` command with a `CalloutComma
 Add the `Callout` split-button to expose all five variants through a single toolbar control. To surface the variants through the slash-command popup, enable `slashCommandSettings` and list the matching entries in `slashCommandSettings.items`.
 
 ```ts
-import { RichTextEditorUI, SlashCommand } from '@syncfusion/ej2-richtexteditor-ui';
-
-RichTextEditorUI.Inject(SlashCommand);
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: [
             'Bold', 'Italic', 'Underline', '|',
@@ -40,7 +39,6 @@ const editor: RichTextEditorUI = new RichTextEditorUI({
         ]
     },
     slashCommandSettings: {
-        enable: true,
         items: [
             'Info', 'Success', 'Warning', 'Error', 'Note'
         ]
@@ -67,6 +65,12 @@ The `callout` command accepts a `CalloutCommand` payload (`{ callout: 'info' | '
 | Slash command | `Warning` | `callout` | `'warning'` |
 | Slash command | `Error` | `callout` | `'error'` |
 | Slash command | `Note` | `callout` | `'note'` |
+
+The callout-variant children `CalloutInfo`, `CalloutSuccess`, `CalloutWarning`, `CalloutError`, and `CalloutNote` are also accepted as identifiers in the Text Quick Toolbar array — see [toolbar.md](toolbar.md).
+
+Callouts need `calloutExtension` (part of `standardExtension`). Slash command is also an extension: if `slashCommandExtension` is not loaded, the editor renders without the slash command capability even when `slashCommandSettings.enable` is `true`. See [features.md](features.md) for the full slash command setup.
+
+For the other block formats see [block-quote.md](block-quote.md), [codeblock.md](codeblock.md), [collapsible.md](collapsible.md), and [toolbar.md](toolbar.md).
 
 ## API references
 

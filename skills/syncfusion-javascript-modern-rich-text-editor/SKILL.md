@@ -1,9 +1,10 @@
 ---
 name: syncfusion-javascript-modern-rich-text-editor
-description: "Implement the Syncfusion JavaScript Modern Rich Text Editor (RichTextEditorUI) in a Vite-based TypeScript project. Covers setup, toolbar configuration, inline formatting, lists, tables, images, links, block formats, slash commands, events, methods, and accessibility."
+description: "Implement the Syncfusion JavaScript Modern Rich Text Editor (RichTextEditorUI) in a Vite-based TypeScript project. Covers setup, extensions and presets, toolbar configuration, inline formatting, lists and checklists, tables, images, video and audio, links, block formats, slash commands, emoji and mentions, editor tools (find and replace, print, source code, import and export), AI Assist, comments, track changes, version history, real-time collaboration, events, methods, commands, localization, and accessibility."
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
+  category: "File Viewers & Editors"
 ---
 
 # Syncfusion JavaScript Modern Rich Text Editor
@@ -23,8 +24,13 @@ Use this skill when you need to:
 - Configure links — paste-as-link, target, protocol allow-list, and link quick toolbar.
 - Insert and configure tables with row, column, header, alignment, and quick-toolbar actions.
 - Enable the slash-command popup, restrict its items, or add custom items.
-- Wire up editor events (`change`, `created`, `destroyed`, `focus`, `blur`, `actionBegin`, `actionComplete`).
-- Read and manipulate content through the public methods (`save`, `focusIn`, `focusOut`, `getDocument`, `getHtml`, `getText`, `updateToolbarItems`).
+- Load features through the `extensions` option (`basicExtension`, `standardExtension`, optional and custom extensions).
+- Insert video and audio, and configure emoji picker and `@` mentions.
+- Use editor tools: find and replace, print, source code view, word count, full screen, resize, and Word/PDF/HTML/Markdown import and export.
+- Add AI Assist, comments, track changes, version history, and Yjs real-time collaboration.
+- Wire up editor events (`change`, `created`, `destroyed`, `focus`, `blur`, `beforeCommandExecute`, `commandExecuted`, `beforeKeyAction`, `selectionChanged`, and more).
+- Read and manipulate content through the public methods (`save`, `reset`, `focusIn`, `focusOut`, `getDocument`, `getHtml`, `getMarkdown`, `getText`, `commands`, `selectRange`, `closeDialog`, `executeAIPrompt`, `updateToolbarItems`).
+- Configure interaction settings, undo and redo, dialogs, the sidebar, key bindings, localization, and right-to-left layout.
 - Apply accessibility roles, ARIA attributes, and keyboard-navigation conformance.
 
 ## Documentation and Navigation Guide
@@ -38,9 +44,11 @@ Use this skill when you need to:
 - Apply the CSS reference (`@import '../node_modules/@syncfusion/ej2-tailwind3-theme/styles/richtexteditor-ui/index.css';`)
 - Add the editor: `new RichTextEditorUI({}).appendTo('#editor')`
 - Run with `npm run dev`
-- Set editor content (`value`), content format (`valueFormat: 'html' | 'json'`)
+- Set editor content (`value`), content format (`valueFormat: 'html' | 'json' | 'markdown'`)
+- Load features with the `extensions` option (`basicExtension`, `standardExtension`, individual extensions)
 - Configure `toolbarSettings.items` and `imageSettings`
 - Set placeholder text
+- Basic properties (`readOnly`, `enabled`, `width`, `height`, `cssClass`, `htmlAttributes`, `locale`, `enableRtl`), imperative access, and migration from the classic editor
 - Accessibility compliance, ARIA attributes, keyboard navigation, axe-core validation
 - **API references**: `ValueFormat`, `InteractionSettings`, `InteractionSettingsModel`, `RichTextEditorUIModel`, `EditorDocument`, `BlockNode`, `InlineNode`, `EditorMark`, `CustomNodeAttributeType`, `CustomNodeContent`, `CustomNodeGroup`, `CustomNodeName`, `DialogType`, `EditorComponentEventArgs` (under the `## API references` section of this file)
 
@@ -54,8 +62,9 @@ Use this skill when you need to:
 - Block-format toolbar identifiers (`Paragraph`, `Heading 1`–`Heading 4`, `Quote`, `CodeBlock`, `HorizontalLine`, `Callout`) wired through `toolbarSettings.items` and `slashCommandSettings.items`
 - Custom toolbar items with `actionId`, presentation fields, and routing through `toolbarSettings.itemClicked`
 - `toolbarSettings.itemClicked` and `toolbarSettings.updatedToolbarStatus` events
-- Configuring keyboard shortcuts via `toolbarSettings.keyBindings`
+- Configuring keyboard shortcuts via the top-level `keyBindings` option
 - Updating toolbar items at runtime with `editor.updateToolbarItems(updates)`
+- The extension each built-in toolbar item needs, and toolbar and quick toolbar pitfalls
 - **API references**: `AlignmentCommandBuilder`, `HorizontalRuleCommandBuilder`, `FormattingStateService`, `EditorKeyBindingAction`, `QuickToolbarSettings`, `QuickToolbarSettingsModel`, `ToolbarSettings`, `ToolbarItemClickedEventArgs`, `ToolbarSettingsModel`, `AddToolbarItem`, `BuiltInToolbarItemConfig`, `CustomToolbarItem`, `BuiltInToolbarItem`, `ToolbarItem`, `ToolbarItemUpdate`, `ToolbarPosition`, `ToolbarType`, `DisableToolbarItem`, `EnableToolbarItem`, `HideToolbarItem`, `ShowToolbarItem`, `RemoveToolbarItem`, `StaticFunctions` (under the `## API references` section of this file)
 
 ### Inline Formatting
@@ -73,6 +82,13 @@ Use this skill when you need to:
 - Programmatic end-to-end example wiring external buttons to `editor.commands().<builder>().apply()`
 - Keyboard shortcuts for every text-formatting action (Bold, Italic, Underline, Strikethrough, Subscript, Superscript, Inline Code, Clear Format, Uppercase, Lowercase)
 - **API references**: `ColorCommandBuilder`, `CommandExecutor`, `FontFamilyCommandBuilder`, `FontSizeCommandBuilder`, `ToggleCommandBuilder`, `BackgroundColor`, `FontColor`, `BackgroundColorModel`, `FontColorModel`, `ColorModeType`, `ColorPickerType`, `FontFamily`, `FontSize`, `Format`, `FontFamilyModel`, `FontSizeModel`, `FormatModel`, `FontFamilyItem`, `FontSizeItem`, `TextAlignment` (under the `## API references` section of this file)
+
+📄 **Read:** [references/text-formatting.md](references/text-formatting.md)
+- Setup rules and the feature map for text formatting extensions
+- Bold, Italic, Underline, Strikethrough, and Inline Code, including Markdown-style auto-format
+- Subscript, Superscript, Uppercase, Lowercase, font family, font size, font color, background color, and line height
+- Clear formatting
+- Format Painter with `formatPainterSettings`, once and sticky modes, and `Alt+Shift+C` / `Alt+Shift+V`
 
 ### Block Formats — Block Quote
 
@@ -112,7 +128,23 @@ Use this skill when you need to:
 - `collapsible` command with `ToggleCollapsiblePayload` (`{ triggerType: 'paragraph' | 'heading', level?: 1 | 2 | 3 | 4 }`)
 - Slash-command entries to payload mapping table
 
+### Block Formats — Overview
+
+📄 **Read:** [references/block-formatting.md](references/block-formatting.md)
+- Setup rules and the feature map for block-level extensions
+- Headings and paragraphs through the `format` property
+- Blockquote, callout, code block (`codeBlockSettings`, languages, syntax highlighting), and collapsible blocks
+- Text alignment
+- Indent and outdent with `indentOutdentExtension` and `interactionSettings.enableTabKeyIndent`
+- Horizontal line (`HorizontalLine`) and the `horizontalRule()` command
+
 ### Block Formats — Tables
+
+📄 **Read:** [references/tables.md](references/tables.md)
+- Required extension, toolbar items, and `tableSettings` reference
+- Table quick toolbar, rows and columns, header row and header column
+- Merge and split cells, cell background color, and cell alignment
+- Table styles, table properties and cell properties dialogs, and column resize
 
 📄 **Read:** [references/table.md](references/table.md)
 - Table insertion (toolbar `Table`, slash command `/table`, shortcut `Ctrl+Shift+E`)
@@ -142,6 +174,14 @@ Use this skill when you need to:
 - Remote upload with `uploadUrl`, `imageUrl`, `removeUrl`; the `UploadFiles` form field name
 - `Ctrl+Shift+I` (Windows) / `⌘ ⇧ I` (macOS) keyboard shortcut
 - **API references**: `ImageSettings`, `ImageDisplayMode`, `ImageSaveFormat`, `ImageSettingsModel`, `ImageQuickToolbarItem` (under the `## API references` section of this file)
+
+### Media
+
+📄 **Read:** [references/media.md](references/media.md)
+- Images, video, and audio with `imageSettings`, `videoSettings`, and `audioSettings`
+- Image, video, and audio quick toolbars and the `commands().image()`, `video()`, and `audio()` builders
+- Upload paths, request format, expected response, `removeUrl`, and file events
+- Authenticated uploads, extra form fields, and upload restrictions
 
 ### File upload
 
@@ -183,9 +223,8 @@ Use this skill when you need to:
 ### Slash Commands
 
 📄 **Read:** [references/features.md](references/features.md)
-- `slashCommandSettings.enable` (default disabled)
-- `RichTextEditorUI.Inject(SlashCommand)` module injection
-- Built-in items: `Paragraph`, `Heading 1`–`Heading 4`, `NumberedList`, `BulletList`, `Checklist`, `Blockquote`, `Info`, `Warning`, `Error`, `Success`, `Note`, `Collapsible Paragraph`, `Collapsible Heading 1`–`Collapsible Heading 4`, `Link`, `Image`, `Table`
+- Enabled by loading `slashCommandExtension` (part of `standardExtension`, not `basicExtension`) in the `extensions` option
+- Built-in items: `Paragraph`, `Heading 1`–`Heading 4`, `NumberedList`, `BulletList`, `Checklist`, `Blockquote`, `Info`, `Warning`, `Error`, `Success`, `Note`, `Collapsible Paragraph`, `Collapsible Heading 1`–`Collapsible Heading 4`, `Link`, `Image`, `Table`, and `Emoji` (needs `emojiExtension`)
 - `items` array: restrict, reorder, add custom items
 - `popupWidth`, `popupHeight`
 - Custom items via `ISlashCommandItem` (`text`, `command`, `iconCss`, `description`, `type`)
@@ -193,36 +232,114 @@ Use this skill when you need to:
 - Caret restoration, filtering, read-only/disabled behavior, destroy lifecycle
 - **API references**: `ISlashCommandItem`, `SlashCommandItemSelectArgs`, `SlashCommandItems`, `SlashCommandSettings`, `SlashCommandType`, `SlashCommandSettingsModel` (under the `## API references` section of this file)
 
+### Smart Editing
+
+📄 **Read:** [references/smart-editing.md](references/smart-editing.md)
+- Required extensions for slash commands, emoji, and mentions
+- `slashCommandSettings`, built-in slash items, and custom items with `itemSelect`
+- `emojiSettings`, toolbar, slash, and colon entry points, and custom emoji sets
+- `mentionSettings`, local data source and fields, templates, remote search, and mention events
+
+### Editor Tools
+
+📄 **Read:** [references/tools.md](references/tools.md)
+- Find and Replace, Print, and Source Code view
+- Word and character count with `counterSettings`
+- Full-screen mode and the resizable editor with `resizeSettings`
+- Import and export with `importExportSettings`, the Word/PDF service contract, and programmatic export
+
+### AI Assist
+
+📄 **Read:** [references/ai-assist.md](references/ai-assist.md)
+- Extension, toolbar items, and provider setup
+- `aiAssistSettings` reference and secure backend proxy patterns
+- Quick actions, models, skills, connectors, prompt suggestions, chat history, and attachments
+- `executeAIPrompt` and AI Assist events
+
+### Collaboration
+
+📄 **Read:** [references/collaboration.md](references/collaboration.md)
+- Comments with `commentSettings`, providers, permissions, and `editor.ui.comment`
+- Track changes with `trackChangesSettings` and `editor.ui.trackChanges`
+- Version history with storages, auto snapshots, retention, and `editor.ui.versionHistory`
+- Real-time editing with Yjs and `collaborationSettings`, remote cursors, and per-document rooms
+
+### Editor Value and Configuration
+
+📄 **Read:** [references/editor-value.md](references/editor-value.md)
+- `valueFormat` (HTML, JSON, Markdown), the `EditorDocument` JSON shape, setting and reading content
+- `save()`, `selectionChanged`, and uncontrolled state patterns
+- Form submission with `enableFormSupport`, `enablePersistence`, security and sanitization
+- Paste cleanup with `pasteCleanupSettings`
+
+📄 **Read:** [references/editor-configuration.md](references/editor-configuration.md)
+- `interactionSettings`, undo and redo, `dialogSettings`, and `sidebarSettings`
+- `keyBindings`, fixed keys, intercepting shortcut commands, and `beforeKeyAction`
+- Accessibility, localization with `L10n.load`, and right-to-left support
+
+### Extensions
+
+📄 **Read:** [references/extensions.md](references/extensions.md)
+- How the `extensions` option works, `basicExtension` and `standardExtension` presets
+- Optional extensions, always-on core, and the built-in extensions reference
+- Toolbar item, slash menu item, and quick toolbar to extension maps
+- Custom extensions with `editorDefineExtension` and `editorDefineUIExtension`
+
 ### Events
+
+📄 **Read:** [references/events.md](references/events.md)
+- `beforeCommandExecute`, `commandExecuted`, and `beforeKeyAction`
+- Dialog, file upload, paste cleanup, import and export, resize, sidebar, AI Assist, and format painter events
+- Settings-level events for emoji, code block, mention, comment, track changes, and version history
 
 📄 **Read:** [references/editor-events.md](references/editor-events.md)
 - `change` event with `ChangeEventArgs` (`action`, `affectedNodes`)
 - `created` event
 - `destroyed` event
 - `focus` and `blur` events
-- `actionBegin` event
-- `actionComplete` event
+- `beforeCommandExecute` event
+- `commandExecuted` event
+- Settings-level events and image upload events
 - **API references**: `ChangeEventArgs`, `UpdatedToolbarStatusEventArgs`, `itemClickEventArgs`, `BeforeDialogCloseEventArgs`, `BeforeDialogOpenEventArgs`, `BeforePopupCloseEventArgs`, `BeforePopupOpenEventArgs` (under the `## API references` section of this file)
 
 ### Methods
 
 📄 **Read:** [references/editor-methods.md](references/editor-methods.md)
 - `save` — persist current editor content into the `value` property
+- `reset` — restore the initial value
 - `focusIn` — move focus into the editable area
 - `focusOut` — remove focus from the editable area
 - `getDocument` — return the current editor document
 - `getHtml` — return the current editor content as an HTML string
+- `getMarkdown` — return the current editor content as Markdown
 - `getText` — return the current editor content as plain text
+- `commands` — fluent command builder
+- `selectRange`, `closeDialog`, `executeAIPrompt`, and `destroy`
 - `updateToolbarItems` — apply a batch of toolbar item updates
+- `editor.ui` feature APIs and settings object property access
+
+📄 **Read:** [references/methods-and-commands.md](references/methods-and-commands.md)
+- Method reference and `commands()` builders by feature, including link, table, image, video, audio, and insert content
+- Builder method to reported command name mapping
+- `editor.ui` feature APIs, `getHtml`, `getDocument`, `getMarkdown`, `save`, `reset`, `focusIn`, `selectRange`, and `closeDialog`
+
+### Use-Case Recipes
+
+📄 **Read:** [references/use-case-recipes.md](references/use-case-recipes.md)
+- Comment input, blog or CMS editor, email composer, and notes app with Markdown and auto-save
+- Full document editor, collaborative review, Yjs real-time editor, and AI writing assistant
+- Read-only viewer, form field with validation, custom toolbar button, slash item, and command
+- Restricted editor, localized RTL editor, editor inside a modal or tab, and migrating a classic RichTextEditor screen
 
 ## Quick Start Example
 
 ### Minimal Editor Setup
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     value: '<p>Getting started with the Rich Text Editor UI.</p>',
     valueFormat: 'html',
     toolbarSettings: {
@@ -295,9 +412,10 @@ editor.save();
 ### Pattern 2: Configure the toolbar
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
         items: ['Bold', 'Italic', 'Underline', 'Strikethrough', '|', 'Formats', 'Alignment', 'BulletList', 'NumberedList', '|', 'Link', 'Image', 'Table', '|', 'Undo', 'Redo'],
         type: 'MultiRow',
@@ -323,16 +441,17 @@ editor.commands().clearFormat().apply();
 ### Pattern 4: Configure keyboard shortcuts
 
 ```ts
-import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     toolbarSettings: {
-        items: ['Bold', 'Italic', 'Underline', '|', 'Link', 'Image', 'Table', 'CodeBlock', '|', 'Undo', 'Redo'],
-        keyBindings: {
-            link: 'ctrl+alt+k',
-            image: 'ctrl+alt+i',
-            'code-block': 'ctrl+shift+c'
-        }
+        items: ['Bold', 'Italic', 'Underline', '|', 'Link', 'Image', 'Table', 'CodeBlock', '|', 'Undo', 'Redo']
+    },
+    keyBindings: {
+        link: 'ctrl+alt+k',
+        image: 'ctrl+alt+i',
+        'code-block': 'ctrl+shift+c'
     }
 });
 
@@ -342,13 +461,11 @@ editor.appendTo('#editor');
 ### Pattern 5: Enable the Slash command popup
 
 ```ts
-import { RichTextEditorUI, SlashCommand } from '@syncfusion/ej2-richtexteditor-ui';
-
-RichTextEditorUI.Inject(SlashCommand);
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
 
 const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
     slashCommandSettings: {
-        enable: true,
         items: ['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3', 'BulletList', 'NumberedList']
     }
 });
@@ -383,6 +500,7 @@ editor.appendTo('#editor');
 
 - `valueFormat: 'json'` is the default — the editor stores content using its structured document model.
 - `valueFormat: 'html'` stores content as an HTML string.
+- `valueFormat: 'markdown'` stores content as a Markdown string and requires `markdownExtension`.
 - `editor.getDocument()` returns the structured document; `editor.getHtml()` returns the HTML string.
 
 ### Toolbar surfaces
@@ -394,27 +512,35 @@ editor.appendTo('#editor');
 ### Command pipeline
 
 - Inline format commands run through `editor.commands().<builder>().<setter>().apply()`.
-- The pipeline converges on the same `actionBegin` / `actionComplete` events for any source — toolbar click, slash command, or programmatic invocation.
+- The pipeline converges on the same `beforeCommandExecute` / `commandExecuted` events for any source — toolbar click, slash command, or programmatic invocation.
 
-### Module injection
+### Extensions
 
-Some features are standalone modules that must be injected before the editor is constructed:
+Every feature ships as an extension that is listed in the `extensions` option:
 
-- `RichTextEditorUI.Inject(SlashCommand)` enables the slash-command popup.
-
-The injection is a one-time, side-effect-only call. Subsequent `new RichTextEditorUI({...})` calls do not need to re-inject.
+- Omitting `extensions` loads `basicExtension`; listing anything loads only what you list (plus the always-on core).
+- `standardExtension` adds the slash command, tables, images, media, callouts, and other common features.
+- Optional extensions that are not in any preset (`commentsExtension`, `trackChangesExtension`, `versionHistoryExtension`, `collaborationExtension`) are added individually.
+- `extensions` is read once when the editor is created; to change it, destroy the editor and create it again.
 
 ## Configuration Options
 
 | Option | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `value` | `string` | — | Initial HTML content. Use with `valueFormat: 'html'`. |
-| `valueFormat` | `'json' \| 'html'` | `'json'` | Storage format for `value`. |
+| `valueFormat` | `'json' \| 'html' \| 'markdown'` | `'json'` | Storage format for `value`. `'markdown'` requires `markdownExtension`. |
+| `extensions` | `EditorExtension[]` | `[]` (loads `basicExtension`) | Features to load: presets, individual extensions, and custom extensions. |
 | `width` | `string \| number` | — | Editor width (CSS string or numeric pixels). |
 | `placeholder` | `string` | — | Instructional text shown when the editor is empty. |
-| `toolbarSettings` | `ToolbarSettings` | — | Toolbar items, layout, floating behavior, click handlers, and key bindings. |
+| `readOnly` / `enabled` | `boolean` | `false` / `true` | Read-only mode (content-changing toolbar items disabled) and enabling or disabling the editor. |
+| `height` / `cssClass` / `htmlAttributes` | `string \| number` / `string` / `{ [key: string]: string }` | — | Editor height, root CSS classes, and attributes set on the root element. |
+| `locale` / `enableRtl` | `string` / `boolean` | — / `false` | Culture for localized strings and right-to-left layout. |
+| `undoRedoSteps` / `undoRedoTimer` | `number` | `30` / `300` | History depth and the idle time (ms) that groups edits into one undo step. |
+| `keyBindings` | `RichTextEditorUIModel['keyBindings']` | — | Custom keyboard shortcuts for editor actions. |
+| `allowedCssProperties` | `string[]` | built-in allow-list | Inline CSS properties kept when parsing `value`, `insertContent`, and pasted content. |
+| `toolbarSettings` | `ToolbarSettings` | — | Toolbar items, layout, floating behavior, and click handlers. |
 | `quickToolbarSettings` | `QuickToolbarSettings` | — | Quick-toolbar popups for text, image, link, and table selections. |
-| `slashCommandSettings` | `SlashCommandSettings` | — | Slash-command popup items, size, and selection handler. |
+| `slashCommandSettings` | `SlashCommandSettings` | — | Slash-command popup items, size, and selection handler (requires `slashCommandExtension`). |
 | `fontFamily` | `FontFamilySettings` | — | `items` array of `{ text, value }` for the font-family dropdown. |
 | `fontSize` | `FontSizeSettings` | — | `items` array of `{ text, value }` for the font-size dropdown. |
 | `fontColor` | `ColorSettings` | — | `default`, `mode`, `columns`, `modeSwitcher`. |
@@ -433,8 +559,10 @@ The injection is a one-time, side-effect-only call. Subsequent `new RichTextEdit
 | `destroyed` | Called when the editor is destroyed. |
 | `focus` | Called when the editor receives focus. |
 | `blur` | Called when the editor loses focus. |
-| `actionBegin` | Called before an editor action executes. |
-| `actionComplete` | Called after an editor action completes. |
+| `beforeCommandExecute` | Called before a command runs, from any source; set `args.cancel = true` to stop it. |
+| `commandExecuted` | Called after a command ran, with the outcome in `args.status`. |
+| `beforeKeyAction` | Called before Enter, Backspace, or Delete is handled. |
+| `selectionChanged` | Called when the selection changes. |
 | `toolbarSettings.itemClicked` | Called whenever any toolbar button is clicked (main or quick toolbar). |
 | `toolbarSettings.updatedToolbarStatus` | Called after the toolbar syncs its visual state with the current selection. |
 | `slashCommandSettings.itemSelect` | Called when the user picks an item from the slash-command popup. |

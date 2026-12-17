@@ -15,12 +15,20 @@ The Syncfusion JavaScript Modern Rich Text Editor is a WYSIWYG control for creat
 - [Configure toolbar options](#configure-toolbar-options)
 - [Configure image settings](#configure-image-settings)
 - [Set placeholder text](#set-placeholder-text)
+- [Mental model: extensions and toolbar items](#mental-model-extensions-and-toolbar-items)
+- [Full-featured starter](#full-featured-starter)
+- [Imperative access](#imperative-access)
+- [Basic setup properties](#basic-setup-properties)
+- [Appearance](#appearance)
+- [Common use cases](#common-use-cases)
+- [Migrating from the classic RichTextEditor](#migrating-from-the-classic-richtexteditor)
+- [Troubleshooting](#troubleshooting)
 - [Accessibility](#accessibility)
 - [API references](#api-references)
 
 ## Prerequisites
 
-This guide uses Vite as the bundler and development environment. Install Node.js `24.13.0` or `higher` before proceeding.
+This guide uses Vite as the bundler and development environment. Install Node.js `24.13.0` or `higher` before proceeding. The `extensions` property is available from version `36.1.1`.
 
 ## Create a TypeScript application
 
@@ -65,6 +73,8 @@ The installed theme package includes an `index.css` file that automatically impo
 
 > To apply the application-specific styles correctly, import **style.css** into **src/main.ts** and remove all the default styles from **src/style.css** and use the Modern Rich Text Editor styles provided above.
 
+> Do not import the classic `rich-text-editor/index.css` path; the modern editor uses `richtexteditor-ui`. The package also installs the editing engine `@syncfusion/ej2-headless-editor`.
+
 ## Adding the Modern Rich Text Editor control
 
 Now, you can start adding the Modern Rich Text Editor control to the application. For getting started, add the Modern Rich Text Editor initialization code in the **src/main.ts** file and add the target element in the **index.html** file using the following sample.
@@ -77,6 +87,13 @@ editor.appendTo('#editor');
 
 ```css
 @import '../node_modules/@syncfusion/ej2-tailwind3-theme/styles/richtexteditor-ui/index.css';
+```
+
+With no options the editor loads `basicExtension` (bold, italic, underline, strikethrough, headings/paragraph formats, quote, link, numbered/bulleted lists, inline code, horizontal rule) and shows the default toolbar:
+
+```ts
+['Undo', 'Redo', '|', 'Bold', 'Italic', 'Underline', 'Strikethrough', '|', 'Formats', 'Quote', '|',
+ 'NumberFormatList', 'BulletFormatList', '|', 'Link', '|', 'HorizontalLine', 'InlineCode']
 ```
 
 ```html
@@ -149,6 +166,7 @@ Supported values:
 
 - `'json'` — Uses the structured document model.
 - `'html'` — Uses HTML string content.
+- `'markdown'` — Uses a Markdown string. Requires `markdownExtension`.
 
 > `valueFormat` is set to **`'json'`** by default. Set it to **`'html'`** when loading editor content as an HTML string.
 
@@ -167,14 +185,21 @@ toolbarSettings: {
 Configure `imageSettings` to control how images are uploaded and validated. You can specify accepted file types, file size limits, and server endpoints used for upload and removal operations.
 
 ```ts
-var hostUrl: string = 'https://services.syncfusion.com/js/production/';
-imageSettings: {
-    allowedTypes: ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'],
-    maxFileSize: 30000000,
-    uploadUrl: hostUrl + 'api/RichTextEditor/SaveFile',
-    removeUrl: hostUrl + 'api/RichTextEditor/DeleteFile',
-    imageUrl: hostUrl + 'RichTextEditor/'
-}
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
+
+const hostUrl: string = 'https://services.syncfusion.com/js/production/';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    imageSettings: {
+        allowedTypes: ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'],
+        maxFileSize: 30000000,
+        uploadUrl: hostUrl + 'api/RichTextEditor/SaveFile',
+        removeUrl: hostUrl + 'api/RichTextEditor/DeleteFile',
+        imageUrl: hostUrl + 'RichTextEditor/'
+    }
+});
+editor.appendTo('#editor');
 ```
 
 ## Set placeholder text
@@ -184,6 +209,386 @@ Use the `placeholder` property to display instructional text when the editor is 
 ```ts
 placeholder: 'Type something.'
 ```
+
+## Mental model: extensions and toolbar items
+
+Every feature (table, image, font color, emoji, find and replace, ...) is an **extension**. To use a feature you do two things:
+
+1. Load its extension in `extensions` (a preset such as `standardExtension`, or individual handles such as `tableExtension`).
+2. Add its item to `toolbarSettings.items` (and/or the quick toolbar or slash menu). A preset does **not** change the toolbar.
+
+If a toolbar item's extension is not loaded, the item is dropped and the console warns: `RichTextEditorUI: toolbar item "Table" was ignored because the "table" extension is not loaded.`
+
+`extensions` is read once when the editor is created; changing it later has no effect. To change the list, call `editor.destroy()` and create a new `RichTextEditorUI`. There is no `Inject` call and no `services` list in the modern editor.
+
+## Full-featured starter
+
+A typical "everything" editor: `standardExtension`, a rich toolbar, HTML value, uploads and sizing.
+
+```ts
+import {
+    RichTextEditorUI, standardExtension, ChangeEventArgs
+} from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [standardExtension],
+    toolbarSettings: {
+        type: 'Auto',
+        enableFloating: true,
+        items: [
+            'Undo', 'Redo', '|',
+            'Formats', 'FontName', 'FontSize', 'LineHeight', '|',
+            'Bold', 'Italic', 'Underline', 'Strikethrough', 'Subscript', 'Superscript', 'InlineCode', '|',
+            'FontColor', 'BackgroundColor', 'ClearFormat', 'FormatPainter', '|',
+            'Alignment', 'NumberFormatList', 'BulletFormatList', 'Checklist', 'Indent', 'Outdent', '|',
+            'Link', 'Image', 'Video', 'Audio', 'Table', 'CodeBlock', 'Quote', 'Callout', 'HorizontalLine', 'EmojiPicker', '|',
+            'FindReplace', 'SourceCode', 'Print', 'FullScreen'
+        ]
+    },
+    imageSettings: {
+        allowedTypes: ['.png', '.jpg', '.jpeg', '.webp'],
+        maxFileSize: 2000000,
+        saveFormat: 'Base64'
+    },
+    valueFormat: 'html',
+    value: '<h2>Welcome</h2><p>Start writing here.</p>',
+    placeholder: 'Type something...',
+    height: 500,
+    saveInterval: 1000,
+    change: (args: ChangeEventArgs): void => {
+        // args.value is in the `valueFormat` format (HTML string here).
+        console.log(args.action, args.value);
+    }
+});
+editor.appendTo('#editor');
+```
+
+`standardExtension` also loads: slash command (`/` menu), markdown, paste cleanup, counter (word/character footer), resize, mention, AI Assist, import/export, print. Comments, Track Changes, Version History and Collaboration are **not** in any preset.
+
+For a lighter bundle list only what you need:
+
+```ts
+import { RichTextEditorUI, basicExtension, tableExtension, imageExtension } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    extensions: [basicExtension, tableExtension, imageExtension],
+    toolbarSettings: {
+        items: ['Undo', 'Redo', '|', 'Bold', 'Italic', 'Underline', '|', 'Formats', '|', 'Link', 'Image', 'Table']
+    }
+});
+editor.appendTo('#editor');
+```
+
+## Imperative access
+
+The editor instance is a plain object, so call its methods directly, for example from DOM button handlers.
+
+```ts
+import { RichTextEditorUI } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({});
+editor.appendTo('#editor');
+
+document.getElementById('bold-btn')!.addEventListener('click', (): void => {
+    editor.commands().bold().apply();
+});
+document.getElementById('signature-btn')!.addEventListener('click', (): void => {
+    editor.commands().insertContent().content('<p>Best regards,<br>The Support Team</p>').apply();
+});
+document.getElementById('log-btn')!.addEventListener('click', (): void => {
+    console.log(editor.getHtml());
+});
+```
+
+- `commands()` returns a builder; every chain ends with `.apply()`, which returns a `Promise<CommandExecutedEventArgs>`.
+- Value getters: `getHtml()`, `getText()`, `getMarkdown()` (needs `markdownExtension`), `getDocument()`.
+- Focus: `focusIn()`, `focusOut()`. UI actions: `editor.ui.print()`, `ui.fullScreen?.enter()`, `ui.sourceCode?.show()`, `ui.counter?.getWordCount()` (each getter is `undefined` when its extension is not loaded).
+
+## Basic setup properties
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `width` | `string \| number` | `'100%'` | Editor width; number = pixels, or any CSS unit |
+| `height` | `string \| number` | `'auto'` | Editor height; `'auto'` grows with content |
+| `enabled` | `boolean` | `true` | `false` disables input and all toolbar items |
+| `readOnly` | `boolean` | `false` | Content can be read/selected but not changed; content-changing toolbar items are disabled |
+| `placeholder` | `string` | `''` | Hint text shown while the editor is empty |
+| `cssClass` | `string` | `''` | Space-separated classes added to the root element |
+| `htmlAttributes` | `{ [key: string]: string }` | `{}` | Attributes set on the root element (`title`, `aria-label`, `name`, ...) |
+| `enableRtl` | `boolean` | `false` | Right-to-left layout, toolbar and content |
+| `locale` | `string` | `'en-US'` | Culture for UI strings |
+| `value` | `string \| EditorDocument` | `undefined` | Content in the format named by `valueFormat` |
+| `valueFormat` | `'html' \| 'json' \| 'markdown'` | `'json'` | Format of `value` and `change` args; `'markdown'` needs `markdownExtension` |
+| `saveInterval` | `number` | `10000` | ms after the last edit before `change` fires (blur flushes immediately) |
+| `undoRedoSteps` | `number` | `30` | Undo history depth |
+| `undoRedoTimer` | `number` | `300` | ms window that groups adjacent edits into one undo step |
+| `enablePersistence` | `boolean` | `false` | Persist editor state in local storage across reloads |
+| `enableFormSupport` | `boolean` | `false` | Renders a hidden `<textarea>` that carries the value in HTML form submit; enables `reset()` |
+| `extensions` | `EditorExtension[]` | `[]` (loads `basicExtension`) | Features to load; read once at creation |
+
+### Size
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({ width: '800px', height: 400 });
+editor.appendTo('#editor');
+```
+
+### Disabled and read-only
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    readOnly: true,
+    valueFormat: 'html',
+    value: '<p>This content cannot be edited while locked.</p>'
+});
+editor.appendTo('#editor');
+
+// Toggle at runtime
+document.getElementById('toggle-btn')!.addEventListener('click', (): void => {
+    editor.readOnly = !editor.readOnly;
+});
+
+const disabledEditor: RichTextEditorUI = new RichTextEditorUI({ enabled: false, placeholder: 'Disabled editor' });
+disabledEditor.appendTo('#disabled-editor');
+```
+
+In read-only mode tools that do not change content still work: source code view opens read-only, find and replace can search but not replace.
+
+### CSS classes and HTML attributes
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    cssClass: 'e-custom-editor e-compact',
+    htmlAttributes: { title: 'Article editor', name: 'article' }
+});
+editor.appendTo('#editor');
+```
+
+### Placeholder and RTL
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({ placeholder: 'Start typing your release notes...' });
+editor.appendTo('#editor');
+
+const rtlEditor: RichTextEditorUI = new RichTextEditorUI({ enableRtl: true, locale: 'ar' });
+rtlEditor.appendTo('#rtl-editor');
+```
+
+## Appearance
+
+### Built-in themes
+
+The editor ships with the Syncfusion themes (Tailwind 3, Fluent 2, Material 3, Bootstrap 5.3, ...). Install a theme package and import its editor stylesheet `styles/richtexteditor-ui/index.css` (see [Adding a CSS reference](#adding-a-css-reference)).
+
+Some popups (for example the emoji picker) are appended to `document.body`. Import the theme in a global stylesheet (such as `src/style.css` imported by `main.ts`) so those popups are styled too.
+
+### Theme Studio
+
+Use Syncfusion Theme Studio to change theme colors and download a custom theme that includes the Modern Rich Text Editor; import its `richtexteditor-ui` stylesheet the same way.
+
+### Custom CSS
+
+Scope your overrides with `cssClass`:
+
+```ts
+// style.css: .e-article-editor { border-radius: 8px; }
+const editor: RichTextEditorUI = new RichTextEditorUI({ cssClass: 'e-article-editor' });
+editor.appendTo('#editor');
+```
+
+### Tailwind CSS Preflight
+
+Tailwind's Preflight resets list markers, heading sizes and other element styles the editor content relies on. If lists or headings render unstyled inside the editor, exclude the editor content from Preflight or restore those styles inside the editor (for example under your `cssClass`).
+
+## Common use cases
+
+| Need | How |
+| --- | --- |
+| Comment box, no toolbar | `toolbarSettings: { enable: false }` with default `basicExtension` |
+| Fixed-height scrolling editor | `height: 400` (number = px) |
+| Store HTML in a database | `valueFormat: 'html'`, read `args.value` in `change`, or `editor.getHtml()` on save |
+| Store/round-trip Markdown | `extensions: [basicExtension, markdownExtension]` + `valueFormat: 'markdown'` |
+| Faster `change` notifications | Lower `saveInterval` (e.g. `1000`) |
+| Submit inside an HTML `<form>` | `enableFormSupport: true`; the hidden textarea takes its `name` from `htmlAttributes.name` |
+| Show word/char count | Load `counterExtension` (or `standardExtension`); configure `counterSettings` |
+| Arabic/Hebrew UI | `enableRtl: true` and `locale: 'ar'` (with translations loaded) |
+
+## Migrating from the classic RichTextEditor
+
+### Package and class
+
+| Classic (`@syncfusion/ej2-richtexteditor`) | Modern (`@syncfusion/ej2-richtexteditor-ui`) |
+| --- | --- |
+| `RichTextEditor` | `RichTextEditorUI` |
+| `RichTextEditor.Inject(Toolbar, Link, Image, HtmlEditor, QuickToolbar, Table, ...)` | `extensions: [standardExtension]` or individual handles |
+| Theme path `styles/rich-text-editor/index.css` | `styles/richtexteditor-ui/index.css` |
+
+```ts
+// Before
+import { RichTextEditor, Toolbar, Link, Image, HtmlEditor, QuickToolbar, Table } from '@syncfusion/ej2-richtexteditor';
+RichTextEditor.Inject(Toolbar, Link, Image, HtmlEditor, QuickToolbar, Table);
+const classic: RichTextEditor = new RichTextEditor({});
+
+// After
+import { RichTextEditorUI, standardExtension } from '@syncfusion/ej2-richtexteditor-ui';
+const editor: RichTextEditorUI = new RichTextEditorUI({ extensions: [standardExtension] });
+```
+
+Toolbar, quick toolbar and the editing surface are built in (no `Toolbar`, `QuickToolbar`, `HtmlEditor` modules).
+
+### Module to extension
+
+| Classic module (`Inject`) | Modern extension |
+| --- | --- |
+| `Toolbar`, `QuickToolbar`, `HtmlEditor` | Built in; nothing to load |
+| `Link` | `linkExtension` (basic) |
+| `Image` | `imageExtension` |
+| `Video` / `Audio` | `videoExtension` / `audioExtension` |
+| `Table` | `tableExtension` |
+| `PasteCleanup` | `pasteCleanupExtension` |
+| `Count` | `counterExtension` |
+| `Resize` | `resizeExtension` |
+| `EmojiPicker` | `emojiExtension` |
+| `FormatPainter` | `formatPainterExtension` |
+| `SlashMenu` | `slashCommandExtension` |
+| `ImportExport` | `importExportExtension` |
+| `MarkdownEditor` (editorMode `'Markdown'`) | `markdownExtension` + `valueFormat: 'markdown'` |
+| `FileManager` | Not available |
+| `Mention` component | `mentionExtension` + `mentionSettings` |
+
+### Content loading
+
+- `value` is interpreted using `valueFormat`, whose default is **`'json'`** (an `EditorDocument`). Classic editors stored HTML, so set `valueFormat: 'html'` when you pass HTML strings.
+- Content placed inside the host element is **not** loaded. Use `value`.
+- Content is stored as a structured document: HTML elements that no loaded extension supports are not kept.
+
+### Toolbar item names
+
+| Classic | Modern |
+| --- | --- |
+| `StrikeThrough` | `Strikethrough` |
+| `SuperScript` | `Superscript` |
+| `SubScript` | `Subscript` |
+| `CreateLink` | `Link` |
+| `CreateTable` | `Table` |
+| `Blockquote` | `Quote` |
+| `Alignments` | `Alignment` |
+| `OrderedList` | `NumberedList` |
+| `UnorderedList` | `BulletList` |
+| `InsertCode` | `CodeBlock` |
+| `ExportPdf` | `ExportPDF` |
+
+Unchanged names that still exist: `Undo`, `Redo`, `Bold`, `Italic`, `Underline`, `Formats`, `FontName`, `FontSize`, `FontColor`, `BackgroundColor`, `LowerCase`, `UpperCase`, `NumberFormatList`, `BulletFormatList`, `Indent`, `Outdent`, `Image`, `Video`, `Audio`, `HorizontalLine`, `ClearFormat`, `FormatPainter`, `EmojiPicker`, `SourceCode`, `FullScreen`, `Print`, `ImportWord`, `ExportWord`, `InlineCode`. Each needs its extension loaded.
+
+### Table quick toolbar items
+
+| Classic | Modern |
+| --- | --- |
+| `TableRows` | `Row` |
+| `TableColumns` | `Column` |
+| `TableHeader` | Header Row / Header Column switches inside the `Row` / `Column` dropdowns (also `Header` and `ColumnHeader` items) |
+| `BackgroundColor` | `CellBackgroundColor` |
+| `Alignments` | `Align` |
+| `TableCellVerticalAlign` | `VerticalAlign` |
+| `TableRemove` | `Remove` |
+| `TableEditProperties` | `TableProperties` |
+| `TableCellProperties` | `CellProperties` |
+
+New items: `'Styles'`, `'MergeCells'`. Default table quick toolbar: `['Row', 'Column', '|', 'CellBackgroundColor', 'Align', 'VerticalAlign', 'Styles', '|', 'Remove']`. Link quick toolbar items are now `'Open'`, `'Copy'`, `'Edit'`, `'Remove'` (classic `'UnLink'` becomes `'Remove'`).
+
+### Properties
+
+| Classic | Modern |
+| --- | --- |
+| `insertImageSettings` | `imageSettings` |
+| `insertImageSettings.saveUrl` | `imageSettings.uploadUrl` |
+| `insertImageSettings.path` | `imageSettings.imageUrl` |
+| `insertVideoSettings` / `insertAudioSettings` | `videoSettings` (`videoUrl`) / `audioSettings` (`audioUrl`) |
+| `slashMenuSettings` | `slashCommandSettings` |
+| `emojiPickerSettings` | `emojiSettings` |
+| `enableTabKey` | `interactionSettings.enableTabKeyIndent` (default `true`) |
+| `showCharCount`, `maxLength` | `counterExtension` + `counterSettings.characters` `{ enable, limit, autoTrim }` (also `counterSettings.words`) |
+| `importWord`, `exportWord`, `exportPdf` | `importExportExtension` + `importExportSettings.importWord` / `.exportWord` / `.exportPDF` (also `.exportHTML`, `.exportMarkdown`) |
+| `enableResize` | `resizeExtension` + `resizeSettings` |
+| `readonly` | `readOnly` |
+| `editorMode: 'Markdown'` | `markdownExtension` + `valueFormat: 'markdown'` |
+| `keyConfig` | `keyBindings` (e.g. `{ link: 'ctrl+k' }`) |
+| `floatingToolbarOffset` | `toolbarSettings.floatingOffset` |
+| `toolbarSettings.type` `'Expand'` / `'MultiRow'` / `'Scrollable'` | `'Expanded'` / `'MultiRow'` / `'Scrollable'`, plus `'Auto'` (default) |
+| `quickToolbarSettings.showOnRightClick` | Not available |
+| `iframeSettings`, `inlineMode`, `fileManagerSettings` | Not available |
+| `enterKey`, `shiftEnterKey` | Not available (use `beforeKeyAction` to intercept Enter) |
+
+Unchanged: `value`, `placeholder`, `width`, `height`, `enabled`, `cssClass`, `htmlAttributes`, `locale`, `enableRtl`, `enablePersistence`, `saveInterval`, `undoRedoSteps`, `undoRedoTimer`, `fontFamily`, `fontSize`, `fontColor`, `backgroundColor`, `format`, `tableSettings`, `quickToolbarSettings`, `pasteCleanupSettings`, `codeBlockSettings`.
+
+### Events
+
+| Classic | Modern |
+| --- | --- |
+	| `actionBegin` | `beforeCommandExecute` (`args.command`, `args.value`, `args.source`, `args.cancel`) |
+| `actionComplete` | `commandExecuted` (`args.command`, `args.status`, `args.documentChanged`) |
+| `change` | `change`, raised after `saveInterval` or on blur, args `value`, `action`, `affectedNodes` |
+| `toolbarClick` | `toolbarSettings.itemClicked` |
+| `updatedToolbarStatus` | `toolbarSettings.updatedToolbarStatus` |
+| `slashMenuItemSelect` | `slashCommandSettings.itemSelect` |
+| `imageSelected`, `imageUploading`, `imageUploadSuccess`, `imageUploadFailed`, `imageRemoving`, `beforeImageUpload` | `fileSelected`, `fileUploading`, `fileUploadSuccess`, `fileUploadFailed`, `fileRemoving`, `beforeFileUpload` (shared by image, video, audio) |
+| `beforeImageDrop` | `beforeFileDrop` |
+| `beforeDialogOpen` / `beforeDialogClose` | Same names (`dialogOpen` / `dialogClose` have no counterpart) |
+| `beforeQuickToolbarOpen`, `quickToolbarOpen`, `quickToolbarClose` | Not available |
+| `created`, `destroyed`, `focus`, `blur`, `beforePasteCleanup`, `afterPasteCleanup`, `resizeStart`, `resizing`, `resizeStop` | Same names |
+| (new) | `selectionChanged`, `beforeKeyAction`, `wordImporting`, `documentExporting`, `beforeSidebarOpen`, `beforeSidebarClose`, `beforeAIPromptSend`, `aiResponseError`, `formatPainterStateChange`, `formatPainted` |
+
+```ts
+import {
+    RichTextEditorUI, BeforeCommandExecuteEventArgs, CommandExecutedEventArgs
+} from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    beforeCommandExecute: (args: BeforeCommandExecuteEventArgs): void => {
+        if (args.command === 'bold' && args.source === 'keyboard') {
+            args.cancel = true;
+        }
+    },
+    commandExecuted: (args: CommandExecutedEventArgs): void => {
+        console.log(`${args.command}: ${args.status}`);
+    }
+});
+editor.appendTo('#editor');
+```
+
+### Methods
+
+| Classic | Modern |
+| --- | --- |
+| `executeCommand('bold')` | `commands().bold().apply()` |
+| `executeCommand('insertHTML', html)` | `commands().insertContent().content(html).apply()` |
+| `executeCommand('createLink', ...)` | `commands().link().url('https://...').text('Link').apply()` |
+| `getHtml()`, `getText()` | Same |
+| `focusIn()`, `focusOut()` | Same |
+| `print()` | `ui.print()` (needs `printExtension`) |
+| `showFullScreen()` | `ui.fullScreen?.enter()` (needs `fullScreenExtension`) |
+| `showSourceCode()` | `ui.sourceCode?.show()` (needs `sourceCodeExtension`) |
+| `getCharCount()` | `ui.counter?.getCharacterCount()` (needs `counterExtension`) |
+| `closeDialog(type)` | `closeDialog(type)` |
+
+### Features that work differently
+
+- Each formatting tool, media type and tool is an extension: load the extension and add its toolbar item.
+- Iframe mode, inline (toolbar-less floating) mode, the Markdown editor mode and the File Manager are not part of the modern editor. Use `valueFormat: 'markdown'` for Markdown content.
+
+## Troubleshooting
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Editor renders without styles | Theme not imported, or `style.css` not imported in `main.ts` | Add the `@import` to `src/style.css` and `import './style.css';` in `src/main.ts` |
+| Vite cannot resolve the theme `index.css` | Wrong path or theme not installed | `npm install @syncfusion/ej2-tailwind3-theme`; path must end in `styles/richtexteditor-ui/index.css` |
+| Editor does not render | No element matches the `appendTo` selector, or `main.ts` is not loaded by `index.html` | Add `<div id="editor"></div>` and the `<script type="module" src="/src/main.ts">` tag |
+| `npm run dev` fails with a Node version error | Node too old | Install Node.js 24.13.0+ |
+| A toolbar item is missing; console says "toolbar item ... was ignored" | Its extension is not loaded | Add the extension (or `standardExtension`) to `extensions` |
+| HTML `value` shows as raw text / nothing | `valueFormat` defaults to `'json'` | Set `valueFormat: 'html'` |
+| Changing `extensions` later has no effect | `extensions` is read once at creation | Decide the list up front, or `destroy()` the editor and create a new one |
+| Popups (emoji picker) unstyled | Theme imported in a scoped stylesheet | Import the theme globally |
+| Lists/headings unstyled with Tailwind | Tailwind Preflight resets | Restore the styles inside the editor's `cssClass` |
 
 ## Accessibility
 
@@ -241,11 +646,13 @@ Allowed value formats.
 
 - `'html'` — value is an HTML string.
 - `'json'` — value is an `EditorDocument` object.
+- `'markdown'` — value is a Markdown string (needs `markdownExtension`).
 
 Enum members:
 
 - `html`
 - `json`
+- `markdown`
 
 ### `InteractionSettings`
 
@@ -297,7 +704,7 @@ Interface for a class `RichTextEditorUI`. The full configuration model for the e
 
 - `backgroundColor` — `BackgroundColorModel` — Configures the background color (text highlight color) picker settings in the Rich Text Editor. This property controls the color palette, default background color selection, color picker mode (`Palette` or `Picker`), number of columns in the palette, mode switcher visibility, and recent colors functionality. Uses the same configuration shape as `fontColor`.
 - `cssClass` — `string` — Specifies custom CSS classes to be applied to the Rich Text Editor root element. Multiple classes can be separated by spaces to apply multiple CSS classes for custom styling.
-- `enable` — `boolean` — Enable or disable the Rich Text Editor. When set to `false`, the editor becomes non-interactive and all toolbar items are disabled. The editable area remains visible but input is prevented.
+- `enabled` — `boolean` — Enable or disable the Rich Text Editor. When set to `false`, the editor becomes non-interactive and all toolbar items are disabled. The editable area remains visible but input is prevented.
 - `enablePersistence` — `boolean` — Enables persistence for the Editor state. When set to `true`, the editor state (including content) is persisted across page reloads using the browser's local storage.
 - `enableRtl` — `boolean` — Enables right-to-left (RTL) text direction for the Rich Text Editor. When set to `true`, the editor layout, toolbar, and content direction are flipped to support RTL languages like Arabic and Hebrew.
 - `fontColor` — `FontColorModel` — Configures the font color picker settings in the Rich Text Editor. This property controls the color palette, default color selection, color picker mode (`Palette` or `Picker`), number of columns in the palette, mode switcher visibility, and recent colors functionality shown in the FontColor toolbar item.
@@ -396,12 +803,11 @@ Interface for a class `RichTextEditorUI`. The full configuration model for the e
   - Configure the items displayed for selected links via `QuickToolbarSettings.link`.
   - Configure the items displayed for selected tables via `QuickToolbarSettings.table`.
 
-- `readonly` — `boolean` — Enable or disable the read-only mode for the Rich Text Editor. When set to `true`, the editor content becomes read-only and toolbar items are disabled, preventing user input while maintaining visibility of the editor and its content.
-- `saveInterval` — `number` — Specifies the idle interval in milliseconds before autosave commits dirty (unsaved) content. This property only has an effect when `enableAutoSave` is set to `true`. When the user remains idle for this duration, the editor content is automatically saved.
+- `readOnly` — `boolean` — Enable or disable the read-only mode for the Rich Text Editor. When set to `true`, the editor content becomes read-only and toolbar items are disabled, preventing user input while maintaining visibility of the editor and its content.
+- `saveInterval` — `number` — Specifies the delay in milliseconds after the latest document edit before `change` fires. Edits during the interval are coalesced; blur flushes a pending change immediately. Defaults to `10000`.
 - `slashCommandSettings` — `SlashCommandSettingsModel` — Configures the slash command settings of the Rich Text Editor. Typing `/` in the editor content opens an inline command popup with predefined and custom formatting items. This feature enables quick access to block-level formatting commands without accessing the main toolbar.
 
   Properties:
-  - `enable` — Specifies whether the slash command feature is enabled or disabled.
   - `items` — An array specifying the items displayed in the slash command popup (e.g., `'Paragraph'`, `'Heading 1'`, `'BulletList'`).
   - `popupWidth` — Width of the slash command popup. Accepts pixels, numbers, or percentages.
   - `popupHeight` — Height of the slash command popup. Accepts pixels, numbers, or percentages.
@@ -439,22 +845,24 @@ Interface for a class `RichTextEditorUI`. The full configuration model for the e
 - `value` — `string | EditorDocument` — Editor content. The accepted type depends on `valueFormat`:
   - `'html'` — an HTML string.
   - `'json'` — an `EditorDocument` object.
+  - `'markdown'` — a Markdown string (needs `markdownExtension`).
 - `valueFormat` — `ValueFormat` — Specifies the format used by the `value` property and getter methods. Controls how the editor content is serialized and deserialized.
   - `html` — The value is an HTML string representation of the editor content.
   - `json` — The value is an `EditorDocument` object representing the document structure.
+  - `markdown` — The value is a Markdown string. Requires `markdownExtension`.
 
 - `width` — `string | number` — Sets the Rich Text Editor width. The width can be specified in pixels, percentages, or other valid CSS units. When set to `'100%'`, the editor expands to fill its parent container width.
 
 #### Events
 
-- `actionBegin` — `EmitType<ActionBeginEventArgs>` — Raised before an action-driven mutation is executed. This event allows prevention of user actions like formatting changes by setting `args.cancel = true`.
-- `actionComplete` — `EmitType<ActionCompleteEventArgs>` — Raised after an accepted action-driven mutation has been successfully processed and applied to the document. This event fires only when the action is not cancelled in the `actionBegin` event.
+- `beforeCommandExecute` — `EmitType<BeforeCommandExecuteEventArgs>` — Raised before a command is executed. Prevent it by setting `args.cancel = true`.
+- `commandExecuted` — `EmitType<CommandExecutedEventArgs>` — Raised after a command has been processed. It does not fire when the command is cancelled in `beforeCommandExecute`.
 - `beforeDialogClose` — `EmitType<BeforeDialogCloseEventArgs>` — This event triggers before a dialog is closed. Cancel this event to prevent the dialog from closing by setting the `cancel` argument to `true`. `source` identifies the editor feature that owns the dialog, such as `Link`, `Image`, or `Table`.
 - `beforeDialogOpen` — `EmitType<BeforeDialogOpenEventArgs>` — This event triggers before a dialog is opened. Cancel this event to prevent the dialog from opening by setting the `cancel` argument to `true`. `source` identifies the editor feature that owns the dialog, such as `Link`, `Image`, or `Table`.
 - `beforeFileDrop` — `EmitType<BeforeFileDropEventArgs>` — Raised before drop/paste-inserted files are routed through the typed command pipeline. Set `args.cancel = true` to keep the document untouched. The event args are `BeforeFileDropEventArgs`.
 - `beforeFileUpload` — `EmitType<BeforeFileUploadEventArgs>` — Triggers before a file is uploaded to the server. Cancel this event to prevent the upload by setting the `cancel` argument to `true`. The `source` field identifies the feature that owns the upload, such as `Image`. See `BeforeFileUploadEventArgs` for the complete list of event arguments.
 - `blur` — `EmitType<BlurEventArgs>` — Raised when focus leaves the Rich Text Editor shell. This event fires when the user moves focus away from the editor to another element.
-- `change` — `EmitType<ChangeEventArgs>` — Raised when a dirty (modified) value is committed to the document. This event fires on blur (when focus leaves the editor) or on autosave if autosave is enabled.
+- `change` — `EmitType<ChangeEventArgs>` — Raised when a dirty (modified) value is committed to the document. This event fires on blur (when focus leaves the editor) or `saveInterval` ms after the latest edit.
 - `created` — `EmitType<Object>` — Raised when the Rich Text Editor has completed initialization and is ready for user interaction. At this point, all internal modules have been initialized and the editor is fully operational.
 - `destroyed` — `EmitType<Object>` — Raised when the Rich Text Editor has been destroyed. This event fires after all resources have been cleaned up and the Rich Text Editor is no longer functional.
 - `fileRemoving` — `EmitType<FileRemovingEventArgs>` — Triggers before a previously-uploaded image is removed (client-side `URL.revokeObjectURL` for `saveFormat: 'Blob'`, or before the `removeUrl` POST is sent for server-side removal). Set `args.cancel = true` to keep the image in place; both the Blob revocation and the `removeUrl` POST will be skipped. The event args are `FileRemovingEventArgs`.

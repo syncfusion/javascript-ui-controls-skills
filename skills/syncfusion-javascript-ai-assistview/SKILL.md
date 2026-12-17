@@ -1,6 +1,6 @@
 ---
 name: syncfusion-javascript-ai-assistview
-description: "Implement the Syncfusion JavaScript AI AssistView control. Use this skill when users mention AI assistant interfaces, AI chat UI, conversational AI, prompt-response interfaces, OpenAI, Gemini, Ollama, LiteLLM, MCP, chat toolbars, file attachments, speech-to-text, text-to-speech, custom AI views, prompt suggestions, markdown responses, chain of thoughts, thinking blocks, reasoning visualization, AssistThinking, generative UI, interactive tool cards, registerToolUI, telemetry, telemetry metrics, telemetrySettings, TelemetryData, TelemetryReport, TelemetryMetric, token usage, duration metrics, tool call metrics, mentions, mention trigger, mentionChar, mention popup, mention data source, mention filtering, mention template, mentionSelect, response animation, responseAnimationTemplate, loading indicator, response template, custom response UI, or interactive AI assistant interfaces. Also use for AIAssistView, ej2-interactive-chat, AI chat control, or AI conversation UI."
+description: "Implement the Syncfusion JavaScript AI AssistView control. Use this skill when users mention AI assistant interfaces, AI chat UI, conversational AI, prompt-response interfaces, OpenAI, Gemini, Ollama, LiteLLM, MCP, chat toolbars, file attachments, speech-to-text, text-to-speech, custom AI views, prompt suggestions, markdown responses, chain of thoughts, reasoning, showReasoning, reasoningEffort, telemetry, response metrics, showResponseMetrics, token usage, generative UI, interactive tool cards, registerToolUI, connectors, skills, agent approval, tool activity, plan mode, checkpoints, split view, conversation history, citations, math equations, Mermaid diagrams, AI primitives, mentionSelect, response animation, responseAnimationTemplate, loading indicator, response template, custom response UI, or interactive AI assistant interfaces. Also use for AIAssistView, ej2-interactive-chat, AI chat control, or AI conversation UI."
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -23,12 +23,18 @@ The AI AssistView component provides:
 - **Templates**: Customize banner, prompt items, response items, suggestions, and footer
 - **Markdown Support**: Automatic markdown-to-HTML conversion for responses
 - **Streaming Responses**: Real-time response streaming for AI outputs
-- **Chain of Thoughts**: Collapsible thinking/reasoning blocks with staged, streamable status updates via the `AssistThinking` module
+- **Chain of Thoughts**: Reasoning summary shown above the answer (`showReasoning`, `reasoning`, `reasoningEffort`) and tool calls shown as cards (`showToolCalls`)
+- **Telemetry**: Response duration and token usage shown under each response with `showResponseMetrics`, fed by the `usage` and `timing` fields of `addPromptResponse`
 - **Generative UI**: Render interactive tools and dynamic UI (cards, charts, forms, custom components) within AI responses via `blocks` and `registerToolUI`
 - **Regenerate Responses**: Request alternative AI responses for an existing prompt via the built-in `e-assist-regenerate` toolbar item, with automatic previous/next navigation between saved responses (`regeneratedResponses`)
-- **Telemetry**: Built-in telemetry that tracks AI interaction metrics (`status`, `duration`, `toolCalls`, `streamingChunks`, `model`, `inputTokens`, `outputTokens`, `totalTokens`, `reasoningTokens`, `cachedInputTokens`, plus custom attributes) and renders a per-response toolbar button with a hover tooltip report, fully configurable via `telemetrySettings` (`enable`, `metrics`, `beforeReport`)
-- **Mentions**: Insert mention triggers in the prompt editor (e.g. `@` or `/`) backed by a local or remote data source (`DataManager`), with configurable fields, `query`, `filterType` (`Contains`/`StartsWith`/`EndsWith`), match highlighting, popup dimensions, and custom item/display/no-records templates; select an item via the `mentionSelect` event
+- **Connectors and Skills**: `@` in the prompt input picks connectors (`connectors`) and `/` picks skills (`skills`); the mentioned ids reach `promptRequest` through `args.mentions`
 - **Response Animation**: Custom loading indicator or animation shown while an AI response is being generated, configured via the `responseAnimationTemplate` property (string or function returning HTML), and visible until `addPromptResponse` is called and any `Promise` returned by `promptRequest` resolves
+- **Agent Controls**: Human-in-the-loop approval, tool activity display, multi-agent activity, agent, plan and ask modes, plans, checkpoints and tool-call controls, and auto and bypass modes
+- **Conversations**: Conversation history, multiple-chat split view, storage (`conversationStorage`, `persistenceAdapter`), prompt history recall, and smart auto-scroll
+- **Sources and Interaction**: Citations with `[n]` markers, quoting selected text, and answer feedback
+- **Rich Content**: Math equations (KaTeX) and Mermaid diagrams through `libraryLoaders`
+- **AI Primitives**: Standalone prompt input, tool call, approval card, agent activity, agent trace, agent selector, model selector, conversation manager, citation viewer and generative UI renderer
+- **Voice, Files and Usage**: Voice mode, file preview, budgets and usage, and connectors and skills
 - **Accessibility**: WCAG compliance with keyboard navigation and ARIA support
 
 ---
@@ -47,13 +53,14 @@ The AI AssistView component provides:
 ### Assist View Configuration
 📄 **Read:** [references/assist-view-configuration.md](references/assist-view-configuration.md)
 - Setting prompt text and placeholder (`prompt`, `promptPlaceholder`)
-- Prompt and response icon customization (`promptIconCss`, `responseIconCss`)
+- Prompt and response icon customization (`promptIconCss`, `assistantIcon`)
 - Prompt-response collection (`prompts` property with `PromptModel[]`)
 - Adding prompt suggestions (`promptSuggestions`, `promptSuggestionsHeader`)
 - Show/hide clear button and header (`showClearButton`, `showHeader`)
 - Enable scroll to bottom functionality (`enableScrollToBottom`)
 - Markdown response rendering with built-in converter
 - Response streaming (`enableStreaming`)
+- Conversation storage (`conversationStorage`: `Memory`, `LocalStorage`, `Auto`) and `persistenceAdapter`
 
 ### AI Service Integrations
 📄 **Read:** [references/ai-integrations.md](references/ai-integrations.md)
@@ -66,16 +73,17 @@ The AI AssistView component provides:
 - `promptRequest` event best practices
 - Error handling and response formatting
 
-### Chain of Thoughts (Thinking Blocks)
+### Chain of Thoughts (Reasoning)
 📄 **Read:** [references/chain-of-thoughts.md](references/chain-of-thoughts.md)
-- Enabling reasoning visualization via the injectable `AssistThinking` module (`AIAssistView.Inject(AssistThinking)`)
-- Response block types: `thinking`, `text`, `tool` blocks within the `blocks` array
-- Configuring thinking blocks (`blockType`, `title`, `content`, `isActive`, `collapsed`, `collapsible`, `stages`)
-- Adding reasoning stages (`ThinkingStage`) with Timeline-based rendering
-- Stage status indicators (`completed`, `inprogress`, `failed`) for streaming reasoning progress
-- Inline clickable context badges (`editableContext`, `ThinkingContextItem`) with `{index}` placeholders
-- Handling the `editableContextClicked` event
-- Custom thinking block rendering (`blockTemplate`) and stage item rendering (`itemTemplate`)
+- Showing the reasoning summary above the answer with `showReasoning`
+- Providing reasoning with `reasoning` and `reasoningDuration` (`reasoningDurationMs` in the `details` argument of `addPromptResponse`)
+- Setting the reasoning effort of reasoning models with `reasoningEffort`
+- Showing tool calls as cards with `showToolCalls`
+
+### Telemetry (Response Metrics)
+📄 **Read:** [references/telemetry.md](references/telemetry.md)
+- Showing the response duration and token usage under each response with `showResponseMetrics`
+- Reporting `usage` (`inputTokens`, `cachedInputTokens`, `outputTokens`, `reasoningTokens`, `toolCalls`, `estimated`) and `timing` (`durationMs`, `ttftMs`, `streamMs`, `waitMs`) in the `details` argument of `addPromptResponse`
 
 ### Generative UI
 📄 **Read:** [references/generative-ui.md](references/generative-ui.md)
@@ -155,31 +163,111 @@ The AI AssistView component provides:
 
 ### Methods and Events
 📄 **Read:** [references/methods-and-events.md](references/methods-and-events.md)
-- Methods: `addPromptResponse()` (with optional `TelemetryData` second argument), `executePrompt()`, `scrollToBottom()`, `refresh()`
+- Methods: `addPromptResponse()` (with optional `ResponseDetails` third argument), `executePrompt()`, `scrollToBottom()`, `refresh()`
 - Events: `created`, `promptRequest`, `promptChanged`, `stopRespondingClick`
-- Attachment events: `beforeAttachmentUpload`, `attachmentUploadSuccess`,`attachmentUploadFailure`, `attachmentRemoving` (pre-removal hook), `attachmentRemoved`, `attachmentClick`
+- Attachment events: `beforeAttachmentUpload`, `attachmentUploadSuccess`, `attachmentUploadFailure`, `attachmentRemoving` (pre-removal hook), `attachmentRemoved`, `attachmentClick`
 - Event args interfaces and usage patterns
 - Method usage examples
 
-### Telemetry
-📄 **Read:** [references/telemetry.md](references/telemetry.md)
-- Enabling telemetry via `telemetrySettings.enable`
-- Built-in per-response telemetry button (showing duration) and hover tooltip report
-- Configuring captured metrics with `telemetrySettings.metrics` and the `TelemetryMetric` type (`status`, `duration`, `toolCalls`, `streamingChunks`, `model`, `inputTokens`, `outputTokens`, `totalTokens`, `reasoningTokens`, `cachedInputTokens`); array order sets tooltip display order
-- Customizing or suppressing reports via the `telemetrySettings.beforeReport` event with `TelemetryReport`
-- Passing AI usage data via the `TelemetryData` parameter of `addPromptResponse` (`model`, `inputTokens`, `outputTokens`, `reasoningTokens`, `cachedInputTokens`, `customAttributes`)
-- Surfacing custom attributes (`region`, `tenant`, `sessionId`, `feature`, etc.) as their own rows in the tooltip
-- Key behaviors: turn tracking, disabled-state telemetry button, duration formatting, automatic `totalTokens`, metrics filter precedence, regenerate flow
 
-### Mentions
-📄 **Read:** [references/mentions.md](references/mentions.md)
-- Configuring mention trigger characters (`mentionChar`, e.g. `@` or `/`) via the `mentions` array
-- Data sources for mention items: local collections or `DataManager` (local/remote)
-- Field mappings (`fields.text`, `fields.value`, `fields.iconCss`) and additional data operations (`query`)
-- Filtering and matching: `filterType` (`Contains`/`StartsWith`/`EndsWith`) and `highlight`
-- Selected-mention display: `showMentionChar` and `displayTemplate`
-- Popup customization: `popupWidth`, `popupHeight`, `itemTemplate`, and `noRecordsTemplate`
-- Handling user selection through the `mentionSelect` event
+
+### Human-in-the-Loop Approval
+📄 **Read:** [references/human-in-the-loop-approval.md](references/human-in-the-loop-approval.md)
+- Approval of tool calls before they run, with the permission flow and approval events
+
+### Tool Activity Display
+📄 **Read:** [references/tool-activity-display.md](references/tool-activity-display.md)
+- Showing tool calls and their results in responses (`showToolCalls`)
+
+### Multi-Agent Activity
+📄 **Read:** [references/multi-agent-activity.md](references/multi-agent-activity.md)
+- Displaying sub-agent work through `subAgents` and the agent activity view
+
+### Agent, Plan, and Ask Modes
+📄 **Read:** [references/agent-plan-ask-modes.md](references/agent-plan-ask-modes.md)
+- Choosing agent, plan and ask modes and their settings (`agentModeSettings`)
+
+### Plans, Checkpoints, and Tool-Call Controls
+📄 **Read:** [references/plans-checkpoints-tool-controls.md](references/plans-checkpoints-tool-controls.md)
+- Plan review, checkpoints and controls over tool calls
+
+### Auto and Bypass Modes
+📄 **Read:** [references/auto-bypass-modes.md](references/auto-bypass-modes.md)
+- Automatic approval and bypass permission modes, with their restrictions
+
+### Conversation History
+📄 **Read:** [references/conversation-history.md](references/conversation-history.md)
+- Showing the history panel (`showConversationHistory`, `conversationHistory`)
+- Managing conversations, branching and the conversation events
+
+### Multiple-Chat Split View
+📄 **Read:** [references/split-view.md](references/split-view.md)
+- Comparing up to six conversations side by side in panes
+
+### Sources and Citations
+📄 **Read:** [references/sources-and-citations.md](references/sources-and-citations.md)
+- `[n]` citation markers, `showCitations` and link confirmation
+
+### Quote Selected Text
+📄 **Read:** [references/quote-selected-text.md](references/quote-selected-text.md)
+- Quoting a selected part of a response into the prompt
+
+### Prompt History Recall
+📄 **Read:** [references/prompt-history-recall.md](references/prompt-history-recall.md)
+- Recalling earlier prompts from the prompt input
+
+### Answer Feedback
+📄 **Read:** [references/answer-feedback.md](references/answer-feedback.md)
+- Collecting feedback on responses (`responseFeedback`)
+
+### Smart Auto-Scroll
+📄 **Read:** [references/smart-auto-scroll.md](references/smart-auto-scroll.md)
+- Scroll-to-bottom behaviour during streaming and the scroll-to-bottom button
+
+### Math Equations
+📄 **Read:** [references/math-equations.md](references/math-equations.md)
+- Math delimiters and the `libraryLoaders.katex` option
+
+### Mermaid Diagrams
+📄 **Read:** [references/mermaid-diagrams.md](references/mermaid-diagrams.md)
+- Fenced Mermaid blocks and the `libraryLoaders.mermaid` option
+
+### Voice Mode
+📄 **Read:** [references/voice-mode.md](references/voice-mode.md)
+- Voice conversations with speech input and output
+
+### File Preview
+📄 **Read:** [references/file-preview.md](references/file-preview.md)
+- Previewing attached files and their supported formats
+
+### Accessibility
+📄 **Read:** [references/accessibility.md](references/accessibility.md)
+- Keyboard, screen reader and compliance notes
+
+### Budgets and Usage
+📄 **Read:** [references/budgets-and-usage.md](references/budgets-and-usage.md)
+- Usage budgets and the budget warning
+
+### Connectors and Skills
+📄 **Read:** [references/connectors-and-skills.md](references/connectors-and-skills.md)
+- Connecting external tools and skills to the assistant
+
+---
+
+## AI Primitives
+
+The AI primitives are standalone building blocks used to compose AI interfaces. Each one is created with `new XPrimitive(options, host)` and removed with `destroy()`.
+
+- 📄 **Read:** [references/primitives/prompt-input.md](references/primitives/prompt-input.md) — Prompt input with attachments, context items and dictation
+- 📄 **Read:** [references/primitives/tool-call.md](references/primitives/tool-call.md) — Tool call card with status and redaction
+- 📄 **Read:** [references/primitives/approval-card.md](references/primitives/approval-card.md) — Approval card for tool actions
+- 📄 **Read:** [references/primitives/agent-activity.md](references/primitives/agent-activity.md) — Agent activity panel with pause and review
+- 📄 **Read:** [references/primitives/agent-trace.md](references/primitives/agent-trace.md) — Trace of agent spans with filtering
+- 📄 **Read:** [references/primitives/agent-selector.md](references/primitives/agent-selector.md) — Agent selector list
+- 📄 **Read:** [references/primitives/model-selector.md](references/primitives/model-selector.md) — Model selector
+- 📄 **Read:** [references/primitives/conversation-manager.md](references/primitives/conversation-manager.md) — Conversation manager
+- 📄 **Read:** [references/primitives/citation-viewer.md](references/primitives/citation-viewer.md) — Citation viewer
+- 📄 **Read:** [references/primitives/generative-ui-renderer.md](references/primitives/generative-ui-renderer.md) — Generative UI renderer (no UG page; documented from source)
 
 ---
 
@@ -322,42 +410,22 @@ const aiAssistView: AIAssistView = new AIAssistView({
 ### Pattern 4: Chain of Thoughts (Streaming Reasoning)
 
 ```typescript
-import { AIAssistView, AssistThinking, PromptRequestEventArgs } from '@syncfusion/ej2-interactive-chat';
-
-AIAssistView.Inject(AssistThinking);
+import { AIAssistView, PromptRequestEventArgs } from '@syncfusion/ej2-interactive-chat';
 
 const aiAssistView: AIAssistView = new AIAssistView({
+    showReasoning: true,
+    showToolCalls: true,
+    reasoningEffort: 'medium',
     promptRequest: (args: PromptRequestEventArgs) => {
-        // Show an in-progress reasoning stage first
-        aiAssistView.addPromptResponse({
-            blocks: [{
-                blockType: 'thinking',
-                title: 'Understanding your request',
-                isActive: true,
-                collapsed: false,
-                stages: [
-                    { id: 'step1', status: 'inprogress', content: 'Analyzing the request…' }
-                ]
-            }]
-        }, false); // isFinalUpdate: false while streaming
-
-        // Later, mark the stage complete and append the final response
         setTimeout(() => {
-            aiAssistView.addPromptResponse({
-                blocks: [{
-                    blockType: 'thinking',
-                    title: 'Understanding your request',
-                    isActive: false,
-                    collapsed: true,
-                    stages: [
-                        { id: 'step1', status: 'completed', content: 'Analyzed the request.' }
-                    ]
-                }],
-                response: 'Here is the final answer based on my reasoning.'
-            }, true); // isFinalUpdate: true
+            aiAssistView.addPromptResponse('Ship the bug fix first, then refactor behind tests.', true, {
+                reasoning: '- The bug fix is small and blocks users.\n- A refactor carries more risk before the fix is verified.',
+                reasoningDurationMs: 3200
+            });
         }, 1000);
     }
 });
+aiAssistView.appendTo('#aiAssistView');
 ```
 
 ### Pattern 5: Generative UI (Interactive Tool Cards)
@@ -480,138 +548,49 @@ const aiAssistView: AIAssistView = new AIAssistView({
 });
 ```
 
-### Pattern 9: Telemetry (Tracking AI Interaction Metrics)
+### Pattern 9: Response Metrics (Duration and Token Usage)
 
-```typescript
-import { AIAssistView, PromptRequestEventArgs, TelemetryData, TelemetryMetric } from '@syncfusion/ej2-interactive-chat';
-
-// Enable telemetry and limit the report to a specific set/order of metrics
-const aiAssistView: AIAssistView = new AIAssistView({
-    promptSuggestions: [
-        'How do I set achievable goals at work?',
-        'Why do people fly in their dreams?'
-    ],
-    telemetrySettings: {
-        enable: true,
-        metrics: ['status', 'duration', 'model', 'inputTokens', 'outputTokens', 'totalTokens'] as TelemetryMetric[]
-    },
-    promptRequest: (args: PromptRequestEventArgs) => {
-        setTimeout(() => {
-            const defaultResponse = 'For real-time prompt processing, connect the AIAssistView component to your preferred AI service.';
-            // Attach AI usage details via the TelemetryData argument of addPromptResponse
-            const telemetryData: TelemetryData = {
-                model: 'gpt-4o',
-                inputTokens: 128,
-                outputTokens: 512,
-                customAttributes: { region: 'us-east-1', tenant: 'acme' }
-            };
-            aiAssistView.addPromptResponse(defaultResponse, true, telemetryData);
-        }, 1000);
-    }
-});
-
-aiAssistView.appendTo('#aiAssistView');
-```
-
-### Pattern 10: Customizing the Telemetry Report via `beforeReport`
-
-```typescript
-import { AIAssistView, PromptRequestEventArgs, TelemetryReport } from '@syncfusion/ej2-interactive-chat';
-
-const aiAssistView: AIAssistView = new AIAssistView({
-    promptSuggestions: [
-        'How do I set achievable goals at work?',
-        'Why do people fly in their dreams?'
-    ],
-    telemetrySettings: {
-        enable: true,
-        // Return the report (modified or not) to deliver it, or null to suppress it
-        beforeReport: (report: TelemetryReport): TelemetryReport | null => {
-            report.customAttributes = { region: 'us-east-1', tenant: 'acme', beta: true };
-            return report;
-        }
-    },
-    promptRequest: (args: PromptRequestEventArgs) => {
-        setTimeout(() => {
-            aiAssistView.addPromptResponse('Response with custom telemetry attributes.');
-        }, 1000);
-    }
-});
-
-aiAssistView.appendTo('#aiAssistView');
-```
-
-### Pattern 11: Mentions in the Prompt Editor
-
-```typescript
-import { AIAssistView, PromptRequestEventArgs } from '@syncfusion/ej2-interactive-chat';
-
-const agents: any[] = [
-    { id: 'TechSupport', name: 'TechSupport' },
-    { id: 'HRAssistant', name: 'HRAssistant' },
-    { id: 'KnowledgeBase', name: 'KnowledgeBase' }
-];
-
-const aiAssistView: AIAssistView = new AIAssistView({
-    promptPlaceholder: "Type '@' to mention an agent...",
-    mentions: [
-        {
-            mentionChar: '@',
-            dataSource: agents,
-            fields: { text: 'name', value: 'id' },
-            filterType: 'StartsWith',
-            highlight: true,
-            popupWidth: '250px',
-            popupHeight: '200px'
-        }
-    ],
-    promptRequest: (args: PromptRequestEventArgs) => {
-        setTimeout(() => {
-            aiAssistView.addPromptResponse('Processed mention from prompt: ' + args.prompt);
-        }, 1000);
-    }
-});
-
-aiAssistView.appendTo('#aiAssistView');
-```
-
-### Pattern 12: Multiple Mention Triggers (Agents and Commands)
+The values come from your application, passed in the `details` argument of `addPromptResponse`. See [telemetry.md](references/telemetry.md).
 
 ```typescript
 import { AIAssistView } from '@syncfusion/ej2-interactive-chat';
 
-const agents: any[] = [
-    { id: 'TechSupport', name: 'TechSupport', iconCss: 'e-icons e-comment-status' },
-    { id: 'HRAssistant', name: 'HRAssistant', iconCss: 'e-icons e-people' }
+const aiAssistView: AIAssistView = new AIAssistView({
+    showResponseMetrics: true,
+    promptRequest: () => {
+        setTimeout(() => {
+            aiAssistView.addPromptResponse('Response metrics show how long this answer took and how many tokens it used.', true, {
+                usage: { inputTokens: 120, cachedInputTokens: 0, outputTokens: 48, reasoningTokens: 0 },
+                timing: { durationMs: 1250, ttftMs: 320, streamMs: 930 }
+            });
+        }, 1000);
+    }
+});
+
+aiAssistView.appendTo('#aiAssistView');
+```
+
+### Pattern 11: Connectors and Skills in the Prompt
+
+The `@` menu lists `connectors` and the `/` menu lists `skills`. The `promptRequest` event receives the ids of the mentioned items in `args.mentions`. See [connectors-and-skills.md](references/connectors-and-skills.md).
+
+```typescript
+import { AIAssistView, Connector, PromptRequestEventArgs, Skill } from '@syncfusion/ej2-interactive-chat';
+
+const connectors: Connector[] = [
+    { id: 'docs-search', name: 'Docs search', description: 'Searches the product documentation', status: 'connected', enabled: true, tools: [] }
 ];
 
-const commands: any[] = [
-    { id: 'table', name: '/table', description: 'Answer as a markdown table' },
-    { id: 'rewrite', name: '/rewrite', description: 'Rewrite for clarity' }
+const skills: Skill[] = [
+    { id: 'summarize', name: 'Summarize', description: 'Summarizes the conversation', instructions: 'Summarize the conversation in five bullet points.' }
 ];
 
 const aiAssistView: AIAssistView = new AIAssistView({
-    promptPlaceholder: "Type '@' for agents or '/' for commands...",
-    mentions: [
-        {
-            mentionChar: '@',
-            dataSource: agents,
-            fields: { text: 'name', value: 'id', iconCss: 'iconCss' }
-        },
-        {
-            mentionChar: '/',
-            dataSource: commands,
-            showMentionChar: false,
-            fields: { text: 'name', value: 'id' },
-            itemTemplate:
-                '<div class="listItems">' +
-                    '<span class="commandName">${name}</span>' +
-                    '<span class="commandDesc">${description}</span>' +
-                '</div>'
-        }
-    ],
-    promptRequest: () => {
-        setTimeout(() => aiAssistView.addPromptResponse('Mention processed.'), 1000);
+    connectors: connectors,
+    skills: skills,
+    promptPlaceholder: "Type '@' for connectors or '/' for skills...",
+    promptRequest: (args: PromptRequestEventArgs): void => {
+        console.log('Mentioned:', args.mentions);
     }
 });
 
@@ -700,11 +679,10 @@ aiAssistView.appendTo('#aiAssistView');
 | `responseAnimationTemplate` | `string \| Function` | Custom loading indicator or animation shown while a response is being generated; visible until `addPromptResponse` is called and any `Promise` returned by `promptRequest` resolves |
 | `speechToTextSettings` | `SpeechToTextSettingsModel` | Speech-to-text configuration |
 | `textToSpeechSettings` | `TextToSpeechSettingsModel` | Text-to-speech configuration (`language`, `speechPitch`, `speechRate`, `volume`, `voice`, `inputText`) |
-| `blockTemplate` | `string \| Function` | Custom template for rendering thinking blocks |
-| `itemTemplate` | `string \| Function` | Custom template for individual thinking stage items |
-| `editableContextClicked` | `Event` | Triggered when a clickable inline context badge is clicked |
+| `showReasoning` | `boolean` | Shows the reasoning summary above the answer (default `true`) |
+| `reasoningEffort` | `string` | Reasoning effort of reasoning models: `minimal`, `low`, `medium` or `high` (default `null`) |
+| `showToolCalls` | `boolean` | Shows tool calls as cards in the response (default `true`) |
+| `showResponseMetrics` | `boolean` | Shows the response duration and token usage under each response (default `true`) |
 | `registerToolUI` | `Method` | Registers a generative UI tool (`toolName`, `template`, optional `handler`) so it can be rendered via a `tool` block |
-| `telemetrySettings` | `TelemetrySettingsModel` | Configures AI interaction telemetry (`enable`, `metrics`, `beforeReport`) and renders a built-in telemetry button with a hover tooltip report per response |
-| `addPromptResponse(response, isFinalUpdate?, telemetryData?)` | `Method` | Adds a response; when telemetry is enabled, an optional `TelemetryData` argument supplies `model`, `inputTokens`, `outputTokens`, `reasoningTokens`, `cachedInputTokens`, and `customAttributes` for the report |
-| `mentions` | `MentionSettingsModel[]` | Configures mention support in the prompt editor: `mentionChar`, `dataSource`, `fields`, `query`, `filterType`, `highlight`, `showMentionChar`, `popupWidth`, `popupHeight`, `displayTemplate`, `itemTemplate`, `noRecordsTemplate` |
+| `addPromptResponse(response, isFinalUpdate?, details?)` | `Method` | Adds a response; the optional `ResponseDetails` argument supplies `reasoning`, `reasoningDurationMs`, `sources`, `suggestions`, `usage` (`inputTokens`, `cachedInputTokens`, `outputTokens`, `reasoningTokens`, `toolCalls`), `timing`, and `status` |
 | `mentionSelect` | `Event` | Triggered when a user selects an item from the mention suggestion popup (event args expose the selected `itemData`) |

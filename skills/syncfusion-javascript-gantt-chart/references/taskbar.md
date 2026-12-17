@@ -136,3 +136,135 @@ let gantt: Gantt = new Gantt({
   </div>
 </script>
 ```
+
+---
+
+## Segmented Tooltip
+
+For split tasks, set `tooltipSettings.showSegmentTooltip: true`:
+
+```typescript
+import { Gantt, Edit } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Edit);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    height: '450px',
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        progress: 'Progress',
+        parentID: 'ParentID',
+        segments: 'Segments'
+    },
+    editSettings: {
+        allowTaskbarEditing: true
+    },
+    tooltipSettings: {
+        showTooltip: true,
+        showSegmentTooltip: true
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+- Segment hover shows the hovered segment's information.
+- Hovering the gap shows task-level information.
+- `showSegmentTooltip` defaults to `false`.
+- Touch devices use supported touch-and-hold behavior.
+- Use `beforeTooltipRender` to cancel or replace tooltip content.
+- Parent and milestone tasks cannot be split; split/merge tasks require `Edit` and `allowTaskbarEditing`.
+
+## Rollup Tasks
+
+Display selected child tasks on their parent taskbar:
+
+```typescript
+import { Gantt, Edit } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Edit);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        parentID: 'ParentID',
+        isRollup: 'IsRollup'
+    },
+    showRollups: true,
+    editSettings: { allowEditing: true, allowTaskbarEditing: true }
+});
+gantt.appendTo('#Gantt');
+```
+
+- Child records with `IsRollup: true` render as rollups.
+- Rollups update after child taskbar/record schedule edits.
+- Rollups remain associated with collapsed parent taskbars.
+- In Resource View with collapsed multi-taskbar parents, rollups are not displayed.
+- Dependencies and inactive-task rules continue to apply to the underlying child records.
+
+## S-Curve
+
+Inject `SCurve` and configure progress/duration datasets:
+
+```typescript
+import { Gantt, SCurve } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(SCurve);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    taskFields: {
+        id: 'TaskID', name: 'TaskName', startDate: 'StartDate',
+        duration: 'Duration', progress: 'Progress', parentID: 'ParentID'
+    },
+    sCurveSettings: {
+        visible: true,
+        dataSet: [
+            { field: 'Progress', color: '#4CAF50' },
+            { field: 'Duration', color: '#2196F3' }
+        ]
+    },
+    tooltipSettings: {
+        sCurve: '<div>${field}<br/>Date: ${this.getFormatedDate(date)}<br/>Percentage: ${percentage}%</div>'
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+- Progress calculates cumulative earned progress.
+- Duration calculates cumulative scheduled duration.
+- Calculation uses scheduled child tasks with valid start/duration values.
+- `loadChildOnDemand: true` is not supported because it does not provide all records during calculation.
+- S-Curve tooltip fields include `field`, `name`, `date`, `percentage`, and `value`.
+
+## Progress Line
+
+Inject `ProgressLine` and compare progress against a status date:
+
+```typescript
+import { Gantt, ProgressLine } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(ProgressLine);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    progressLine: {
+        statusDate: new Date('2026-04-07'),
+        lineColor: '#e3165b',
+        lineWidth: 2
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+- `statusDate` is the project assessment date.
+- The line refreshes after progress/data/timeline changes.
+- With virtualization, it recalculates against the visible rows during scrolling.
+- It is a visualization only and does not recalculate progress or scheduling.

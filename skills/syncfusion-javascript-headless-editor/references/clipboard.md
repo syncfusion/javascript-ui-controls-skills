@@ -20,7 +20,14 @@ This page combines the clipboard and paste-pipeline content from `content-operat
 
 ## Paste lifecycle
 
-The Headless Editor handles paste automatically through ProseMirror's native clipboard pipeline. There is no public `editor.paste()` method. To observe or customize paste behavior, use the `beforePaste` and `afterPaste` lifecycle callbacks, the corresponding event subscriptions, or the `EditorConfig.clipboard` transformation hooks.
+The Headless Editor handles paste automatically through ProseMirror's native clipboard pipeline. To observe or customize paste behavior, use the `beforePaste` and `afterPaste` lifecycle callbacks, the corresponding event subscriptions, or the `EditorConfig.clipboard` transformation hooks.
+
+When your application handles the browser paste event itself, call `editor.paste({ html?, text?, plain?, event? })` to run the editor's full paste flow (sanitizer, `transformHTML`, schema parsing, `transformContent`, and a single paste transaction). Use `plain: true` to paste as plain text. It returns `true` when the paste was handled and `false` when the editor is read-only, destroyed, or not mounted.
+
+```ts
+editor.paste({ html: '<div><p>Pasted</p></div>' });
+editor.paste({ text: 'a\tb', plain: true });
+```
 
 Copy and cut are handled by the browser and the editor's native behavior. The Headless Editor does not expose a public copy or cut API, hook, or event.
 
@@ -149,16 +156,18 @@ This section documents the clipboard-related public API surface — types, optio
 |----------|------|-------------|
 | `files` | `File[]` | Image files extracted from clipboard content. Populated when the user pastes direct image files (`image/png`, `image/jpeg`, etc.) from system clipboard, or when HTML content contains images as data URIs (automatically converted to `File` objects). Empty or `undefined` when source is plain text or HTML without embedded images. |
 | `htmlContent` | `string` | HTML content from the clipboard (after Headless security sanitisation and any product `transformHTML` hook has run). |
+| `sourceFormat` | `'html' \| 'text' \| 'mixed'` | Format of the clipboard source. |
 | `text` | `string` | Plain text fallback content from the clipboard. |
 
 ### BeforePasteEventArgs
 
-Payload for `beforePaste` — carries the parsed clipboard content ready for insertion. Set `event.cancel = true` to abort the paste.
+Payload for `beforePaste` — carries the parsed clipboard content ready for insertion. Set `cancel` to `true` to abort the paste.
 
 #### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
+| `cancel` | `boolean` | Optional. Set to `true` to cancel the paste action. |
 | `content` | `PasteContent` | The parsed clipboard content about to be inserted. |
 | `event` | `ClipboardEvent` | The original DOM paste event. |
 

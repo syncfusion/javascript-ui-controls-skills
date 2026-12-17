@@ -54,15 +54,15 @@ editor.commands.undo();
 | Category | Extensions |
 |----------|------------|
 | Document structure | `document`, `paragraph`, `heading`, `blockquote`, `text` |
-| Code support | `codeBlock`, `inlineCode` |
+| Code support | `inlineCode` |
 | Visual separators | `horizontalRule`, `hardBreak` |
-| Lists | `list`, `listKeymap`, `taskList` |
-| Text formatting | `bold`, `italic`, `underline`, `strikethrough` |
+| Lists | `list`, `listKeymap` |
+| Text formatting | `bold`, `italic`, `underline`, `strikethrough`, `link` |
 | History management | `undoRedo` |
 
-> `basicExtensions` does not include every available node extension, such as `table`, `image`, or `collapsible`. Register those extensions individually alongside `basicExtensions` if your application needs them.
+> `basicExtensions` does not include every available node extension, such as `codeBlock`, `taskList`, `table`, `image`, or `collapsible`. Register those extensions individually alongside `basicExtensions` if your application needs them.
 
-The preset honors the `enableInputRules` option on `EditorConfig` (default `true`). When set to `false`, all markdown-style input rules — `**bold**`, `# heading`, `- list`, `> quote`, `` ``` `` code fences, and similar patterns — are skipped. See `EditorConfig` under [editor-api.md](../editor-api.md#editor-config) for the full option reference.
+The preset honors the `enableInputRules` option on `EditorConfig` (default `true`). When set to `false`, all markdown-style input rules — `**bold**`, `# heading`, `- list`, `> quote`, `` ``` `` code fences, and similar patterns — are skipped. See `EditorConfig` under [editor-api.md](editor-api.md#editorconfig) for the full option reference.
 
 ---
 
@@ -181,10 +181,13 @@ For deep-dive documentation on each contributor (shape, fields, examples), see [
 |-------|---------|
 | `name` | Unique identifier for the extension within an editor instance. |
 | `priority` | Controls the order in which the extension's nodes are added to the schema. Defaults to `50`. |
+| `selectNodeOnDelete` | When `true`, <kbd>Backspace</kbd> or <kbd>Delete</kbd> first selects the extension's block node; pressing the key again deletes it. Defaults to `false`. |
 | `defineOptions` | Factory that returns the extension's default option values. |
+| `addStorage` | Factory that returns mutable runtime storage, available as `this.storage` and `editor.storage[name]`. Not part of the document. |
 | `addExtensions` | Contribute additional extensions (composition). |
 | `nodes` | Contribute node type definitions. |
 | `marks` | Contribute mark type definitions. |
+| `globalAttributes` | Contribute attributes to nodes and marks owned by other extensions. |
 | `commands` | Contribute command definitions. |
 | `keyboardShortcuts` | Contribute keyboard shortcut handlers. |
 | `inputRules` | Contribute input rule definitions. |
@@ -250,17 +253,19 @@ const zeroStepExtension = baseExtension.configure({ step: 0 });
 Most built-in extensions expose an `htmlAttributes` option through the shared `ExtensionOptions` interface:
 
 ```ts
-import { paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { basicExtensions, paragraphExtension } from '@syncfusion/ej2-headless-editor';
 
-const themedBasicExtensions = paragraphExtension.configure({
+const themedParagraphExtension = paragraphExtension.configure({
     htmlAttributes: { class: 'dark-theme' }
 });
 
 const editor = HeadlessEditor.create({
-    extensions: [themedBasicExtensions]
+    extensions: [themedParagraphExtension, basicExtensions]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ### Extend Method
 
@@ -347,7 +352,7 @@ If an extension fails to start up because of an invalid configuration, the edito
 ### Pass to HeadlessEditor.create
 
 ```ts
-import { HeadlessEditor, defineExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, defineExtension } from '@syncfusion/ej2-headless-editor';
 
 const counterExtension = defineExtension({
     name: 'counter',
@@ -360,7 +365,7 @@ const counterExtension = defineExtension({
 });
 
 const editor = HeadlessEditor.create({
-    extensions: [counterExtension]
+    extensions: [basicExtensions, counterExtension]
 });
 ```
 

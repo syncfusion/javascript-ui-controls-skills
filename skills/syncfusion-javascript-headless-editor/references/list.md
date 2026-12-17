@@ -27,10 +27,10 @@ The `listExtension` provides built-in support for unordered bullet lists (`<ul>`
 ```
 
 ```ts
-import { HeadlessEditor, listExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, listExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [listExtension]
+    extensions: [basicExtensions, listExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -60,18 +60,21 @@ The `list` extension supports custom HTML attributes for both the list container
 | `itemHtmlAttributes` | Custom HTML attributes applied to every child `<li>` element. | `{}` |
 
 ```ts
-import { HeadlessEditor, listExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, listExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         listExtension.configure({
             htmlAttributes: { class: 'custom-list' },
             itemHtmlAttributes: { class: 'custom-list-item' }
-        })
+        }),
+        basicExtensions
     ]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ## Commands
 
@@ -81,6 +84,10 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 | `setBulletListType({ listStyleType })` | Changes the bullet style (`disc`, `circle`, `square`) of the current bullet list. |
 | `toggleOrderedList({ listStyleType?, keepMarks? })` | Toggles the ordered list format on the current block or selection. Accepts an optional `listStyleType` (`decimal`, `lower-alpha`, `upper-alpha`, `lower-roman`, `upper-roman`) to toggle directly into that numbering style or update an existing list's style, and `keepMarks` to retain active formatting marks. |
 | `setOrderedListType({ listStyleType })` | Sets the numbering format (`decimal`, `lower-alpha`, `upper-alpha`, `lower-roman`, `upper-roman`) for the active list. |
+| `toggleListType({ listType, listStyleType?, keepMarks? })` | Generic toggle behind the bullet and ordered commands. `listType` is `bullet`, `ordered`, or `task`. |
+| `splitListItem()` | Splits the current list item at the cursor (used by <kbd>Enter</kbd>). |
+| `deleteListItem()` | Handles <kbd>Delete</kbd> inside a list item (used by the list keymap). |
+| `joinListBackward()` | Joins the current list item with the previous block (used by <kbd>Backspace</kbd>). |
 | `indentListItem()` | Indents the active list item to create a nested sub-list. |
 | `outdentListItem()` | Outdents the active list item to the parent list level or converts it back to a standard block. |
 
@@ -109,11 +116,13 @@ editor.commands.setOrderedListType({ listStyleType: 'lower-roman' });
 | Toggle Ordered List | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>9</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>9</kbd> |
 | Indent Item | <kbd>Tab</kbd> | <kbd>Tab</kbd> |
 | Outdent Item | <kbd>Shift</kbd> + <kbd>Tab</kbd> | <kbd>Shift</kbd> + <kbd>Tab</kbd> |
+| Split Item | <kbd>Enter</kbd> | <kbd>Enter</kbd> |
+| Join / Delete Item | <kbd>Backspace</kbd>, <kbd>Delete</kbd> (also with <kbd>Ctrl</kbd> / <kbd>⌘</kbd>) | <kbd>Backspace</kbd>, <kbd>Delete</kbd> (also with <kbd>⌘</kbd>) |
 
 ## Input rules
 
 * Type `-`, `*`, or `+` followed by a space at the start of a line to convert the block into a bullet list.
-* Type `1.` followed by a space at the start of a line to convert the block into an ordered list starting at number 1.
+* Type a number followed by `.` and a space (for example, `1.` or `5.`) at the start of a line to convert the block into an ordered list starting at that number.
 
 ## API references
 

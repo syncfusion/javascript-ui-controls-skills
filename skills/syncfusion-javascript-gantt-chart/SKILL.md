@@ -1,6 +1,6 @@
 ---
 name: syncfusion-javascript-gantt-chart
-description: "Implement Syncfusion Gantt Chart using JavaScript/TypeScript (Essential JS 2). Use this when working with ej2-gantt component for project scheduling, task dependencies, and timeline management. Covers full Gantt implementation including data binding, task scheduling (auto/manual/custom, week/month duration units), columns (serial number column), resources, timeline configuration, WBS, resource view, critical path, baseline tracking, filtering, sorting, editing (taskbar draw for creating unscheduled tasks), and export functionality (Excel/PDF). Advanced features: task calendars with custom working time, hierarchical checkbox selection modes, dependency type restrictions (allowedDependencyTypes), calendar-driven scheduling with holidays and working time exceptions."
+description: "Implement Syncfusion Gantt Chart using JavaScript/TypeScript (Essential JS 2). Use this when working with ej2-gantt component for project scheduling, task dependencies, and timeline management. Covers full Gantt implementation including data binding, task scheduling (auto/manual/custom, week/month duration units), columns (serial number, stacked, aggregate), resources, timeline configuration, WBS, resource view, critical path, primary and multiple baselines, filtering, sorting, editing (taskbar draw, copy/paste), and export functionality (Excel/PDF/ICS). Advanced features include recurring task calendars, task-calendar inheritance, non-working-time highlighting, inactive tasks, rollups, S-Curve, progress line, segment tooltips, cross-page dependencies, DOM virtualization, and timeline virtualization."
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -23,10 +23,11 @@ Use this skill when the user needs to:
 - **Configure timeline** (top/bottom tiers, zooming, formatting)
 - **Enable editing** (cell, dialog, taskbar drag/resize, taskbar draw for creating unscheduled tasks, dependency editing, indent/outdent)
 - **Implement filtering, sorting, searching** on Gantt grid
-- **Show task dependencies** (FS, SS, FF, SF, offsets, restrict dependency types via allowedDependencyTypes, connector lines)
+- **Show task dependencies** (FS, SS, FF, SF, offsets, restrict dependency types via allowedDependencyTypes, connector lines, cross-page rendering)
+- **Use advanced visualizations** (task/project non-working-time highlighting, rollups, inactive tasks, S-Curve, progress line, segmented tooltips)
 - **Configure selection** (row, cell, checkbox selection with hierarchyCheckboxMode for parent-child propagation)
 - **Display critical path**, baseline, event markers, holidays, data markers, labels
-- **Export** to Excel or PDF
+- **Export** to Excel, PDF, or ICS
 - **Implement toolbar, context menu, undo/redo**
 - **Handle events**, state persistence, localization, RTL, timezone
 - **Optimize performance** (virtual scroll, immutable mode, loading animation)
@@ -90,6 +91,7 @@ gantt.appendTo('#Gantt');
 - `weekWorkingTime` — per-day-of-week working hours; overrides `dayWorkingTime` for listed days; unlisted days fall back to `dayWorkingTime`
 - `workWeek` — specify working days (default: Mon–Fri); `includeWeekend: true` makes Sat/Sun working days
 - `highlightWeekends: true` — visually shade non-working days in chart
+- `InactiveTask` module — map `taskFields.inactiveState`; exclude inactive tasks from scheduling and critical path
 
 ### Task Constraints
 📄 **Read:** [references/task-constraints.md](references/task-constraints.md)
@@ -114,6 +116,11 @@ gantt.appendTo('#Gantt');
 - Show/hide dependency lines dynamically via .e-gantt-dependency-view-container
 - enablePredecessorValidation: false — draw lines without enforcing scheduling
 - allowedDependencyTypes — restrict which dependency types are permitted (FS/SS/FF/SF)
+- Connector lines are recalculated and redrawn when predecessor or successor tasks enter/leave the viewport
+- Works with row virtualization and DOM virtualization; no separate cross-page API or module is required
+- Redraws after scrolling, expand/collapse, filtering, sorting, editing, add/delete, and data refresh
+- Configure normal task fields, dependency offsets, validation, and connector styling
+- Use collapsed or filtered task checks and scroll/refresh lifecycle events for custom behavior
 
 ### Calendar Settings
 📄 **Read:** [references/calendar-settings.md](references/calendar-settings.md)
@@ -125,6 +132,21 @@ gantt.appendTo('#Gantt');
 - workWeek, includeWeekend for working day configuration
 - Calendar interaction with dependencies, resources, task editing, taskbar editing
 - Limitations, best practices, calendar examples
+- Recurring holidays and exceptions: `daily`, `weekly`, `monthly`, `yearly`
+- `recurrence`: `frequency`, `interval`, `daysOfWeek`, `dayOfMonth`, `weekOfMonth`, `month`, `count`, `until`
+- Task-calendar inheritance and project-calendar fallback
+- `highlightProjectNonWorkingTime` and `highlightTaskNonWorkingTime`
+- Invalid recurrence handling through `actionFailure`, DST/time-zone rules, and best practices
+- `highlightProjectNonWorkingTime` for project weekends, holidays, exceptions, and non-working hours
+- `highlightTaskNonWorkingTime` for task-calendar-specific regions
+- `calendarSettings.projectCalendar`, `calendarSettings.taskCalendars`, and `taskFields.calendarId`
+- Scheduling remains calendar-driven; highlighting is visual only
+- Map `taskFields.isRollup`; enable with `showRollups: true`
+- Selected child tasks appear on their parent taskbar
+- Editing, drag/drop, collapsed parents, and resource multi-taskbar interaction
+- Inject `InactiveTask`; map `taskFields.inactiveState`
+- Automatic checkbox in the grid/dialog; update with `updateRecordByID` or `updateInActiveTaskStateByID`
+- Parent propagation, dependency behavior, editing isolation, and critical-path exclusion
 
 ### Critical Path
 📄 **Read:** [references/critical-path.md](references/critical-path.md)
@@ -140,6 +162,9 @@ gantt.appendTo('#Gantt');
 - Customizing via `queryTaskbarInfo` event (e.g., gradient styling)
 - `baselineTemplate` for custom HTML structure, including multiple baseline rendering
 - Return empty string from template for parent rows (`hasChildRecords`)
+- Primary baseline plus baseline fields 1 through 5
+- `setBaseline(index)`, `showBaseline(id, visible)`, `clearBaseline(id)`
+- Baseline field mappings, milestones, templates, visibility, and limitations
 
 ### Resources
 📄 **Read:** [references/resources.md](references/resources.md)
@@ -174,6 +199,12 @@ gantt.appendTo('#Gantt');
 - Checkbox columns, responsive columns
 - Column spanning, column templates
 - WBS column (enableWBS, enableAutoWbsUpdate)
+- Group columns with nested `columns` arrays
+- Preserve child sorting, filtering, resizing, reordering, editing, templates, and visibility
+- Multi-level headers, text alignment, touch behavior, and export/virtualization interactions
+- Inject `Aggregate`; configure `aggregates` and summary `columns`
+- `Sum`, `Average`, `Min`, `Max`, `Count`, `Custom`
+- `showChildSummary`, `footerTemplate`, `columnName`, `format`, and `customAggregate`
 
 ### Column Operations
 📄 **Read:** [references/column-operations.md](references/column-operations.md)
@@ -262,6 +293,10 @@ gantt.appendTo('#Gantt');
 - Cell / Dialog / Taskbar editing modes
 - Add, delete, indent/outdent, drag-and-drop rows
 - Server-side CRUD, split/merge tasks, validation
+- `allowTaskCopyPaste: true` with Edit and Selection modules
+- Row/Multiple selection prerequisites and Ctrl/Cmd+C and Ctrl/Cmd+V behavior
+- Pasted tasks and child hierarchy, `allowAdding`, and editing interactions
+- Cell-selection and toolbar/touch limitations
 
 ### Taskbar Draw (Create Tasks by Drawing)
 📄 **Read:** [references/taskbar-draw.md](references/taskbar-draw.md)
@@ -328,6 +363,15 @@ gantt.appendTo('#Gantt');
 - taskbarHeight, rowHeight
 - taskbarTemplate, parentTaskbarTemplate, milestoneTemplate
 - queryTaskbarInfo event for dynamic styling
+- `tooltipSettings.showTooltip` and `tooltipSettings.showSegmentTooltip`
+- Split-task segment-specific hover details versus gap/task-level details
+- Default `false`, touch behavior, and custom taskbar tooltip templates
+- Inject `SCurve`; configure `sCurveSettings.visible` and `dataSet`
+- Progress and Duration datasets, colors, tooltips, and PDF export interaction
+- Scheduled-child-task calculation and load-child-on-demand limitation
+- Inject `ProgressLine`; configure `progressLine.statusDate`, `lineColor`, `lineWidth`
+- Progress-versus-status-date visualization, refresh behavior, and virtualization interaction
+- `showRollups: true`; map `taskFields.isRollup` for parent taskbar rollups
 
 ### Scrolling
 📄 **Read:** [references/scrolling.md](references/scrolling.md)
@@ -341,6 +385,10 @@ gantt.appendTo('#Gantt');
 - Get filtered record count with virtual scroll: actionComplete + gantt.treeGrid.filterModule.filteredResult
 - Get total dataset count via gantt.flatData.length in created event
 - Limitations: height must be in pixels, no multi-taskbar in Resource View, cell selection not persisted
+- Inject `DomVirtualization`; set `enableDomVirtualization: true`
+- `domVirtualizationSettings.rowBuffer` default 20
+- Visible-row recycling, cross-page dependencies, scrolling, and refresh behavior
+- Mutually exclusive with `enableVirtualization`; height and selection/editing considerations
 
 ### Splitter
 📄 **Read:** [references/splitter.md](references/splitter.md)
@@ -385,6 +433,8 @@ gantt.appendTo('#Gantt');
 - Cell formatting (`excelQueryCellInfo` + `args.style.backColor`)
 - Theme (header/record font name and color), header/footer rows with hyperlinks and styles
 - Multiple Gantt export: `AppendToSheet` (same sheet, blankRows) and `NewSheet` modes
+- ICS export: inject `IcsExport`, set `allowIcsExport: true`, add `IcsExport` toolbar item
+- `icsExport(options)`: file name, summary/milestone/unscheduled inclusion, timezone
 
 ### PDF Export
 📄 **Read:** [references/pdf-export.md](references/pdf-export.md)

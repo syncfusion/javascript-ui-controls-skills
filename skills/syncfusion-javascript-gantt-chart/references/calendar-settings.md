@@ -356,6 +356,122 @@ includeWeekend: true   // weekends count as working days (ignores workWeek)
 
 ---
 
+## Recurring Holidays and Exceptions
+
+Set `recurrence` on a holiday or exception to repeat it from its anchor `from` date. The repeated span uses `to - from`.
+
+| Recurrence property | Type | Default | Rules |
+|---|---|---|---|
+| `frequency` | `'daily' \| 'weekly' \| 'monthly' \| 'yearly'` | `null` | Required |
+| `interval` | `number` | `1` | Positive integer |
+| `daysOfWeek` | `DayOfWeek[]` | `null` | Unique weekday names; weekly or ordinal rules |
+| `dayOfMonth` | `number \| 'last'` | `null` | Day `1`-`31` or `last` |
+| `weekOfMonth` | `number \| 'last'` | `null` | Ordinal week with exactly one weekday |
+| `month` | `number` | `null` | Yearly month `1`-`12` |
+| `count` | `number` | `null` | Positive number of occurrence starts |
+| `until` | `Date \| string` | `null` | Inclusive end; do not combine with `count` |
+
+```typescript
+import { Gantt } from '@syncfusion/ej2-gantt';
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    height: '450px',
+    taskFields: {
+        id: 'TaskID',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        calendarId: 'CalendarId'
+    },
+    calendarSettings: {
+        projectCalendar: { workingTime: [{ from: 8, to: 17 }] },
+        taskCalendars: [{
+            calendarId: 'regional',
+            workingTime: [{ from: 9, to: 12 }, { from: 13, to: 17 }],
+            holidays: [{
+                from: new Date('2026-04-10'),
+                to: new Date('2026-04-10'),
+                label: 'Regional closure',
+                recurrence: { frequency: 'monthly', interval: 1, dayOfMonth: 10, count: 3 }
+            }],
+            exceptions: [{
+                from: new Date('2026-04-17'),
+                to: new Date('2026-04-17'),
+                label: 'Partial working day',
+                exceptionWorkingTime: [{ from: 9, to: 12 }],
+                recurrence: { frequency: 'monthly', interval: 1, dayOfMonth: 17,
+                    until: new Date('2026-06-17') }
+            }]
+        }]
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+- Monthly day `29`-`31` skips months that do not contain the day.
+- Yearly February 29 skips non-leap years; skipped dates do not consume `count`.
+- `from` is required and must match specified weekday/day/ordinal/month selectors.
+- `to`, if supplied, must not precede `from`.
+- Invalid recurrence is reported through `actionFailure`; initialization falls back to a one-time fixed-date rule and invalid runtime updates retain the previous calendar.
+- Date-only values can behave differently across environment time zones; provide dates consistently.
+
+## Task and Project Non-Working-Time Highlight
+
+Set the highlight properties separately:
+
+```typescript
+import { Gantt } from '@syncfusion/ej2-gantt';
+
+let gantt: Gantt = new Gantt({
+    highlightProjectNonWorkingTime: true,
+    highlightTaskNonWorkingTime: true,
+    taskFields: {
+        id: 'TaskId',
+        name: 'TaskName',
+        startDate: 'StartDate',
+        duration: 'Duration',
+        calendarId: 'CalendarId'
+    },
+    calendarSettings: {
+        projectCalendar: {
+            workingTime: [{ from: 8, to: 17 }],
+            holidays: [{
+                from: new Date('2026-04-10'),
+                to: new Date('2026-04-10'),
+                label: 'Project holiday'
+            }]
+        },
+        taskCalendars: [{
+            calendarId: 'regional',
+            workingTime: [{ from: 9, to: 12 }, { from: 13, to: 17 }],
+            holidays: [{
+                from: new Date('2026-04-17'),
+                to: new Date('2026-04-17'),
+                label: 'Regional holiday'
+            }]
+        }]
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+- `highlightProjectNonWorkingTime` highlights project weekends, holidays, exceptions, and non-working hours.
+- `highlightTaskNonWorkingTime` highlights regions assigned through `taskFields.calendarId`.
+- Task highlighting requires a matching task-calendar entry.
+- Highlighting is visual only; scheduling still uses the applicable project/task calendar.
+
+## Task-Calendar Inheritance and Fallback
+
+- The matching task calendar applies to its assigned task.
+- Task-calendar fields omitted by that calendar may inherit values or fall back to project working time.
+- Fixed project holidays/exceptions do not apply through a matching task calendar.
+- A recurring project holiday can apply only if no matching rule exists in the task-calendar chain.
+- Tasks with `calendarId: null`, an empty ID, or no matching entry use the project calendar.
+- Task dependencies use the successor/task calendar rules where applicable.
+
+---
+
 ## Supported Scenarios
 
 | Scenario | Configuration |

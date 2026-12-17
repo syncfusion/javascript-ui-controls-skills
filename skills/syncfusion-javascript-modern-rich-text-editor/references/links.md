@@ -12,6 +12,13 @@ The **Link Settings** govern how hyperlinks are created, normalized, and validat
 - [Configure allowed protocols](#configure-allowed-protocols)
 - [Link quick toolbar](#link-quick-toolbar)
 - [Keyboard shortcut](#keyboard-shortcut)
+- [Programmatic links](#programmatic-links-commandslink)
+- [Required extension and items](#required-extension-and-items)
+- [Insert a link (dialog)](#insert-a-link-dialog)
+- [Security: allowedProtocols](#security-allowedprotocols)
+- [Events](#events)
+- [Common use cases](#common-use-cases)
+- [Pitfalls and troubleshooting](#pitfalls-and-troubleshooting)
 - [API references](#api-references)
 
 ## Link settings
@@ -345,7 +352,143 @@ editor.appendTo('#editor');
 
 ## Keyboard shortcut
 
-The default keyboard shortcut for inserting a link is **Ctrl+K** (Windows) / `⌘ K` (macOS). To remap the shortcut, override `keyBindings.link` on `toolbarSettings` — see [toolbar.md](toolbar.md) → *Configuring keyboard shortcuts*.
+The default keyboard shortcut for inserting a link is **Ctrl+K** (Windows) / `⌘ K` (macOS). It opens the link dialog, or edits the link at the cursor if there is one. To remap the shortcut, override `link` in the top-level `keyBindings` option (`ctrl` maps to Cmd on macOS automatically) — see [toolbar.md](toolbar.md).
+
+```ts
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    keyBindings: { link: 'ctrl+shift+k' }
+});
+editor.appendTo('#editor');
+```
+
+## Programmatic links: commands().link()
+
+`editor.commands().link()` returns a `LinkCommandBuilder`. Every chain ends with `apply()`, which returns `Promise<CommandExecutedEventArgs>`.
+
+| Builder method | Parameter | Effect |
+| --- | --- | --- |
+| `url(value)` | `string` | Sets the address (`href` and `url`). |
+| `href(value)` | `string` | Sets the address. |
+| `text(value)` | `string` | Visible text of the link. |
+| `displayText(value)` | `string` | Alias of `text()`; wins over `text()` when both are set. |
+| `title(value)` | `string \| null` | `title` attribute. |
+| `target(value)` | `string \| null` | `target` attribute. |
+| `operation(op)` | `'insert' \| 'edit' \| 'remove' \| 'open' \| 'copy'` | Default `'insert'`. |
+| `apply()` | - | Runs the `link` command. |
+
+There is no `rel()` builder method. The `link` command value has a `rel` field; set it by changing `args.value.rel` in `beforeCommandExecute`.
+
+```ts
+import { RichTextEditorUI, CommandExecutedEventArgs } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    toolbarSettings: { items: ['Bold', 'Italic', '|', 'Link'] },
+    value: '<p>Place the cursor here.</p>'
+});
+editor.appendTo('#editor');
+
+// Insert at the current selection (or replace the selected text).
+const insertLink = async (): Promise<void> => {
+    const result: CommandExecutedEventArgs = await editor.commands().link()
+        .url('https://www.syncfusion.com')
+        .text('Syncfusion')
+        .title('Syncfusion home')
+        .target('_blank')
+        .apply();
+    console.log(result.status); // 'success' | 'noop' | 'cancelled' | 'aborted' | 'failed'
+};
+
+// Update the link that contains the cursor.
+const editLink = (): void => {
+    editor.commands().link().operation('edit').url('https://help.syncfusion.com').apply();
+};
+
+// Remove the link at the cursor and keep its text.
+const removeLink = (): void => {
+    editor.commands().link().operation('remove').apply();
+};
+
+(document.querySelector('#insert-link') as HTMLButtonElement).addEventListener('click', insertLink);
+(document.querySelector('#edit-link') as HTMLButtonElement).addEventListener('click', editLink);
+(document.querySelector('#remove-link') as HTMLButtonElement).addEventListener('click', removeLink);
+```
+
+- `insert` / `edit` do nothing when the address is empty.
+- `open` and `copy` need the address: `commands().link().operation('open').url(href).target('_blank').apply()`.
+
+## Required extension and items
+
+| What | Value |
+| --- | --- |
+| Extension | `linkExtension` (in `basicExtension` and `standardExtension`) |
+| Toolbar item | `'Link'` (already in the default toolbar) |
+| Slash command item | `'Link'` (in the default `slashCommandSettings.items`; needs `slashCommandExtension`) |
+| Shortcut action | `link` (default `ctrl+k`) |
+
+With no `extensions` option, `basicExtension` is loaded, so links work by default. A custom `extensions` array without `basicExtension` needs `linkExtension` added explicitly. `toolbarSettings.items` replaces the whole toolbar, so include `'Link'`.
+
+## Insert a link (dialog)
+
+Select text and click **Link**, press Ctrl+K, or type `/` and choose **Link**. The dialog has **Web address** (with a protocol dropdown when `autoPrependProtocol` is `true`), **Display text** (defaults to the selection; the URL is used when empty), **Title** (the `title` attribute) and an **Open in new window** checkbox (checked → `target="_blank"`; unchecked → `linkSettings.defaultTarget`). The Insert button is blocked when the address is empty or uses a protocol outside `allowedProtocols`.
+
+## Security: allowedProtocols
+
+`allowedProtocols` is enforced in the link dialog and in link-on-paste. It is **not** enforced for `commands().link()...apply()` calls; validate addresses yourself or enforce a policy for every source in `beforeCommandExecute`. Independent of `allowedProtocols`, the schema and HTML sanitizer strip `javascript:` / `vbscript:` links, `<script>` and `on*` attributes from loaded or source-edited HTML. Always sanitize again on the server.
+
+## Events
+
+| Event | Relevance to links |
+| --- | --- |
+| `beforeCommandExecute` | Raised for `args.command === 'link'` from the dialog and quick toolbar (`source: 'dialog'`) and the API (`source: 'api'`). Link-on-paste is also reported with `source: 'api'`. `args.value` is the link command value (`operation`, `href`/`url`, `displayText`/`text`, `title`, `target`, `rel`). Set `args.cancel = true` to stop it, or replace `args.value`. |
+| `commandExecuted` | After the `link` command: `status`, `documentChanged`, final `value`. |
+| `beforeDialogOpen` / `beforeDialogClose` | `args.source === 'Link'` for the link dialog. Cancelable. |
+
+## Common use cases
+
+Force every link to open in a new tab with `rel="noopener noreferrer"`:
+
+```ts
+import { RichTextEditorUI, BeforeCommandExecuteEventArgs } from '@syncfusion/ej2-richtexteditor-ui';
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    linkSettings: { defaultTarget: '_blank' },
+    beforeCommandExecute: (args: BeforeCommandExecuteEventArgs): void => {
+        if (args.command === 'link' && (args.value.operation === 'insert' || args.value.operation === 'edit')) {
+            args.value = { ...args.value, target: '_blank', rel: 'noopener noreferrer' };
+        }
+    }
+});
+editor.appendTo('#editor');
+```
+
+Allow only HTTPS links from every source (dialog, paste and API):
+
+```ts
+const isSafe = (href: string): boolean => /^https:\/\//i.test(href) || /^[/?#]/.test(href);
+
+const editor: RichTextEditorUI = new RichTextEditorUI({
+    linkSettings: { allowedProtocols: ['https'], defaultProtocol: 'https' },
+    beforeCommandExecute: (args: BeforeCommandExecuteEventArgs): void => {
+        if (args.command === 'link' && (args.value.operation === 'insert' || args.value.operation === 'edit')) {
+            const href: string = (args.value.href || args.value.url || '').trim();
+            if (!isSafe(href)) {
+                args.cancel = true; // covers commands().link() calls, which skip allowedProtocols
+            }
+        }
+    }
+});
+```
+
+Other recipes: same-tab internal links with `{ defaultTarget: '_self', autoPrependProtocol: false }`; phone and email only with `{ allowedProtocols: ['mailto', 'tel'], defaultProtocol: 'mailto' }`; disable auto-linking with `{ linkOnPaste: false }`. To track saved links, check `args.command === 'link' && args.status === 'success' && args.value.operation !== 'remove'` in `commandExecuted`.
+
+## Pitfalls and troubleshooting
+
+- **Link button missing**: include `'Link'` in `toolbarSettings.items`; with a custom `extensions` array add `linkExtension`.
+- **Programmatic links bypass `allowedProtocols`**: validate in `beforeCommandExecute` or before calling `apply()`.
+- **Wrong quick toolbar names**: use `'Open' | 'Copy' | 'Edit' | 'Remove'`, not `'OpenLink'` etc. (the source doc comment on `quickToolbarSettings.link` uses the long names, but the real values are the short ones).
+- **No `rel` builder**: set `rel` through `beforeCommandExecute`.
+- **"Open in new window" unchecked still opens a new tab**: unchecked means `defaultTarget`, which is `'_blank'` by default; set `'_self'` or `''`.
+- **Old API names do not exist**: no `Inject`, `insertLink` toolbar string or `executeCommand('createLink')`. Use `'Link'`, `linkExtension`, `beforeCommandExecute`/`commandExecuted` and `commands().link()`.
 
 ## API references
 

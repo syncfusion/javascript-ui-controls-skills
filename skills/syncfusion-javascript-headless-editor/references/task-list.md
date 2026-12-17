@@ -21,10 +21,10 @@ The `taskListExtension` registers the `taskList` container and `taskItem` nodes 
 ```
 
 ```ts
-import { HeadlessEditor, taskListExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, taskListExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [taskListExtension]
+    extensions: [basicExtensions, taskListExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -48,10 +48,11 @@ The `task-list` extension supports configuring container attributes, item attrib
 | `itemHtmlAttributes` | Custom HTML attributes applied to each `<li data-type="taskItem">` element. | `{}` |
 
 ```ts
-import { HeadlessEditor, taskListExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, taskListExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
+        basicExtensions,
         taskListExtension.configure({
             nested: true,
             htmlAttributes: { class: 'custom-task-list' }
@@ -76,9 +77,17 @@ editor.commands.toggleTaskList();
 editor.commands.toggleTaskList({ checked: true });
 ```
 
+## Keyboard shortcuts
+
+| Action | Windows | Mac |
+|--------|---------|-----|
+| Toggle Task List | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>7</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>7</kbd> |
+| Toggle Task Checked | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | <kbd>⌘</kbd> + <kbd>Enter</kbd> |
+
 ## Input rules
 
-Type `[]` or `[ ]` followed by a space at the start of a line to create a task list with an unchecked item.
+* Type `-[ ]` followed by a space at the start of a line to create a task list with an unchecked item.
+* Type `-[x]` followed by a space at the start of a line to create a task list with a checked item.
 
 ## API references
 

@@ -22,10 +22,10 @@ The `collapsibleExtension` registers the `collapsible` block node for expandable
 ```
 
 ```ts
-import { HeadlessEditor, collapsibleExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, collapsibleExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [collapsibleExtension]
+    extensions: [basicExtensions, collapsibleExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -51,10 +51,11 @@ The `collapsible` extension exposes an `htmlAttributes` option that adds custom 
 ```
 
 ```ts
-import { HeadlessEditor, collapsibleExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, collapsibleExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
+        basicExtensions,
         collapsibleExtension.configure({
             htmlAttributes: { class: 'custom-collapsible' }
         })
@@ -70,6 +71,12 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 | `toggleCollapsible({ triggerType, level? })` | Wraps the current block in a collapsible, or unwraps it if the selection is already inside one. `triggerType` selects the block type of the collapsible trigger child: `heading` or `paragraph`. When `triggerType` is `heading`, `level` sets the heading level (1 to 6) and defaults to `1`. |
 | `collapse({ pos? })` | Sets `collapsed` to `true` on the nearest collapsible ancestor. Pass an explicit document `pos` to target a specific collapsible (used by custom NodeViews). |
 | `expand({ pos? })` | Sets `collapsed` to `false` on the nearest collapsible ancestor. Pass an explicit document `pos` to target a specific collapsible (used by custom NodeViews). |
+| `splitCollapsible()` | Splits the collapsible at the cursor. |
+| `enterCollapsible()` | Handles <kbd>Enter</kbd> inside a collapsible (used by the keymap). |
+| `backspaceCollapsible()` | Handles <kbd>Backspace</kbd> inside a collapsible (used by the keymap). |
+| `deleteCollapsible()` | Handles <kbd>Delete</kbd> inside a collapsible (used by the keymap). |
+| `mergeCollapsibleBackward()` | Merges the collapsible with the previous block (used by the keymap). |
+| `mergeCollapsibleForward()` | Merges the collapsible with the next block (used by the keymap). |
 
 ```ts
 // Wrap the current block as a heading-triggered collapsible (level 1)

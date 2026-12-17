@@ -227,12 +227,14 @@ The following generic built-in commands are always available. Each entry lists t
 | `deleteText` | `DeleteTextPayload` | Delete text in a from-to-to range. |
 | `replaceText` | `ReplaceTextPayload` | Replace text in a range with a new string. |
 | `deleteRange` | `DeleteRangePayload` | Delete content in a document-position range and place the cursor at the result. |
+| `insertContent` | `InsertContentPayload` | Insert HTML, Markdown, plain text, or schema JSON (`content`, optional `options.updateSelection`, default `true`) at the selection, replacing an expanded selection. |
+| `insertContentAt` | `InsertContentAtPayload` | Same as `insertContent` plus `at` (a position or `{ from, to }` range); the position, not the selection, decides where the content goes. |
 
 ### Formatting commands
 
 | Command | Payload | Purpose |
 |---------|---------|---------|
-| `toggleMark` | `ToggleMarkPayload` | Toggle an inline mark on the current selection. |
+| `toggleMark` | `ToggleMarkPayload` | Toggle an inline mark on the current selection. The payload accepts `markType`, optional `attrs`, and optional `removeWhenPresent` (default `true`). |
 | `setMark` | `SetMarkPayload` | Apply or update an inline mark on the current selection. |
 | `removeMark` | `RemoveMarkPayload` | Remove an inline mark from the current selection. |
 
@@ -451,7 +453,14 @@ The complete list of methods on `TypedCommandsFacade`:
 | `replaceText(payload)` | Replace selected text with new content. | `boolean` |
 | `selectAll` | Select all content in the document. | `boolean` |
 | `setBulletListType(payload)` | Set the style/type of a bullet list (e.g., `disc`, `square`). | `boolean` |
-| `setCellAttribute(payload)` | Set an attribute (e.g., colspan, rowspan) on the current table cell. | `boolean` |
+| `setCellAttributes(payload)` | Set one or more attributes (e.g., `backgroundColor`, `align`) on the selected table cell(s). `colspan`, `rowspan`, and `colwidth` are rejected. | `boolean` |
+| `setTableAttributes(payload)` | Set one or more attributes on the table at the cursor. | `boolean` |
+| `mergeCells(payload?)` | Merge the selected table cells or the current cell with its neighbors. | `boolean` |
+| `splitCell(payload?)` | Split the current table cell. | `boolean` |
+| `setFreezeRowMode(payload)` | Set header-row scroll behavior (`'pushOff'` or `'none'`) for the current table. | `boolean` |
+| `toggleRowNumbers` | Toggle row number labels for the current table. | `boolean` |
+| `insertContent(payload)` | Insert HTML, Markdown, plain text, or schema JSON at the selection. | `boolean` |
+| `insertContentAt(payload)` | Insert content at a position or range, independent of the selection. | `boolean` |
 | `setCodeBlock(payload?)` | Convert current block to a code block. | `boolean` |
 | `setCodeBlockLanguage(payload)` | Set or change the language syntax highlighting in a code block. | `boolean` |
 | `setColor(payload)` | Apply color to selected text (hex, rgb, or named). | `boolean` |
@@ -464,7 +473,7 @@ The complete list of methods on `TypedCommandsFacade`:
 | `setImageAlign(payload)` | Set alignment for the currently selected image (`left`, `center`, `right`). | `boolean` |
 | `setImageDimension(payload)` | Set width and height for the currently selected image (in pixels). | `boolean` |
 | `setImageDisplay(payload)` | Set display mode for the currently selected image (`inline`, `block`). | `boolean` |
-| `setImageWrap(payload)` | Set text wrapping behavior for the currently selected image (`none`, `tight`, `square`). | `boolean` |
+| `setImageWrap(payload)` | Set text wrapping behavior for the currently selected image (`left`, `right`, `none`). | `boolean` |
 | `setLink(payload)` | Apply or update a hyperlink on selected text. | `boolean` |
 | `setOrderedListType(payload)` | Set the style/type of an ordered list (e.g., `decimal`, `roman`). | `boolean` |
 | `setParagraph` | Convert current block to a paragraph. | `boolean` |
@@ -476,23 +485,23 @@ The complete list of methods on `TypedCommandsFacade`:
 | `toLowerCase` | Convert selected text to lowercase. | `boolean` |
 | `toUpperCase` | Convert selected text to uppercase. | `boolean` |
 | `toggleBlockQuote` | Toggle block quote formatting on the current block. | `boolean` |
-| `toggleBold` | Toggle bold (strong) formatting on the current selection. | `boolean` |
+| `toggleBold(payload?)` | Toggle bold (strong) formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
 | `toggleBulletList(payload?)` | Toggle bullet (unordered) list for the current block. | `boolean` |
 | `toggleCallout(payload?)` | Toggle callout (highlighted note) formatting on the current block. | `boolean` |
 | `toggleCaption(payload?)` | Toggle a caption on the currently selected image. | `boolean` |
 | `toggleCodeBlock(payload?)` | Toggle code block on current block. | `boolean` |
-| `toggleCodeMark` | Toggle inline code formatting on the current selection. | `boolean` |
+| `toggleCodeMark(payload?)` | Toggle inline code formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
 | `toggleCollapsible(payload?)` | Toggle collapsible (expandable) section on the current block. | `boolean` |
 | `toggleHeaderColumn` | Toggle the header column status of the current column. | `boolean` |
 | `toggleHeaderRow` | Toggle the header row status of the current row. | `boolean` |
-| `toggleItalic` | Toggle italic (emphasis) formatting on the current selection. | `boolean` |
+| `toggleItalic(payload?)` | Toggle italic (emphasis) formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
 | `toggleOrderedList(payload?)` | Toggle ordered (numbered) list for the current block. | `boolean` |
-| `toggleStrikethrough` | Toggle strikethrough formatting on the current selection. | `boolean` |
-| `toggleSubscript` | Toggle subscript formatting on the current selection. | `boolean` |
-| `toggleSuperscript` | Toggle superscript formatting on the current selection. | `boolean` |
+| `toggleStrikethrough(payload?)` | Toggle strikethrough formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
+| `toggleSubscript(payload?)` | Toggle subscript formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
+| `toggleSuperscript(payload?)` | Toggle superscript formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
 | `toggleTaskChecked(payload?)` | Toggle the checked state of a task list item. | `boolean` |
 | `toggleTaskList(payload?)` | Toggle task list (checklist) for the current block. | `boolean` |
-| `toggleUnderline` | Toggle underline formatting on the current selection. | `boolean` |
+| `toggleUnderline(payload?)` | Toggle underline formatting on the current selection. Accepts an optional `removeWhenPresent` (default `true`). | `boolean` |
 | `undo` | Undo the last editor change. | `boolean` |
 | `unsetColor` | Remove color formatting from selected text. | `boolean` |
 | `unsetFontFamily` | Remove custom font family from selected text. | `boolean` |
@@ -508,7 +517,7 @@ The complete list of methods on `TypedCommandsFacade`:
 
 The complete list of methods on `TypedCanFacade` (all return `boolean`):
 
-`addCaption`, `backspaceCollapsible`, `clearCodeBlock`, `clearFormatting`, `clearSelection`, `collapse`, `deleteCollapsible`, `deleteColumn`, `deleteListItem`, `deleteNode`, `deleteRange`, `deleteRow`, `deleteTable`, `deleteText`, `enterCollapsible`, `exitCode`, `expand`, `indent`, `indentCodeBlock`, `indentListItem`, `inputRuleInsert`, `inputRuleMark`, `inputRuleTransform`, `inputRuleWrap`, `insertColumnAfter`, `insertColumnBefore`, `insertImage`, `insertNode`, `insertParagraphInCell`, `insertRowAfter`, `insertRowBefore`, `insertTable`, `insertText`, `joinListBackward`, `mergeCollapsibleBackward`, `mergeCollapsibleForward`, `moveNode`, `moveToNextCell`, `moveToPreviousCell`, `outdent`, `outdentCodeBlock`, `outdentListItem`, `redo`, `removeCaption`, `removeImage`, `replaceText`, `selectAll`, `setBulletListType`, `setCellAttribute`, `setCodeBlock`, `setCodeBlockLanguage`, `setColor`, `setFontFamily`, `setFontSize`, `setHardBreak`, `setHeading`, `setHighlight`, `setHorizontalRule`, `setImageAlign`, `setImageDimension`, `setImageDisplay`, `setImageWrap`, `setLink`, `setOrderedListType`, `setParagraph`, `setSelection`, `setTextAlign`, `splitBlock`, `splitCollapsible`, `splitListItem`, `toLowerCase`, `toUpperCase`, `toggleBlockQuote`, `toggleBold`, `toggleBulletList`, `toggleCallout`, `toggleCaption`, `toggleCodeBlock`, `toggleCodeMark`, `toggleCollapsible`, `toggleHeaderColumn`, `toggleHeaderRow`, `toggleItalic`, `toggleOrderedList`, `toggleStrikethrough`, `toggleSubscript`, `toggleSuperscript`, `toggleTaskChecked`, `toggleTaskList`, `toggleUnderline`, `undo`, `unsetColor`, `unsetFontFamily`, `unsetFontSize`, `unsetHighlight`, `unsetLink`, `unsetTextAlign`, `updateImage`.
+`addCaption`, `backspaceCollapsible`, `clearCodeBlock`, `clearFormatting`, `clearSelection`, `collapse`, `deleteCollapsible`, `deleteColumn`, `deleteListItem`, `deleteNode`, `deleteRange`, `deleteRow`, `deleteTable`, `deleteText`, `enterCollapsible`, `exitCode`, `expand`, `indent`, `indentCodeBlock`, `indentListItem`, `inputRuleInsert`, `inputRuleMark`, `inputRuleTransform`, `inputRuleWrap`, `insertColumnAfter`, `insertColumnBefore`, `insertImage`, `insertNode`, `insertParagraphInCell`, `insertRowAfter`, `insertRowBefore`, `insertTable`, `insertText`, `joinListBackward`, `mergeCollapsibleBackward`, `mergeCollapsibleForward`, `moveNode`, `moveToNextCell`, `moveToPreviousCell`, `outdent`, `outdentCodeBlock`, `outdentListItem`, `redo`, `removeCaption`, `removeImage`, `replaceText`, `selectAll`, `setBulletListType`, `setCellAttributes`, `setTableAttributes`, `mergeCells`, `splitCell`, `setFreezeRowMode`, `toggleRowNumbers`, `insertContent`, `insertContentAt`, `setCodeBlock`, `setCodeBlockLanguage`, `setColor`, `setFontFamily`, `setFontSize`, `setHardBreak`, `setHeading`, `setHighlight`, `setHorizontalRule`, `setImageAlign`, `setImageDimension`, `setImageDisplay`, `setImageWrap`, `setLink`, `setOrderedListType`, `setParagraph`, `setSelection`, `setTextAlign`, `splitBlock`, `splitCollapsible`, `splitListItem`, `toLowerCase`, `toUpperCase`, `toggleBlockQuote`, `toggleBold`, `toggleBulletList`, `toggleCallout`, `toggleCaption`, `toggleCodeBlock`, `toggleCodeMark`, `toggleCollapsible`, `toggleHeaderColumn`, `toggleHeaderRow`, `toggleItalic`, `toggleOrderedList`, `toggleStrikethrough`, `toggleSubscript`, `toggleSuperscript`, `toggleTaskChecked`, `toggleTaskList`, `toggleUnderline`, `undo`, `unsetColor`, `unsetFontFamily`, `unsetFontSize`, `unsetHighlight`, `unsetLink`, `unsetTextAlign`, `updateImage`.
 
 #### TypedChain
 
@@ -525,5 +534,5 @@ The complete list of methods on `TypedCanFacade` (all return `boolean`):
 
 The chainable methods on `TypedChain` mirror the methods on `TypedCommandsFacade` with the addition of a `payload` parameter where applicable. The full list:
 
-`addCaption`, `backspaceCollapsible`, `clearCodeBlock`, `clearFormatting`, `clearSelection`, `collapse`, `deleteCollapsible`, `deleteColumn`, `deleteListItem`, `deleteNode(payload: DeleteNodePayload)`, `deleteRange(payload: DeleteRangePayload)`, `deleteRow`, `deleteTable`, `deleteText(payload: DeleteTextPayload)`, `enterCollapsible`, `exitCode`, `expand`, `indent`, `indentCodeBlock`, `indentListItem`, `inputRuleInsert(payload: InputRuleInsertPayload)`, `inputRuleMark(payload: InputRuleMarkPayload)`, `inputRuleTransform(payload: InputRuleTransformPayload)`, `inputRuleWrap(payload: InputRuleWrapPayload)`, `insertColumnAfter`, `insertColumnBefore`, `insertImage(payload: InsertImagePayload)`, `insertNode(payload: InsertNodePayload)`, `insertParagraphInCell`, `insertRowAfter`, `insertRowBefore`, `insertTable(payload: InsertTablePayload)`, `insertText(payload: InsertTextPayload)`, `joinListBackward`, `mergeCollapsibleBackward`, `mergeCollapsibleForward`, `moveNode(payload: MoveNodePayload)`, `moveToNextCell`, `moveToPreviousCell`, `outdent`, `outdentCodeBlock`, `outdentListItem`, `removeCaption`, `removeImage`, `replaceText(payload: ReplaceTextPayload)`, `selectAll`, `setBulletListType(payload: SetBulletListTypePayload)`, `setCellAttribute(payload: SetCellAttributePayload)`, `setCodeBlock`, `setCodeBlockLanguage(payload: SetCodeBlockLanguagePayload)`, `setColor(payload: SetColorPayload)`, `setFontFamily(payload: SetFontFamilyPayload)`, `setFontSize(payload: SetFontSizePayload)`, `setHardBreak`, `setHeading(payload: SetHeadingPayload)`, `setHighlight(payload: SetHighlightPayload)`, `setHorizontalRule`, `setImageAlign(payload: SetImageAlignPayload)`, `setImageDimension(payload: SetImageDimensionPayload)`, `setImageDisplay(payload: SetImageDisplayPayload)`, `setImageWrap(payload: SetImageWrapPayload)`, `setLink(payload: SetLinkPayload)`, `setMark(payload: SetMarkPayload)`, `setOrderedListType(payload: SetOrderedListTypePayload)`, `setParagraph`, `setSelection(payload: SetSelectionPayload)`, `setTextAlign(payload: SetTextAlignPayload)`, `splitBlock`, `splitCollapsible`, `splitListItem`, `toggleBlockQuote`, `toggleBold`, `toggleBulletList(payload: ToggleBulletListPayload)`, `toggleCallout(payload: ToggleCalloutPayload)`, `toggleCaption(payload: ToggleCaptionPayload)`, `toggleCodeBlock`, `toggleCodeMark`, `toggleCollapsible(payload: ToggleCollapsiblePayload)`, `toggleHeaderColumn`, `toggleHeaderRow`, `toggleItalic`, `toggleMark(payload: ToggleMarkPayload)`, `toggleOrderedList(payload: ToggleOrderedListPayload)`, `toggleStrikethrough`, `toggleSubscript`, `toggleSuperscript`, `toggleTaskChecked(payload: ToggleTaskCheckedPayload)`, `toggleTaskList(payload: ToggleTaskListPayload)`, `toggleUnderline`, `unsetColor`, `unsetFontFamily`, `unsetFontSize`, `unsetHighlight`, `unsetLink`, `unsetTextAlign`, `updateImage(payload: UpdateImagePayload)`.
+`addCaption`, `backspaceCollapsible`, `clearCodeBlock`, `clearFormatting`, `clearSelection`, `collapse`, `deleteCollapsible`, `deleteColumn`, `deleteListItem`, `deleteNode(payload: DeleteNodePayload)`, `deleteRange(payload: DeleteRangePayload)`, `deleteRow`, `deleteTable`, `deleteText(payload: DeleteTextPayload)`, `enterCollapsible`, `exitCode`, `expand`, `indent`, `indentCodeBlock`, `indentListItem`, `inputRuleInsert(payload: InputRuleInsertPayload)`, `inputRuleMark(payload: InputRuleMarkPayload)`, `inputRuleTransform(payload: InputRuleTransformPayload)`, `inputRuleWrap(payload: InputRuleWrapPayload)`, `insertColumnAfter`, `insertColumnBefore`, `insertImage(payload: InsertImagePayload)`, `insertNode(payload: InsertNodePayload)`, `insertParagraphInCell`, `insertRowAfter`, `insertRowBefore`, `insertTable(payload: InsertTablePayload)`, `insertText(payload: InsertTextPayload)`, `joinListBackward`, `mergeCollapsibleBackward`, `mergeCollapsibleForward`, `moveNode(payload: MoveNodePayload)`, `moveToNextCell`, `moveToPreviousCell`, `outdent`, `outdentCodeBlock`, `outdentListItem`, `removeCaption`, `removeImage`, `replaceText(payload: ReplaceTextPayload)`, `selectAll`, `setBulletListType(payload: SetBulletListTypePayload)`, `setCellAttributes(payload: SetCellAttributesPayload)`, `setTableAttributes(payload: SetTableAttributesPayload)`, `mergeCells(payload?: MergeCellsPayload)`, `splitCell(payload?: SplitCellPayload)`, `setFreezeRowMode(payload: FreezeRowPayload)`, `toggleRowNumbers`, `insertContent(payload: InsertContentPayload)`, `insertContentAt(payload: InsertContentAtPayload)`, `setCodeBlock`, `setCodeBlockLanguage(payload: SetCodeBlockLanguagePayload)`, `setColor(payload: SetColorPayload)`, `setFontFamily(payload: SetFontFamilyPayload)`, `setFontSize(payload: SetFontSizePayload)`, `setHardBreak`, `setHeading(payload: SetHeadingPayload)`, `setHighlight(payload: SetHighlightPayload)`, `setHorizontalRule`, `setImageAlign(payload: SetImageAlignPayload)`, `setImageDimension(payload: SetImageDimensionPayload)`, `setImageDisplay(payload: SetImageDisplayPayload)`, `setImageWrap(payload: SetImageWrapPayload)`, `setLink(payload: SetLinkPayload)`, `setMark(payload: SetMarkPayload)`, `setOrderedListType(payload: SetOrderedListTypePayload)`, `setParagraph`, `setSelection(payload: SetSelectionPayload)`, `setTextAlign(payload: SetTextAlignPayload)`, `splitBlock`, `splitCollapsible`, `splitListItem`, `toggleBlockQuote`, `toggleBold(payload?: ToggleBoldPayload)`, `toggleBulletList(payload: ToggleBulletListPayload)`, `toggleCallout(payload: ToggleCalloutPayload)`, `toggleCaption(payload: ToggleCaptionPayload)`, `toggleCodeBlock`, `toggleCodeMark(payload?: ToggleCodeMarkPayload)`, `toggleCollapsible(payload: ToggleCollapsiblePayload)`, `toggleHeaderColumn`, `toggleHeaderRow`, `toggleItalic(payload?: ToggleItalicPayload)`, `toggleMark(payload: ToggleMarkPayload)`, `toggleOrderedList(payload: ToggleOrderedListPayload)`, `toggleStrikethrough(payload?: ToggleStrikethroughPayload)`, `toggleSubscript(payload?: ToggleSubscriptPayload)`, `toggleSuperscript(payload?: ToggleSuperscriptPayload)`, `toggleTaskChecked(payload: ToggleTaskCheckedPayload)`, `toggleTaskList(payload: ToggleTaskListPayload)`, `toggleUnderline(payload?: ToggleUnderlinePayload)`, `unsetColor`, `unsetFontFamily`, `unsetFontSize`, `unsetHighlight`, `unsetLink`, `unsetTextAlign`, `updateImage(payload: UpdateImagePayload)`.
 

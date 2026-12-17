@@ -325,39 +325,64 @@ const aiAssistView: AIAssistView = new AIAssistView({
 
 ## MCP Server Integration
 
-Model Context Protocol (MCP) servers provide additional context and tools for AI models.
+Model Context Protocol (MCP) servers provide tools to the model. AI AssistView supports remote MCP servers (Streamable HTTP or SSE) through the `mcpServers` property. The model can call their tools, and each tool appears as a connector in the Skills & connectors view.
 
-### MCP Integration Example
+### Configuring Remote MCP Servers
+
+The [mcpServers](https://ej2.syncfusion.com/javascript/documentation/api/ai-assistview#mcpservers) property takes an array of server objects. Each object has the following fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | Connector id (letters, digits, `_`, `-`). Also the MCP server label. |
+| `name` | `string` | Name shown for the connector. |
+| `url` | `string` | Server URL, for example `https://mcp.deepwiki.com/mcp`. |
+| `description` | `string` | Optional description. |
+| `authorization` | `string` | Optional OAuth access token or API key, sent as a bearer token. |
+| `headers` | `{ [key: string]: string }` | Optional extra headers for the MCP server. |
+
+The default value is `[]`. The property is used by providers that support MCP servers (OpenAI). It replaces the provider's `mcpServers` option when set. Providers without MCP support ignore it.
 
 ```typescript
 import { AIAssistView } from '@syncfusion/ej2-interactive-chat';
-import { marked } from 'marked';
+
+const aiAssistView: AIAssistView = new AIAssistView({
+    mcpServers: [
+        {
+            id: 'deepwiki',
+            name: 'DeepWiki',
+            url: 'https://mcp.deepwiki.com/mcp',
+            description: 'Answers questions about GitHub repositories'
+        }
+    ]
+});
+aiAssistView.appendTo('#assistview');
+```
+
+### Tool Approval for MCP Tools
+
+Tools discovered on an MCP server ask for approval until the user allows them. The permission of each tool is set in the Skills & connectors view. Enable `enablePermissionMode` to show the permission button in the prompt input. Listen to the [toolApproval](https://ej2.syncfusion.com/javascript/documentation/api/ai-assistview#toolapproval) event to record approval decisions.
+
+### Custom MCP Backend (UG Pattern)
+
+The Syncfusion MCP guide in the user documentation shows a different pattern: a Node.js Express server that exposes SSE endpoints and a REST endpoint (`POST /assist/chat`), with the `promptRequest` event sending each prompt to that server. Use this pattern when you run your own backend. It does not use the `mcpServers` property.
+
+```typescript
+import { AIAssistView } from '@syncfusion/ej2-interactive-chat';
 
 const aiAssistView: AIAssistView = new AIAssistView({
     promptRequest: async (args) => {
-        try {
-            const response = await fetch('http://localhost:3000/mcp/query', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    prompt: args.prompt,
-                    context: {
-                        conversationHistory: aiAssistView.prompts
-                    }
-                })
-            });
-
-            const data = await response.json();
-            const htmlResponse = marked.parse(data.response);
-            aiAssistView.addPromptResponse(htmlResponse);
-        } catch (error) {
-            aiAssistView.addPromptResponse('⚠️ Error connecting to MCP server.');
-        }
+        const response = await fetch('http://localhost:3000/assist/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: args.prompt })
+        });
+        const data = await response.json();
+        aiAssistView.addPromptResponse(data.response);
     }
 });
 ```
+
+Source conflict: the user guide's server runs MCP tools inside your own backend. The source treats `mcpServers` as remote servers the provider calls directly. Both are documented here; the source behaviour is the `mcpServers` description above.
 
 ---
 

@@ -8,30 +8,9 @@
   - [Configuration Options](#configuration-options)
   - [Configure Placeholder](#configure-placeholder)
   - [Dynamic Placeholders](#dynamic-placeholders)
+  - [Update Placeholders at Runtime](#update-placeholders-at-runtime)
   - [API references](#api-references)
-- [Text Alignment](#text-alignment)
-  - [Overview](#overview)
-  - [Register the Extension](#register-the-extension)
-  - [Configuration Options](#configuration-options)
-  - [Configure Text Alignment](#configure-text-alignment)
-  - [Commands](#commands)
-  - [Usage](#usage)
-  - [Keyboard Shortcuts](#keyboard-shortcuts)
-  - [API references](#api-references)
-- [Indentation & Outdentation](#indentation-outdentation)
-  - [Overview](#overview)
-  - [Register the Extension](#register-the-extension)
-  - [Configure the Tab key](#configure-the-tab-key)
-  - [Commands](#commands)
-  - [Keyboard Shortcuts](#keyboard-shortcuts)
-  - [API references](#api-references)
-- [Undo and Redo](#undo-and-redo)
-  - [Overview](#overview)
-  - [Register the Extension](#register-the-extension)
-  - [Configuration Options](#configuration-options)
-  - [Configure Undo and Redo](#configure-undo-and-redo)
-  - [Commands](#commands)
-  - [Keyboard Shortcuts](#keyboard-shortcuts)
+- [Text Alignment, Indentation, and History](#text-alignment-indentation-and-history)
 - [Advanced Command Patterns](#advanced-command-patterns)
   - [Pattern 1: Command Availability Checking](#pattern-1-command-availability-checking)
   - [Pattern 2: Multi-Step Formatting](#pattern-2-multi-step-formatting)
@@ -46,10 +25,10 @@ The `placeholderExtension` displays hint text inside empty editor nodes to guide
 ### Register the Extension
 
 ```ts
-import { HeadlessEditor, placeholderExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, placeholderExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [placeholderExtension, paragraphExtension]
+    extensions: [basicExtensions, placeholderExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -70,11 +49,11 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 ### Configure Placeholder
 
 ```ts
-import { HeadlessEditor, placeholderExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, placeholderExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
-        paragraphExtension,
+        basicExtensions,
         placeholderExtension.configure({
             placeholder: 'Start typing...',
             emptyNodeClass: 'is-empty',
@@ -89,20 +68,48 @@ The `placeholder` and `emptyNodeClass` options accept either a string or a funct
 
 ### Dynamic Placeholders
 
-Use a function to render context-specific hints, for example:
+Use a function to render context-specific hints. The callback receives `{ nodeType }` and returns the text for that node type. Returning an empty string shows no placeholder for that node type.
 
 ```ts
-import { HeadlessEditor, placeholderExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, placeholderExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
-        paragraphExtension,
+        basicExtensions,
         placeholderExtension.configure({
-            placeholder: (context) => `Write a ${context.node.type.name}...`
+            placeholder: (context: { nodeType: string }): string => {
+                const hints: Record<string, string> = {
+                    paragraph: 'Write anything...',
+                    heading1: 'Title'
+                };
+                return hints[context.nodeType] ?? '';
+            }
         })
     ]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
+```
+
+Node types are the resolved type of an empty block: `paragraph`, `heading1`..`heading6`, `blockquote`, `callout`, `codeBlock`, `image`, `collapsibleHeader`, `collapsibleBody`, `bulletList`, `orderedList`, `taskList`, `tableCell`, and `tableHeader`. A list item resolves to its list.
+
+### Update Placeholders at Runtime
+
+`editor.storage.placeholder` (typed as `PlaceholderStorage`) changes placeholders without recreating the editor.
+
+| Method | Description |
+|--------|-------------|
+| `setPlaceholder(value)` | Sets the global placeholder (`string`). `null` restores the initially configured string or callback. Node-specific placeholders are kept. |
+| `setNodePlaceholder(map)` | Overrides the listed node types (`Record<string, string \| null>`). `null` removes that override. Other node types are unchanged. |
+| `getPlaceholder()` | Returns the effective text for every node type as `Record<string, string>`. |
+
+```ts
+import type { PlaceholderStorage } from '@syncfusion/ej2-headless-editor';
+
+const placeholders = editor.storage.placeholder as PlaceholderStorage;
+placeholders.setNodePlaceholder({ heading1: 'Enter document title...' });
+placeholders.setNodePlaceholder({ heading1: null }); // restore the global fallback
+placeholders.setPlaceholder('Start typing...');
+const effective = placeholders.getPlaceholder();
 ```
 
 ### API references
@@ -125,230 +132,13 @@ editor.mount(document.getElementById('editor') as HTMLElement);
 
 ---
 
-## Text Alignment
+## Text Alignment, Indentation, and History
 
-### Overview
+These features have dedicated references:
 
-The `textAlignExtension` registers the `setTextAlign` and `unsetTextAlign` commands for applying and removing block-level text alignment.
-
-### Register the Extension
-
-```ts
-import { HeadlessEditor, textAlignExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [paragraphExtension, textAlignExtension]
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-### Configuration Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `types` | Block node type names where text alignment is allowed. | `['paragraph', 'heading', 'listItem', 'taskItem']` |
-| `htmlAttributes` | HTML attributes applied to the aligned block elements. | `{}` |
-
-### Configure Text Alignment
-
-```ts
-import { HeadlessEditor, textAlignExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [
-        paragraphExtension,
-        textAlignExtension.configure({
-            types: ['paragraph', 'heading', 'blockquote']
-        })
-    ]
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-### Commands
-
-| Command | Description |
-|---------|-------------|
-| `setTextAlign({ align })` | Applies the specified alignment to the current block or selection. Accepted values: `left`, `center`, `right`, `justify`. |
-| `unsetTextAlign()` | Removes the alignment attribute from the current block or selection. |
-
-### Usage
-
-```ts
-// Apply center alignment to the current block
-editor.commands.setTextAlign({ align: 'center' });
-
-// Apply right alignment
-editor.commands.setTextAlign({ align: 'right' });
-
-// Remove alignment
-editor.commands.unsetTextAlign();
-```
-
-### Keyboard Shortcuts
-
-| Action | Windows | Mac |
-|--------|---------|-----|
-| Align Left | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>L</kbd> |
-| Align Center | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>E</kbd> |
-| Align Right | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>R</kbd> |
-| Justify | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd> | <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>J</kbd> |
-
-### API references
-
-#### TextAlignOptions
-
-`TextAlignOptions` — configuration options for the text align extension. Defines the HTML attributes and block node types where text alignment applies. Consumers can override the default block types to limit or extend alignment support.
-
-| Property | Type | Description |
-|----------|------|-------------|
-| `htmlAttributes` | `Readonly<Record<string, string>>` | HTML attributes applied to the aligned block elements. |
-| `types` | `string[]` | The block node types where text alignment is allowed. Mirrors Tiptap's `TextAlign.types` option. Consumers override this when they want to limit alignment to a subset of block types or to add support for additional ones (for example, a custom callout node). |
-
-#### Static text-align factories
-
-`HeadlessEditor` exposes two static factories for building the text-align command instances, scoped to a given set of block types. The text-align extension wires these up under the hood.
-
-| Function | Description | Returns |
-|----------|-------------|---------|
-| `setTextAlignCommand(alignableTypes)` | Build the `setTextAlign` command instance scoped to the given block types. `alignableTypes` is the set of node type names that the command is allowed to act on. The caller (the textAlign extension) wires up the actual command. | (command) |
-| `unsetTextAlignCommand(alignableTypes)` | Build the `unsetTextAlign` command instance scoped to the given block types. Mirrors `setTextAlignCommand` — same `alignableTypes` parameter, same list-aware routing. The "where does the attribute live" rule (first alignable wrapper, falling back to the listItem) is identical. | (command) |
-
----
-
-## Indentation & Outdentation
-
-### Overview
-
-The `indentOutdentExtension` registers the `indent` and `outdent` commands and wires <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> handling for structural indentation control.
-
-### Register the Extension
-
-```ts
-import { HeadlessEditor, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [paragraphExtension]
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-The Tab key behavior is controlled by the `enableTabKey` editor configuration. When `true`, the editor automatically registers `indentOutdentExtension` and plain blocks fall back to inserting 4 spaces on <kbd>Tab</kbd>.
-
-### Configure the Tab key
-
-```ts
-import { HeadlessEditor, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [paragraphExtension],
-    enableTabKey: true
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-> When `config.enableTabKey` is `true`, the editor automatically registers `indentOutdentExtension`. Register it manually only if you need to call `indent()` or `outdent()` programmatically without enabling the Tab key.
-
-### Commands
-
-| Command | Description |
-|---------|-------------|
-| `indent()` | Increases the indentation of the current block or selection by one step. |
-| `outdent()` | Decreases the indentation of the current block or selection by one step. When the block is already at the root indent, the call has no effect. |
-
-```ts
-// Increase indentation of the current block
-editor.commands.indent();
-
-// Decrease indentation
-editor.commands.outdent();
-```
-
-### Keyboard Shortcuts
-
-| Action | Windows | Mac |
-|--------|---------|-----|
-| Increase indent | <kbd>Tab</kbd> | <kbd>Tab</kbd> |
-| Decrease indent | <kbd>Shift</kbd> + <kbd>Tab</kbd> | <kbd>Shift</kbd> + <kbd>Tab</kbd> |
-| Outdent at the start of an indented block | <kbd>Backspace</kbd> | <kbd>Backspace</kbd> |
-
-> When `enableTabKey` is `true` and the cursor is not at a structural position, <kbd>Tab</kbd> inserts 4 spaces and <kbd>Shift</kbd> + <kbd>Tab</kbd> removes 4 trailing spaces.
-
-### API references
-
-#### UndoRedoOptions
-
-`UndoRedoOptions` — history plugin configuration options.
-
-| Property | Type | Description |
-|----------|------|-------------|
-| `depth` | `number` | Maximum depth of the undo history stack (default: `30`). |
-| `newGroupDelay` | `number` | Time in milliseconds after which new edits form a new history group (default: `300`). |
-
----
-
-## Undo and Redo
-
-### Overview
-
-The `undoRedoExtension` registers the `undo` and `redo` commands for navigating the editor's history stack.
-
-### Register the Extension
-
-```ts
-import { HeadlessEditor, undoRedoExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [undoRedoExtension, paragraphExtension]
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-### Configuration Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `depth` | Maximum depth of the undo history stack. | `30` |
-| `newGroupDelay` | Time in milliseconds after which a new edit forms a new history group. | `300` |
-
-### Configure Undo and Redo
-
-```ts
-import { HeadlessEditor, undoRedoExtension, paragraphExtension } from '@syncfusion/ej2-headless-editor';
-
-const editor = HeadlessEditor.create({
-    extensions: [
-        paragraphExtension,
-        undoRedoExtension.configure({
-            depth: 50,
-            newGroupDelay: 500
-        })
-    ]
-});
-editor.mount(document.getElementById('editor') as HTMLElement);
-```
-
-### Commands
-
-| Command | Description |
-|---------|-------------|
-| `undo()` | Reverts the last change in the editor history. |
-| `redo()` | Re-applies the most recently undone change. |
-
-```ts
-// Undo the last change
-editor.commands.undo();
-
-// Redo the last undone change
-editor.commands.redo();
-```
-
-### Keyboard Shortcuts
-
-| Action | Windows | Mac |
-|--------|---------|-----|
-| Undo | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | <kbd>⌘</kbd> + <kbd>Z</kbd> |
-| Redo | <kbd>Ctrl</kbd> + <kbd>Y</kbd> | <kbd>⌘</kbd> + <kbd>Y</kbd> |
+- [text-align.md](text-align.md)
+- [indent-outdent.md](indent-outdent.md)
+- [undo-redo.md](undo-redo.md)
 
 ---
 

@@ -153,12 +153,13 @@ promptRequest: (args: PromptRequestEventArgs) => {
 ### Method Signature
 
 ```typescript
-addPromptResponse(outputResponse: string | PromptModel, isFinalUpdate?: boolean): void
+addPromptResponse(response: string | PromptModel, isFinalUpdate?: boolean, details?: ResponseDetails): void
 ```
 
 - **String response**: Updates the last prompt's response
 - **PromptModel object**: Adds a new prompt-response pair or updates existing
 - **isFinalUpdate**: For streaming responses (default: true)
+- **details**: Optional `ResponseDetails` (reasoning, usage, timing, sources, suggestions, status)
 
 ## Width and Height Configuration
 

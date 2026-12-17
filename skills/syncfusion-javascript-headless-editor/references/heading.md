@@ -20,10 +20,10 @@ The `headingExtension` registers the `heading` block node, which renders semanti
 ```
 
 ```ts
-import { HeadlessEditor, headingExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, headingExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
-    extensions: [headingExtension]
+    extensions: [basicExtensions, headingExtension]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
@@ -45,17 +45,20 @@ The `heading` extension exposes an `htmlAttributes` option that adds custom HTML
 | `htmlAttributes` | `Record<string, string>` | `{}` | Custom HTML attributes applied to the rendered heading element. |
 
 ```ts
-import { HeadlessEditor, headingExtension } from '@syncfusion/ej2-headless-editor';
+import { HeadlessEditor, basicExtensions, headingExtension } from '@syncfusion/ej2-headless-editor';
 
 const editor = HeadlessEditor.create({
     extensions: [
         headingExtension.configure({
             htmlAttributes: { class: 'custom-heading' }
-        })
+        }),
+        basicExtensions
     ]
 });
 editor.mount(document.getElementById('editor') as HTMLElement);
 ```
+
+Place the configured extension before `basicExtensions`; the first registration of an extension wins.
 
 ## Commands
 

@@ -365,3 +365,49 @@ let gantt: Gantt = new Gantt({
 | `footer.rows` | array | Array of row objects with `cells[]` |
 | `multipleExport.type` | string | `'AppendToSheet'` \| `'NewSheet'` |
 | `multipleExport.blankRows` | number | Blank rows between Gantt exports in `AppendToSheet` mode (default: 5) |
+
+---
+
+## ICS Export
+
+Export task schedules as iCalendar `.ics` using `IcsExport`.
+
+Inject `Toolbar` and `IcsExport`, set `allowIcsExport: true`, and call `icsExport(options)` from the toolbar click:
+
+```typescript
+import { Gantt, Toolbar, IcsExport } from '@syncfusion/ej2-gantt';
+
+Gantt.Inject(Toolbar, IcsExport);
+
+let gantt: Gantt = new Gantt({
+    dataSource: GanttData,
+    allowIcsExport: true,
+    toolbar: ['IcsExport'],
+    toolbarClick: function(args: any) {
+        if (args.item.id === 'Gantt_icsexport') {
+            gantt.icsExport({
+                fileName: 'project-schedule.ics',
+                includeSummaryTasks: false,
+                includeMilestones: false,
+                includeUnscheduledTasks: false,
+                timezone: 'UTC'
+            });
+        }
+    }
+});
+gantt.appendTo('#Gantt');
+```
+
+| ICS option | Type | Behavior |
+|---|---|---|
+| `fileName` | `string` | Exported filename |
+| `includeSummaryTasks` | `boolean` | Include parent/summary tasks; default excludes |
+| `includeMilestones` | `boolean` | Include milestones; default excludes |
+| `includeUnscheduledTasks` | `boolean` | Include unscheduled tasks; default excludes |
+| `timezone` | `string` | Source timezone used during date serialization |
+
+- Summary tasks represent parent rows.
+- Milestones require duration-zero/mapped milestone data.
+- Unscheduled tasks require explicit inclusion.
+- Calendars influence scheduled task dates before export.
+- Resources, baselines, labels, S-Curve, and progress-line visuals are not ICS entities.
