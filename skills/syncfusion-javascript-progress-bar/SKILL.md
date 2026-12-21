@@ -3,7 +3,7 @@ name: syncfusion-javascript-progress-bar
 description: Implement Syncfusion Progress Bar components in TypeScript and JavaScript for visual progress tracking. Use when you need to show determinate, indeterminate, or buffered progress in linear or circular shapes with animations, customization, and accessibility support.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

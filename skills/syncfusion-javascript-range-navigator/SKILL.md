@@ -3,7 +3,7 @@ name: syncfusion-javascript-range-navigator
 description: Create interactive range navigators in Syncfusion TypeScript and JavaScript for data visualization and range selection. Immediately use this skill when user needs to build range selectors, filter large datasets, select date ranges, visualize time-series data, integrate with charts, configure period selectors, customize range appearance, handle user interactions, export visualizations, or implement lightweight range navigators. Works with TypeScript (module-based) and JavaScript (CDN/ES5).
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

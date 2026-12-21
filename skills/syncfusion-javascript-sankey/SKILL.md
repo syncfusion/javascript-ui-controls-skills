@@ -3,7 +3,7 @@ name: syncfusion-javascript-sankey
 description: Create interactive Sankey diagrams in Syncfusion TypeScript and JavaScript. Use this skill when user needs to visualize data flows, create flow diagrams, configure nodes and links, customize Sankey appearance, add tooltips and legends, implement interactivity, handle data hierarchies, export charts, or work with flow-based visualizations. Works with TypeScript (module-based) and JavaScript (CDN/ES5).
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

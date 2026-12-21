@@ -3,7 +3,7 @@ name: syncfusion-javascript-workflow-designer
 description: Build, run, and customize visual workflows with the Syncfusion TypeScript (ES module) Workflow Designer (WorkflowDesigner from @syncfusion/ej2-workflow-designer). Trigger for setup, loading workflow JSON, built-in and custom steps (triggers, API request, condition, loop, approve, AI), connections and ports, expressions, validation, in-browser execution and events, host integration (notify, custom execution, request interception), import/export, AI Assist, step templates, appearance, localization, and accessibility.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

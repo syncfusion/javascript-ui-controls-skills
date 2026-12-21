@@ -3,7 +3,7 @@ name: syncfusion-javascript-form-renderer
 description: Comprehensive guide to implementing, configuring, and customizing Syncfusion JavaScript Form Renderer forms from JSON schemas using the TypeScript module workflow. Use when building or troubleshooting forms, choosing supported field widgets, configuring field UI and templates, arranging panels, tables, tabs, cards, and wizard pages, rendering matrix questions or repeatable dynamic panels, binding dropdown, multiselect, and checkbox-group options to remote data, configuring grid data sources, conditional data, columns, expressions, validation, remote search, sorting, filters, and paging, adding built-in or custom validation, applying conditional rules, dependent dropdowns, dynamic min/max ranges, expression-driven values, or individual and grouped form actions. All implementation examples use TypeScript ES modules.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion JavaScript Form Renderer

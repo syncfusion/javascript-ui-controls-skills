@@ -3,7 +3,7 @@ name: syncfusion-javascript-circular-gauge
 description: Guide to implementing Syncfusion Circular Gauge in TypeScript and JavaScript. Immediately use this skill when user needs to visualize numeric values on a circular scale, configure axes and pointers, add ranges and annotations, customize gauge appearance, implement animations, handle user interactions with tooltips and legends, export gauges to images, or optimize performance. Works with TypeScript (module-based) and JavaScript (CDN/ES5).
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

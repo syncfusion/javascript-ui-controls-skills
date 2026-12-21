@@ -3,7 +3,7 @@ name: syncfusion-javascript-gantt-chart
 description: "Implement Syncfusion Gantt Chart using JavaScript/TypeScript (Essential JS 2). Use this when working with ej2-gantt component for project scheduling, task dependencies, and timeline management. Covers full Gantt implementation including data binding, task scheduling (auto/manual/custom, week/month duration units), columns (serial number, stacked, aggregate), resources, timeline configuration, WBS, resource view, critical path, primary and multiple baselines, filtering, sorting, editing (taskbar draw, copy/paste), and export functionality (Excel/PDF/ICS). Advanced features include recurring task calendars, task-calendar inheritance, non-working-time highlighting, inactive tasks, rollups, S-Curve, progress line, segment tooltips, cross-page dependencies, DOM virtualization, and timeline virtualization."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Implementing Syncfusion Gantt Chart

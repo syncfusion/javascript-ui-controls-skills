@@ -3,7 +3,7 @@ name: syncfusion-javascript-emoji-picker
 description: "Implement the Syncfusion JavaScript Emoji Picker Control in a Vite-based TypeScript or JavaScript project. Covers setup and theme CSS, the built-in emoji set, custom items with categories, search, popup size and custom triggers, recently used emojis, inserting the selected emoji into a text area, item templates, appearance, localization and right-to-left layout, accessibility, events, and methods."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Inputs"
 ---
 

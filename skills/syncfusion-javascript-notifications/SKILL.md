@@ -3,7 +3,7 @@ name: syncfusion-javascript-notifications
 description: Comprehensive guide for implementing Syncfusion EJ2 JavaScript Notification components including Message, Skeleton, and Toast. Use this when displaying contextual messages with severity indicators (Normal, Success, Info, Warning, Error) and display variants (Text, Outlined, Filled); creating animated loading placeholders with shapes (Circle, Square, Rectangle, Text) and shimmer effects (Wave, Pulse, Fade); configuring toast notifications with positioning, animations, templates, and dismissal patterns; or customizing notification appearance and accessibility.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Notifications"
   components:
     - Message

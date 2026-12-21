@@ -3,7 +3,7 @@ name: syncfusion-javascript-modern-rich-text-editor
 description: "Implement the Syncfusion JavaScript Modern Rich Text Editor (RichTextEditorUI) in a Vite-based TypeScript project. Covers setup, extensions and presets, toolbar configuration, inline formatting, lists and checklists, tables, images, video and audio, links, block formats, slash commands, emoji and mentions, editor tools (find and replace, print, source code, import and export), AI Assist, comments, track changes, version history, real-time collaboration, events, methods, commands, localization, and accessibility."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "File Viewers & Editors"
 ---
 

@@ -3,7 +3,7 @@ name: syncfusion-javascript-circular-chart-3d
 description: Create interactive 3D circular charts (Pie, Doughnut) in Syncfusion TypeScript and JavaScript. ALWAYS use this skill when the user needs to implement 3D pie charts, 3D doughnut charts, 3D circular visualizations, data labels, legends, tooltips, or any 3D circular chart features. Immediately helpful for chart setup, data binding, customization, styling, export, and accessibility. Works with TypeScript (webpack/module-based) and JavaScript (CDN/ES5).
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

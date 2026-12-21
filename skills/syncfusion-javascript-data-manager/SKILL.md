@@ -4,7 +4,7 @@ description: Implements Syncfusion TypeScript/JavaScript(ES6+) DataManager for l
 
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "DataManager"
 ---
 

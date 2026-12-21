@@ -4,7 +4,7 @@ description: Create interactive stock charts in Syncfusion TypeScript and JavaSc
 license: "SEE LICENSE IN license"
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

@@ -3,7 +3,7 @@ name: syncfusion-javascript-ai-assistview
 description: "Implement the Syncfusion JavaScript AI AssistView control. Use this skill when users mention AI assistant interfaces, AI chat UI, conversational AI, prompt-response interfaces, OpenAI, Gemini, Ollama, LiteLLM, MCP, chat toolbars, file attachments, speech-to-text, text-to-speech, custom AI views, prompt suggestions, markdown responses, chain of thoughts, reasoning, showReasoning, reasoningEffort, telemetry, response metrics, showResponseMetrics, token usage, generative UI, interactive tool cards, registerToolUI, connectors, skills, agent approval, tool activity, plan mode, checkpoints, split view, conversation history, citations, math equations, Mermaid diagrams, AI primitives, mentionSelect, response animation, responseAnimationTemplate, loading indicator, response template, custom response UI, or interactive AI assistant interfaces. Also use for AIAssistView, ej2-interactive-chat, AI chat control, or AI conversation UI."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion JavaScript AI AssistView Component

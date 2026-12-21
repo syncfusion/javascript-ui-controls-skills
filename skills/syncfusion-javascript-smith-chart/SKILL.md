@@ -3,7 +3,7 @@ name: syncfusion-javascript-smith-chart
 description: "Guide to implementing Syncfusion SmithChart in TypeScript and JavaScript for visualizing transmission line parameters and impedance/admittance data. Use this skill ALWAYS when user needs to create smith charts, visualize network parameters, display impedance plots, configure axes and gridlines, add markers and data labels, customize legends and tooltips, or handle high-frequency circuit data visualization. Works with TypeScript (module-based) and JavaScript (CDN/ES5)."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

@@ -3,7 +3,7 @@ name: syncfusion-javascript-form-builder
 description: Comprehensive guide to implementing, configuring, and customizing the Syncfusion Essential JS 2 Form Builder with TypeScript. Use when creating a core Form Builder control, loading an initial schema, configuring constructor properties, choosing toolbox fields, defining templates, editing field properties inline, using AI-assisted authoring or wizard paging, previewing JSON, importing or exporting complete schemas, or preparing a schema for Form Renderer. Read the schema references for matrix and dynamic panel components, validation, conditions, expressions, dependent dropdowns, dynamic ranges, remote data, and Data Grid fields.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion JavaScript Form Builder
