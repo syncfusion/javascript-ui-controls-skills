@@ -175,6 +175,15 @@ Read `references/series-configuration.md` for:
 - Empty-point handling.
 - Multi-axis series.
 
+### Empty Points
+
+Read `references/empty-points.md` for:
+
+- `emptyPointSettings.xValueMode` and `xValueText` for null x values on a Category axis.
+- How `mode` and `xValueMode` interact.
+- `mode: 'Drop'` category removal on Category and DateTimeCategory axes.
+- Runtime updates and expected output.
+
 ### Axes Customization
 
 Read `references/axes-customization.md` for:
@@ -187,6 +196,16 @@ Read `references/axes-customization.md` for:
 - Axis positioning.
 - Grid and tick lines.
 - Strip lines.
+
+### Axis Break
+
+Read `references/axis-break.md` for:
+
+- Hiding an unused or large empty axis range with `breaks` (TypeScript and JavaScript).
+- `enable`, `start`, `end`, and `gap`.
+- `lineType`, `amplitude`, and `frequency` for break lines.
+- `fill`, `opacity`, and `border` for gap appearance.
+- Repeating breaks with `isRepeat`, `repeatEvery`, and `repeatUntil`.
 
 ### Features & Interaction
 
@@ -965,7 +984,7 @@ Do not add an indicator to the normal `series` collection.
 - `marker`: Configures point markers.
 - `marker.dataLabel`: Configures Cartesian Chart data labels.
 - `pointColorMapping`: Maps point colors from the data source.
-- `emptyPointSettings`: Configures missing values.
+- `emptyPointSettings`: Configures missing values (`mode` for empty y, `xValueMode`/`xValueText` for null x on a Category axis). See `references/empty-points.md`.
 - `trendlines`: Defines trendlines for a compatible series.
 - `animation`: Configures series animation.
 - `xAxisName`: Associates a series with a named X-axis.

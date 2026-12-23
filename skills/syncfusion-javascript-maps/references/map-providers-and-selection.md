@@ -923,6 +923,76 @@ args.shapeData.properties.name
 
 always exists. GeoJSON property structures vary among datasets.
 
+## Shape Selected Coordinates
+
+The `shapeSelected` event arguments include `x` and `y`. They hold the viewport coordinates (`clientX` and `clientY`) of the interaction that selected the shape. Use them to place a popup, context menu or annotation at the selected shape.
+
+Read the coordinates only after checking that they exist. Set the popup position with `px` units and `position: fixed`, so the popup uses the same coordinate space as `x` and `y`.
+
+```typescript
+import {
+    IShapeSelectedEventArgs,
+    Maps,
+    Selection
+} from '@syncfusion/ej2-maps';
+
+Maps.Inject(Selection);
+
+const map: Maps =
+    new Maps({
+        layers: [{
+            shapeData: worldMap,
+            selectionSettings: {
+                enable: true,
+                fill: 'green',
+                border: {
+                    color: 'white',
+                    width: 2
+                }
+            }
+        }],
+        shapeSelected: (
+            args: IShapeSelectedEventArgs
+        ): void => {
+            const popup: HTMLElement | null =
+                document.getElementById('shapeSelectedPopup');
+
+            if (
+                popup &&
+                args.x !== undefined &&
+                args.y !== undefined
+            ) {
+                popup.textContent =
+                    'X: ' + args.x + ', Y: ' + args.y;
+                popup.style.left = args.x + 'px';
+                popup.style.top = args.y + 'px';
+                popup.style.display = 'block';
+            }
+        }
+    });
+
+map.appendTo('#element');
+```
+
+The popup needs CSS for `position: fixed` and `display: none` by default. Set `pointer-events: none` when the popup must not block the map.
+
+```css
+#shapeSelectedPopup {
+    position: fixed;
+    display: none;
+    z-index: 1000;
+    padding: 10px 14px;
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    pointer-events: none;
+}
+```
+
+Set `textContent` instead of `innerHTML` for popup text. Shape and GeoJSON property values come from data, so they must not be inserted as HTML.
+
 ## Shape Detail Panel
 
 Use an application-owned helper that accepts an already validated region name.

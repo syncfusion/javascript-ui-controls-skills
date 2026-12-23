@@ -128,6 +128,8 @@ Use this skill when the user needs to:
 - Bind remote OData or `DataManager` data.
 - Normalize a REST API response.
 - Build valid OHLC candles from streamed market ticks.
+- Update the in-progress candle with `series.setData()`.
+- Append a new candle with `series.addPoint()`.
 - Add tooltips and crosshairs.
 - Configure a Stock Chart legend.
 - Add trendlines to compatible single-value series.
@@ -599,6 +601,27 @@ Use it for:
 - Lifecycle cleanup
 
 A raw market tick must be transformed into a valid OHLC candle before it is assigned to a Candle series.
+
+### Live Stock Chart with addPoint and setData
+
+Read:
+
+```text
+references/live-stockchart.md
+```
+
+Use it for:
+
+- Real-time Candle updates through `series.setData()`
+- Appending new candles through `series.addPoint()`
+- Tick bucketing and minute alignment
+- Animation tuning (`0` for `setData`, short duration for `addPoint`)
+- Series resolution guards against a partially destroyed chart
+- Interval disposal and `sampleInstanceId` protection
+- Bounded array retention for fixed-window live charts
+- Status panel and live-region accessibility
+
+Use `setData` while the timestamp belongs to the in-progress candle. Use `addPoint` only when the timestamp has advanced to a new bucket. Pass `0` to `setData` and a short duration to `addPoint`.
 
 ### Styling and Appearance
 
@@ -1451,6 +1474,80 @@ Disable the built-in export and print controls:
 exportType: []
 ```
 
+### Live Stock Chart with addPoint and setData
+
+Use `series.setData()` to refresh the in-progress candle and `series.addPoint()` to append a brand-new candle once the bucket has rolled.
+
+Update the in-progress candle:
+
+```typescript
+stockChart
+    .series[0]
+    .setData(
+        updatedCandle,
+        0
+    );
+```
+
+Append a new candle:
+
+```typescript
+stockChart
+    .series[0]
+    .addPoint(
+        newCandle,
+        100
+    );
+```
+
+Bucket every tick to the start of its minute:
+
+```typescript
+const ONE_MINUTE_MS: number =
+    60 * 1000;
+
+function getCurrentMinute(): number {
+    return Math.floor(
+        Date.now() /
+            ONE_MINUTE_MS
+    ) * ONE_MINUTE_MS;
+}
+```
+
+Start the stream from the `loaded` callback and stop it through a `sampleInstanceId` guard so the interval never updates a reinitialized or destroyed chart:
+
+```typescript
+loaded: (): void => {
+    startDynamicUpdates(
+        sampleInstanceId
+    );
+}
+
+function startDynamicUpdates(
+    instanceId: number
+): void {
+    stopDynamicUpdates();
+    if (
+        instanceId !==
+            sampleInstanceId ||
+        isSampleDisposing
+    ) {
+        return;
+    }
+    updateTimer =
+        window.setInterval(
+            (): void => {
+                processTick(
+                    instanceId
+                );
+            },
+            100
+        );
+}
+```
+
+Pass `0` to `setData` so per-tick updates do not animate. Reserve non-zero durations for `addPoint` so the candle transition remains smooth.
+
 ## Key Properties
 
 ### Stock Chart Level
@@ -1963,6 +2060,108 @@ close
 
 before assigning them to a Candle series.
 
+### addPoint on a Duplicate Timestamp
+
+Incorrect:
+
+```typescript
+stockChart
+    .series[0]
+    .addPoint(
+        tickPayload,
+        100
+    );
+```
+
+Correct — bucket first, then decide:
+
+```typescript
+const bucket: number = Math.floor(
+    tickPayload.time /
+        ONE_MINUTE_MS
+) * ONE_MINUTE_MS;
+
+if (bucket === currentBucket) {
+    stockChart
+        .series[0]
+        .setData(
+            mergedCandle,
+            0
+        );
+} else {
+    stockChart
+        .series[0]
+        .addPoint(
+            newCandle,
+            100
+        );
+    currentBucket = bucket;
+}
+```
+
+`addPoint` always appends. Calling it with the same timestamp as the previous point stacks a second candle on the same `x`.
+
+### Animating setData
+
+Incorrect:
+
+```typescript
+stockChart
+    .series[0]
+    .setData(
+        nextCandle,
+        300
+    );
+```
+
+Correct:
+
+```typescript
+stockChart
+    .series[0]
+    .setData(
+        nextCandle,
+        0
+    );
+```
+
+`setData` runs once per tick. Any non-zero duration replays the candle transition on every update. Reserve animation for `addPoint`.
+
+### Live Interval Survives Chart Destruction
+
+Incorrect:
+
+```typescript
+window.setInterval(
+    tick,
+    100
+);
+```
+
+Correct — capture an instance id and compare it inside the callback:
+
+```typescript
+loaded: (): void => {
+    const id: number = ++sampleInstanceId;
+    updateTimer =
+        window.setInterval(
+            (): void => {
+                if (
+                    id ===
+                        sampleInstanceId
+                ) {
+                    tick();
+                } else {
+                    stopDynamicUpdates();
+                }
+            },
+            100
+        );
+}
+```
+
+Destroying the chart without stopping the timer causes the next tick to run against a destroyed inner chart.
+
 ### Incorrect Tooltip Background
 
 Incorrect:
@@ -2126,3 +2325,10 @@ Before returning a Stock Chart implementation, verify:
 78. The final code is complete and runnable.
 79. TypeScript and JavaScript examples use equivalent mappings.
 80. Vue, React, Angular, Composition API, providers, directives, and Single File Components are not used.
+81. Live-data tick updates use `series.setData(candle, 0)`.
+82. Live-data candle rollover uses `series.addPoint(candle, duration)`.
+83. Ticks are bucketed to the candle interval before deciding between `setData` and `addPoint`.
+84. `addPoint` is never called with the same `x` as the previous candle.
+85. The streaming interval is started from the chart's `loaded` event and compared against a `sampleInstanceId`.
+86. The streaming interval is stopped and the chart is destroyed in the same disposal path.
+87. A status region carries the most recent open, high, low, close, volume, and update status in `aria-live="polite"`.

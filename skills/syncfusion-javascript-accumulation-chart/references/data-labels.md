@@ -16,6 +16,7 @@
     - [Outside Position](#outside-position)
     - [Connector Lines](#connector-lines)
   - [Smart Labels and Arrangement](#smart-labels-and-arrangement)
+    - [Smart placement of outside labels](#smart-placement-of-outside-labels)
   - [Formatting and Templates](#formatting-and-templates)
     - [Format String](#format-string)
     - [Format Placeholders](#format-placeholders)
@@ -269,7 +270,7 @@ The mapped field must exist in every relevant data object.
 
 Use `dataLabel.position` to place labels inside or outside chart segments.
 
-The supported positions are `Inside` and `Outside`. The documented default position is `Inside`.
+The supported positions are `Inside` and `Outside`. The default position is `Inside`. `dataLabel.visible` defaults to `false`.
 
 ### Inside Position
 
@@ -332,11 +333,11 @@ Common connector types include:
 - `Line`
 - `Curve`
 
-Use a moderate connector length. Excessively long connectors can make the chart difficult to follow.
+The default is `{ type: 'Line', length: null }`, rendered as 4%. Use a moderate connector length. Excessively long connectors can make the chart difficult to follow.
 
 ## Smart Labels and Arrangement
 
-Set the chart-level `enableSmartLabels` property to `true` to reduce data-label overlap.
+The chart-level `enableSmartLabels` property reduces data-label overlap. Its default is `true`.
 
 ```typescript
 const chart: AccumulationChart =
@@ -440,6 +441,158 @@ chart.appendTo('#chart');
 ```
 
 Smart labels reduce overlap but cannot guarantee a readable result when too many long labels are displayed in a small container. Increase the chart dimensions, shorten the labels, or reduce the number of visible labels when necessary.
+
+### Smart placement of outside labels
+
+EJ2 36.1.1 changed how smart labels place outside labels in Pie and Doughnut charts. There is no new property; the behaviour of existing properties changed.
+
+**Conditions.** The new placement applies only when all of these hold:
+
+- `enableSmartLabels` is `true` (the default).
+- `series.type` is `'Pie'`. A doughnut is a Pie with `innerRadius`.
+- `dataLabel.visible` is `true`.
+- `dataLabel.position` is `'Outside'`.
+- `series.radius` is a percentage or pixel value, not a data-field name.
+
+Required modules: `PieSeries` and `AccumulationDataLabel`.
+
+**Behaviour:**
+
+1. Labels and connectors stay inside the plot area computed after the title, subtitle and legend are laid out. They never cover the title or subtitle (multi-line, any `titleStyle.textAlignment`) or the legend, and a connector never crosses them. This holds after a legend toggle and after resize.
+2. When the series `radius` is below 80%, `titleStyle.position` is `Top` and there is no `subTitle`, the title is drawn next to the pie. Only labels that touch the title move.
+3. A label first tries the slot just below the previous label on the same side. Then it searches up and down near its slice, at most max(2 × label height, pie radius) away. If nothing fits, the label is hidden instead of being drawn with a very long connector. Connector length is capped (about pie radius + connector length + label height).
+4. A connector must not touch another label, another connector, or the 12 px gap between a connector end and its label, and must not pass through the pie.
+5. Labels near the top or bottom apex (within 30% of the radius from the vertical centre) may flip to the opposite side when a neighbour has no room. A label hidden in the first pass is retried on the opposite side.
+6. A `dataLabel.template` label that overlaps nothing keeps its position. Its connector ends at the label edge.
+7. A moved label is fitted to the available space. `textWrap: 'Wrap'` or `'AnyWhere'` wraps the text. `textWrap: 'Normal'` with `textOverflow: 'Ellipsis'` (default) trims with `...`. `textOverflow: 'Clip'` cuts the text. A label with no readable text left is hidden. With `textWrap` set to Wrap or AnyWhere, or with `maxWidth` set, every label is measured again at its final position. `maxWidth` (default `null`) is an upper bound on label width.
+8. With more than 30 points, the search uses bigger steps for performance.
+
+**Not affected:** Funnel, Pyramid, `position: 'Inside'`, `enableSmartLabels: false`, and Pie with `radius` mapped to a data field.
+
+**Defaults:**
+
+| Property | Default |
+|---|---|
+| `enableSmartLabels` | `true` |
+| `dataLabel.visible` | `false` |
+| `dataLabel.position` | `'Inside'` |
+| `dataLabel.textWrap` | `'Normal'` |
+| `dataLabel.textOverflow` | `'Ellipsis'` |
+| `dataLabel.maxWidth` | `null` |
+| `dataLabel.connectorStyle` | `{ type: 'Line', length: null }` (rendered as 4%) |
+| `series.radius` | `null` (rendered as `'80%'`) |
+
+**Backward compatibility.** No API changed, but label positions may differ from older versions, and some labels that used to be drawn with very long connectors are now hidden. Instead of turning off smart labels, increase the chart size, reduce `radius`, use `textWrap: 'Wrap'` with `maxWidth`, or reduce the slice count with the legend or `groupTo`.
+
+Complete TypeScript sample:
+
+```typescript
+import {
+  AccumulationChart,
+  AccumulationDataLabel,
+  PieSeries
+} from '@syncfusion/ej2-charts';
+
+AccumulationChart.Inject(
+  PieSeries,
+  AccumulationDataLabel
+);
+
+interface BrowserData {
+  x: string;
+  y: number;
+  text: string;
+}
+
+const chartData: BrowserData[] = [
+  { x: 'Chrome', y: 62, text: 'Chrome: 62%' },
+  { x: 'Safari', y: 21, text: 'Safari: 21%' },
+  { x: 'Edge', y: 11, text: 'Edge: 11%' },
+  { x: 'Firefox', y: 4, text: 'Firefox: 4%' },
+  { x: 'Opera', y: 2, text: 'Opera: 2%' }
+];
+
+const chart: AccumulationChart =
+  new AccumulationChart({
+    title: 'Browser Share',
+    enableSmartLabels: true,
+    series: [
+      {
+        type: 'Pie',
+        dataSource: chartData,
+        xName: 'x',
+        yName: 'y',
+        innerRadius: '50%',
+        dataLabel: {
+          visible: true,
+          position: 'Outside',
+          name: 'text',
+          connectorStyle: {
+            type: 'Line',
+            length: '20px'
+          }
+        }
+      }
+    ]
+  });
+
+chart.appendTo('#chart');
+```
+
+JavaScript (global script):
+
+```javascript
+ej.charts.AccumulationChart.Inject(
+  ej.charts.PieSeries,
+  ej.charts.AccumulationDataLabel
+);
+
+var chart = new ej.charts.AccumulationChart({
+  title: 'Browser Share',
+  enableSmartLabels: true,
+  series: [
+    {
+      type: 'Pie',
+      dataSource: [
+        { x: 'Chrome', y: 62, text: 'Chrome: 62%' },
+        { x: 'Safari', y: 21, text: 'Safari: 21%' },
+        { x: 'Edge', y: 11, text: 'Edge: 11%' },
+        { x: 'Firefox', y: 4, text: 'Firefox: 4%' },
+        { x: 'Opera', y: 2, text: 'Opera: 2%' }
+      ],
+      xName: 'x',
+      yName: 'y',
+      innerRadius: '50%',
+      dataLabel: {
+        visible: true,
+        position: 'Outside',
+        name: 'text',
+        connectorStyle: {
+          type: 'Line',
+          length: '20px'
+        }
+      }
+    }
+  ]
+});
+
+chart.appendTo('#chart');
+```
+
+Expected output: all five labels are outside the doughnut, none covers the title, no labels overlap, and all labels are inside the chart.
+
+**Tuning and disabling:**
+
+- Long labels: set `textWrap: 'Wrap'` and `maxWidth`, or keep `textWrap: 'Normal'` with `textOverflow: 'Ellipsis'` or `'Clip'`.
+- Hidden labels: increase the chart size, reduce `radius`, or group small slices with `groupTo`.
+- Shorter connectors: set `connectorStyle.length` (for example `'20px'`).
+- To restore unmanaged placement, set `enableSmartLabels: false`. Labels may then overlap each other, the title or the legend.
+
+API links:
+
+- [enableSmartLabels](https://ej2.syncfusion.com/documentation/api/accumulation-chart/accumulationChartModel/#enablesmartlabels)
+- [AccumulationSeriesModel.dataLabel](https://ej2.syncfusion.com/documentation/api/accumulation-chart/accumulationSeriesModel/#datalabel)
+- [AccumulationDataLabelSettingsModel](https://ej2.syncfusion.com/documentation/api/accumulation-chart/accumulationDataLabelSettingsModel/) (`position`, `textWrap`, `textOverflow`, `maxWidth`, `template`, `connectorStyle`)
 
 ## Formatting and Templates
 
@@ -715,7 +868,7 @@ Common wrapping modes include:
 - `Wrap`
 - `AnyWhere`
 
-Use an exact value supported by the installed EJ2 package version.
+The default is `Normal`. With `Normal`, `textOverflow` (`Ellipsis` by default, or `Clip`) controls trimming. `maxWidth` defaults to `null`.
 
 ## Complete TypeScript Example
 

@@ -1019,6 +1019,10 @@ interface IShapeSelectedEventArgs {
 
     // Target element
     target?: string;
+
+    // Viewport coordinates of the selecting mouse or touch interaction
+    x?: number;
+    y?: number;
 }
 ```
 

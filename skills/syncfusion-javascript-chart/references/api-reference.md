@@ -370,12 +370,15 @@ trendlines: [{
 **Properties:**
 ```typescript
 emptyPointSettings: {
-  mode: 'Gap' | 'Zero' | 'Drop' | 'Average',
-  fill: string,
-  border: Border,
-  opacity: number
+  mode: 'Gap' | 'Zero' | 'Drop' | 'Average',   // default 'Gap'; empty y values
+  xValueMode: 'Gap' | 'Drop' | 'Show',          // default 'Gap'; null x values, Category axis only
+  xValueText: string,                           // default ''; used only with xValueMode 'Show'
+  fill: string,                                 // default ''
+  border: BorderModel                           // default { color: '', width: 0 }
 }
 ```
+
+See [empty-points.md](empty-points.md) for behaviour and samples.
 
 ### ParetoOptions
 **Purpose:** The ParetoOptions class provides a set of properties for configuring the Pareto series.
@@ -640,6 +643,9 @@ Values: `None`, `Hide`, `Trim`, `Wrap`, `MultipleRows`, `Rotate45`, `Rotate90`
 
 ### EmptyPointMode
 Values: `Gap`, `Zero`, `Drop`, `Average`
+
+### EmptyXValueMode
+Values: `Gap`, `Drop`, `Show`
 
 ### ZoomMode
 Values: `X`, `Y`, `XY`

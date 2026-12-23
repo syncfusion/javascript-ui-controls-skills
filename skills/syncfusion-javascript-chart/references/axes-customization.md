@@ -130,6 +130,22 @@ The primary properties are:
 - `title`: Specifies the axis title.
 - `isInversed`: Reverses the axis direction.
 - `rangePadding`: Controls space added around the calculated range.
+- `allowDecimals`: Controls whether decimal intervals and labels appear on numeric (`Double`) axes (`boolean`, default `true`).
+
+### Decimal Intervals and Labels (`allowDecimals`)
+
+Use `allowDecimals` on numeric (`Double`) axes to control whether decimal intervals and labels are rendered:
+
+- `true` (default): Allows decimal intervals and labels when required.
+- `false`: Displays only whole-number intervals and labels.
+
+```typescript
+primaryYAxis: {
+  valueType: 'Double',
+  allowDecimals: false,
+  title: 'Value'
+}
+```
 
 Use a string for the axis title.
 

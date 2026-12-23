@@ -298,6 +298,21 @@ chart.appendTo('#chart');
 
 Use `minimum`, `maximum`, and `interval` to define a fixed numeric range.
 
+### Decimal Intervals and Labels (`allowDecimals`)
+
+Use `allowDecimals` (`boolean`, default `true`) on numeric (`Double`) axes to control whether decimal intervals and labels appear:
+
+- `true` (default): Allows decimal intervals and labels when required.
+- `false`: Displays only whole-number intervals and labels.
+
+```typescript
+primaryYAxis: {
+  valueType: 'Double',
+  allowDecimals: false,
+  title: 'Sales in Thousands'
+}
+```
+
 ```typescript
 const chart: Chart3D = new Chart3D({
   primaryXAxis: {

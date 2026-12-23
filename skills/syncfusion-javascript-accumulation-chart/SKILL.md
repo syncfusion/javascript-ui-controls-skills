@@ -247,7 +247,7 @@ Use this reference for:
 - Label field mapping.
 - Value and percentage labels.
 - Connector lines.
-- Smart labels.
+- Smart labels, including smart placement of outside Pie and Doughnut labels (EJ2 36.1.1).
 - Text trimming and wrapping.
 - Label templates.
 - Overlap prevention.

@@ -877,6 +877,8 @@ Supported empty-point modes include:
 
 The documented default mode is `Gap`.
 
+`xValueMode` and `xValueText` are Cartesian Chart settings and do not apply to AccumulationChart.
+
 ```typescript
 interface MonthlyData {
   month: string;

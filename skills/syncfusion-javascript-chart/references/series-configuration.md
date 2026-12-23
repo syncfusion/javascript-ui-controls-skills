@@ -1100,9 +1100,11 @@ Use values appropriate for the number of visible series. Excessive spacing can m
 
 ## Empty Points
 
-Data points with `null` or `undefined` Y-values are treated as empty points.
+Data points with `null`, `undefined` or `NaN` Y-values are treated as empty points.
 
 The supported empty-point modes are `Gap`, `Zero`, `Drop`, and `Average`. The default mode is `Gap`. There is no `Interpolate` empty-point mode in the EJ2 Chart API.
+
+`emptyPointSettings` also has `xValueMode` (`EmptyXValueMode`: `'Gap'` | `'Drop'` | `'Show'`, default `'Gap'`) and `xValueText` (`string`, default `''`) for points whose **x** value is `null` or `undefined`. They work only on a `Category` axis. See [empty-points.md](empty-points.md) for full behaviour, the Drop category removal rules and samples.
 
 ### Handling Missing Data
 
@@ -1184,7 +1186,7 @@ emptyPointSettings: {
 
 #### Drop
 
-Ignores the empty point during rendering.
+Hides the empty point and does not join it to its neighbours. On a `Category` or `DateTimeCategory` axis, the category is removed when every visible `Drop` series is empty there. See [mode Drop Removes Categories](empty-points.md#mode-drop-removes-categories).
 
 ```typescript
 emptyPointSettings: {
@@ -1651,6 +1653,7 @@ For frequent updates:
 - Do not use `Interpolate`.
 - Do not use an unsupported `visible` property.
 - Use `Drop` when the empty point should be omitted.
+- For null **x** values on a Category axis, use `xValueMode` and `xValueText`. See [empty-points.md](empty-points.md).
 
 ### Multi-Axis Series Is Not Displayed
 

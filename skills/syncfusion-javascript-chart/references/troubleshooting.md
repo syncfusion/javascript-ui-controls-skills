@@ -12,6 +12,7 @@
       - [Verify Chart Attachment](#verify-chart-attachment)
     - [Data Is Not Displayed](#data-is-not-displayed)
       - [Validate Data Types](#validate-data-types)
+      - [xValueText Is Not Shown](#xvaluetext-is-not-shown)
       - [Verify Axis Type](#verify-axis-type)
       - [Validate DateTime Values](#validate-datetime-values)
       - [Verify Axis Range](#verify-axis-range)
@@ -268,7 +269,21 @@ const normalizedData: ChartData[] =
     );
 ```
 
-An X-value of `null` or `undefined` may prevent a point from being mapped correctly.
+An X-value of `null` or `undefined` is handled by `emptyPointSettings.xValueMode` on a `Category` axis (default `'Gap'`: a blank category, point not drawn). On other axis types the point is skipped. See [empty-points.md](empty-points.md).
+
+#### xValueText Is Not Shown
+
+- Set `xValueMode: 'Show'`. `xValueText` is ignored with `'Gap'` or `'Drop'`.
+- Put both properties inside `series[].emptyPointSettings`, not on the axis or the series root.
+- Use `primaryXAxis.valueType: 'Category'` and inject `Category`. Other axis types ignore `xValueMode`.
+- An empty `xValueText` gives a blank axis label.
+
+```typescript
+emptyPointSettings: {
+  xValueMode: 'Show',
+  xValueText: 'Unknown'
+}
+```
 
 #### Verify Axis Type
 

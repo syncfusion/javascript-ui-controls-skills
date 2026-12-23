@@ -52,6 +52,7 @@ The supplied material required these primary corrections:
   - #time-bucket-aggregation
   - #batched-rendering
 - #empty-data-template
+- #data-grouping
 - #large-dataset-optimization
   - #aggregation
   - #bounded-retention
@@ -1028,6 +1029,63 @@ Do not insert untrusted server text directly into `noDataTemplate`.
 ### Template Lifecycle
 
 The template’s rendered button may be created after the Stock Chart loads. If the event target is unavailable initially, bind the handler through the Stock Chart `loaded` event or use safe event delegation on a stable parent.
+
+## Data Grouping
+
+Data grouping combines dense time-series points into larger time intervals (such as 5 minutes, 30 minutes, or 1 hour) so the chart stays readable and responsive. Inject the `DataGrouping` module into `StockChart` and configure `dataGrouping` on the series.
+
+| Property | Description |
+|---|---|
+| `enabled` | Turns grouping on or off. When off, every raw point is drawn and the other grouping properties have no effect. |
+| `forced` | Groups even when all visible points already fit in the plot area. By default, grouping happens only when points would crowd the chart. |
+| `groupAll` | Groups the complete series first, then crops to the visible range. By default, the chart crops first and then groups, so groups can change as the visible range changes. |
+| `groupPixelWidth` | Target width, in pixels, of each grouped point. Smaller values give shorter time units; larger values give fewer, wider groups. |
+| `approximation` | How values in a group combine into one point: `Average`, `Open`, `Close`, `High`, `Low`, or `Sum`. |
+| `units` | Time intervals available for grouping, such as `[{ intervalType: 'Minutes', intervals: [30] }]`. The chart picks a unit that fits the `groupPixelWidth` target. |
+| `anchor` | Where each grouped point sits inside its interval: `Start`, `Middle`, or `End`. |
+| `firstAnchor` | Anchor for the first grouped point only: `Start`, `Middle`, `End`, or `FirstPoint` (aligns with the first raw point). `null` inherits `anchor`. |
+| `lastAnchor` | Anchor for the last grouped point only: `Start`, `Middle`, `End`, or `LastPoint` (aligns with the last raw point). `null` inherits `anchor`. |
+
+### TypeScript
+
+```typescript
+import { StockChart, DateTime, LineSeries, DataGrouping } from '@syncfusion/ej2-charts';
+
+StockChart.Inject(DateTime, LineSeries, DataGrouping);
+
+const stockChart: StockChart = new StockChart({
+    primaryXAxis: { valueType: 'DateTime' },
+    series: [{
+        dataSource: oneMinuteData, // [{ x: Date, close: number }]
+        xName: 'x',
+        yName: 'close',
+        type: 'Line',
+        dataGrouping: {
+            enabled: true,
+            groupPixelWidth: 80,
+            approximation: 'Average',
+            units: [{ intervalType: 'Minutes', intervals: [30] }],
+            anchor: 'Start'
+        }
+    }],
+    enableSelector: false,
+    enablePeriodSelector: false
+});
+stockChart.appendTo('#element');
+```
+
+### JavaScript (script build)
+
+```javascript
+ej.charts.StockChart.Inject(ej.charts.DateTime, ej.charts.LineSeries, ej.charts.DataGrouping);
+// Then set the same dataGrouping object on the series as in the TypeScript example.
+```
+
+### Notes
+
+- Without `DataGrouping` injected, `dataGrouping` has no effect.
+- To change settings at runtime, update `series.dataGrouping` (and `dataSource` if needed), then call `stockChart.refresh()`.
+- Provide every unit option you want available; a large unit (for example 1 hour) with few points can look sparse.
 
 ## Large Dataset Optimization
 
