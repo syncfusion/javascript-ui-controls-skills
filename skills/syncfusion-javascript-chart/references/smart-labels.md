@@ -1,17 +1,19 @@
 # Smart Labels Reference
 
-This reference covers Smart Labels for the Syncfusion JavaScript `Chart` component. For the overview and quick start, read the skill's `SKILL.md`.
+This reference covers Smart Labels for the Syncfusion JavaScript `Chart` component.
 
 ## Contents
 
 - [Enable Smart Labels](#enable-smart-labels)
+- [How Relocation Works](#how-relocation-works)
 - [Overlap Actions](#overlap-actions)
 - [Smart Label Settings](#smart-label-settings)
 - [Placement Rules](#placement-rules)
 - [Range Series](#range-series)
-- [Unsupported Series and Charts](#unsupported-series-and-charts)
+- [Stacking, Polar and Accumulation Charts](#stacking-polar-and-accumulation-charts)
 - [Dynamic Data Updates](#dynamic-data-updates)
 - [Highlight and Selection](#highlight-and-selection)
+- [Example: Dense Column Chart](#example-dense-column-chart)
 
 ## Enable Smart Labels
 
@@ -33,7 +35,20 @@ var chart = new ej.charts.Chart({
 chart.appendTo('#chart');
 ```
 
-The chart property controls the whole chart. Each series still chooses its own `labelIntersectAction` and `smartLabelSettings`.
+The chart property controls the whole chart. Each series still sets its own `smartLabelSettings`.
+
+## How Relocation Works
+
+The series type decides which setting relocates its labels.
+
+| Series | Setting that relocates labels | Result |
+|--------|-------------------------------|--------|
+| `StackingColumn`, `StackingColumn100`, `StackingBar`, `StackingBar100` | `labelIntersectAction` set to `RelocateVertically` or `RelocateHorizontally`. `enableSmartLabels` is not required. | Overlapping labels move in the chosen direction. |
+| Other cartesian series | `enableSmartLabels` set to `true` on the chart. | The chart searches for a free position around the point, whatever the `labelIntersectAction` value. |
+
+- On the four stacking types, `enableSmartLabels: true` also relocates overlapping labels. They move horizontally unless `labelIntersectAction` is `RelocateVertically`.
+- On other series, `RelocateVertically` and `RelocateHorizontally` do not move labels unless `enableSmartLabels` is `true`.
+- `enableSmartLabels` requires version 35.2.12 or later. Relocation on the stacking types requires 35.1.37 or later.
 
 ## Overlap Actions
 
@@ -41,13 +56,13 @@ Set `labelIntersectAction` on `series.marker.dataLabel`.
 
 | Value | Behaviour |
 |---|---|
-| `'None'` | No collision handling. Labels can overlap. |
-| `'Hide'` | A label that collides is hidden. |
-| `'Trim'` | Trims the label text where it collides. |
-| `'RelocateVertically'` | Moves the label up or down to a free position. |
-| `'RelocateHorizontally'` | Moves the label left or right to a free position. |
+| `'None'` | Overlapping labels are all drawn. |
+| `'Hide'` | Default. A label that overlaps another label is not drawn. |
+| `'Rotate90'` | Overlapping labels are rotated by 90 degrees. |
+| `'RelocateVertically'` | Moves overlapping labels up or down on the stacking column and bar types. |
+| `'RelocateHorizontally'` | Moves overlapping labels left or right on the stacking column and bar types. |
 
-Choose `'RelocateVertically'` for column and bar charts with labels stacked close together along the value axis. Choose `'RelocateHorizontally'` for dense Line or Scatter charts where labels collide along the x direction.
+When `enableSmartLabels` is `true`, every other cartesian series uses the [placement rules](#placement-rules) instead of this value.
 
 ## Smart Label Settings
 
@@ -96,6 +111,8 @@ smartLabelSettings: {
 
 ## Placement Rules
 
+These rules apply to series other than the four stacking types when `enableSmartLabels` is `true`.
+
 1. A label stays at its default position when that position is free.
 2. Otherwise the label searches these positions in order: Top, Bottom, Left, Right, Outer and Inner.
 3. Each search step uses a larger offset.
@@ -113,15 +130,10 @@ Range series place two labels per point.
 
 Supported range types are `RangeArea`, `SplineRangeArea`, `RangeStepArea` and `RangeColumn`.
 
-## Unsupported Series and Charts
+## Stacking, Polar and Accumulation Charts
 
-Smart Labels do not apply to:
-
-- `StackingColumn` and `StackingColumn100`.
-- `StackingBar` and `StackingBar100`.
-- `PolarRadar` charts.
-
-These series keep the regular stacking path. Their labels use the normal `marker.dataLabel` behaviour.
+- `StackingColumn`, `StackingColumn100`, `StackingBar`, `StackingBar100`: use `labelIntersectAction` to relocate their labels. See [How Relocation Works](#how-relocation-works).
+- `PolarRadar` charts do not relocate labels.
 
 Accumulation charts (pie, doughnut, funnel and pyramid) have their own `enableSmartLabels` property, which defaults to `true`. See the accumulation chart skill for those charts.
 
@@ -175,8 +187,3 @@ var chart = new ej.charts.Chart({
 });
 chart.appendTo('#chart');
 ```
-
-## Verification Notes
-
-- The property names, the default values and the placement rules in this file come from the chart source.
-- The chart documentation in `api.json` lists `enableSmartLabels` with the default `true`. The source default is `false`. Use `false` unless you set the value yourself.

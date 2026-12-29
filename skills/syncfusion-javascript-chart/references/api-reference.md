@@ -41,6 +41,7 @@ const chart = new Chart({
 - `border` - Chart border configuration
 - `margin` - Chart margin configuration
 - `annotations` - Chart annotations
+- `boostSettings` - Configures GPU-accelerated WebGL rendering for large datasets.
 
 **Key Methods:**
 - `refresh()` - Refresh/redraw the chart
@@ -87,6 +88,45 @@ zoomSettings: {
   horizontalAlignment: 'Near' | 'Center' | 'Far'
 }
 ```
+
+### BoostSettings
+**Purpose:** Configures WebGL-based GPU acceleration for rendering large datasets efficiently in charts.
+
+**Properties:**
+```typescript
+boostSettings: {
+  enable: boolean,
+  seriesThreshold: number,
+  useGPUTranslation: boolean,
+  chunkSize: number,
+  pixelRatio: number | null
+}
+```
+
+**Key Properties:**
+- `enable` - Enables or disables WebGL-accelerated rendering.
+- `seriesThreshold` - Number of boostable series at which all of them use WebGL, whatever their point count. Default: `50`.
+- `useGPUTranslation` - Converts values to pixels on the GPU for Line and Scatter series. Default: `true`.
+- `chunkSize` - Number of points indexed per frame when the hover index is built. Default: `3000`.
+- `pixelRatio` - Pixel ratio of the WebGL canvas. The default `null` uses `window.devicePixelRatio`.
+
+`boostThreshold` is a series property, not part of `boostSettings`. It is the point count at which a series uses WebGL. The default is `5000`, and `0` keeps the series on SVG.
+
+**Usage:**
+```typescript
+boostSettings: {
+  enable: true
+},
+series: [{
+  type: 'Line',
+  dataSource: data,
+  xName: 'x',
+  yName: 'y',
+  boostThreshold: 10000
+}]
+```
+
+See [WebGL Boost](webgl-boost.md) for events, supported series, and limits.
 
 ### ChartAnnotationSettings
 **Purpose:** Configures the annotation settings for a chart to highlight or provide additional information about specific points or regions.
@@ -929,7 +969,8 @@ import {
   Annotation,
   ErrorBar,
   LegendSettings,
-  ScrollBar
+  ScrollBar,
+  Boost
 } from '@syncfusion/ej2-charts';
 
 Chart.Inject(
@@ -937,7 +978,8 @@ Chart.Inject(
   ColumnSeries,
   DateTime,
   Legend,
-  Tooltip
+  Tooltip,
+  Boost
 );
 ```
 

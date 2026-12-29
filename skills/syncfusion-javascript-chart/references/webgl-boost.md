@@ -1,12 +1,15 @@
 # WebGL Boost Reference
 
-This reference covers WebGL Boost for the Syncfusion JavaScript `Chart` component. For the overview and quick start, read the skill's `SKILL.md`.
+This reference covers WebGL Boost for the Syncfusion JavaScript `Chart` component.
+
+> WebGL Boost requires version 36.1.28 or later of `@syncfusion/ej2-charts`.
 
 ## Contents
 
 - [Inject the Boost Module](#inject-the-boost-module)
 - [Boost Settings](#boost-settings)
 - [Series Threshold](#series-threshold)
+- [Typed Array Data](#typed-array-data)
 - [Events](#events)
 - [State Reasons](#state-reasons)
 - [Fallback Reasons](#fallback-reasons)
@@ -14,7 +17,6 @@ This reference covers WebGL Boost for the Syncfusion JavaScript `Chart` componen
 - [Features That Stay on SVG](#features-that-stay-on-svg)
 - [Feature Behaviour on Boosted Series](#feature-behaviour-on-boosted-series)
 - [Level of Detail](#level-of-detail)
-- [Notes on Documentation](#notes-on-documentation)
 
 ## Inject the Boost Module
 
@@ -79,6 +81,36 @@ series: [
 - A value of `0` turns boost off for that series. It stays on SVG.
 - `seriesThreshold` on the chart boosts all boostable series when the chart has at least that many series, even if a single series is below its own threshold.
 
+## Typed Array Data
+
+For large numeric data, bind one object of columns instead of an array of row objects. The chart reads the typed arrays directly, so no object is created for each point.
+
+```typescript
+import { Boost, Chart, LineSeries } from '@syncfusion/ej2-charts';
+
+Chart.Inject(LineSeries, Boost);
+
+const count: number = 1000000;
+const x: Float64Array = new Float64Array(count);
+const y: Float64Array = new Float64Array(count);
+for (let i: number = 0; i < count; i++) {
+  x[i] = i;
+  y[i] = Math.sin(i / 500);
+}
+
+const chart: Chart = new Chart({
+  primaryXAxis: { valueType: 'Double' },
+  boostSettings: { enable: true },
+  series: [{ type: 'Line', dataSource: { x: x, y: y }, xName: 'x', yName: 'y' }]
+});
+chart.appendTo('#chart');
+```
+
+- `xName` and `yName` are the names of the columns in the object.
+- Every property of the object must be an array or a typed array. If the lengths differ, the shortest column sets the row count.
+- For a `DateTime` axis, store milliseconds since the epoch.
+- Use `NaN` for an empty value.
+
 ## Events
 
 ### boostStateChanged
@@ -99,7 +131,7 @@ boostStateChanged: function (args) {
 
 ### boostFallback
 
-Fires when the chart cannot use WebGL and falls back to SVG.
+Fires when the chart falls back to SVG, or when it draws fewer points to stay within the GPU memory budget.
 
 | Arg | Type | Notes |
 |---|---|---|
@@ -186,8 +218,3 @@ Level of detail applies only when all of these are true:
 - The points are sorted by x.
 - The series has no gaps.
 - The series has at least 20000 rows.
-
-## Notes on Documentation
-
-- The boost properties and events in this file come from the chart source. They are not yet in this repository's `api.json` or the chart skill's API reference.
-- Check the source or release notes before you depend on a detail that is not listed here.

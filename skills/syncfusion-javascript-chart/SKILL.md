@@ -1,6 +1,6 @@
 ---
 name: syncfusion-javascript-chart
-description: Implements Syncfusion JavaScript chart controls (Line, Area, Bar, Column, Pie, Polar, Radar, Waterfall, Stock). Use when building interactive data visualizations, dashboards, or real-time charts. Covers series and axes configuration, styling, animations, exporting, and technical indicators. Works with TypeScript (webpack/modules) and JavaScript (CDN/ES5).
+description: Implements Syncfusion JavaScript chart controls (Line, Area, Bar, Column, Pie, Polar, Radar, Waterfall, Stock) with WebGL GPU-accelerated rendering for large datasets. Use when building interactive data visualizations, dashboards, real-time charts, or high-performance charts with millions of data points. Covers series and axes configuration, styling, animations, exporting, technical indicators, and WebGL Boost. Works with TypeScript (webpack/modules) and JavaScript (CDN/ES5). Also use for overlapping data labels, Smart Labels, or label relocation.
 metadata:
   author: "Syncfusion Inc"
   version: "36.1.28"
@@ -63,6 +63,7 @@ Use this skill when you need to:
 - **Optimize performance:** Filter, aggregate, limit, or progressively load large datasets and use Canvas rendering when appropriate.
 - **Support accessibility:** Configure descriptions, keyboard navigation, focus styling, screen-reader support, accessible summaries, data tables, and RTL layouts.
 - **Troubleshoot applications:** Diagnose rendering, data binding, module injection, browser compatibility, and performance issues.
+- **Render large datasets using WebGL:** Enable GPU-accelerated rendering for about 30 cartesian series types, including Line, Area, Scatter, Column, Bar, and Candle, using the Boost module and `boostSettings`. Optimize charts containing millions of data points.
 
 ## Component Selection
 
@@ -86,6 +87,7 @@ Use `Chart` for:
 - Candle, Hilo, and HiloOpenClose.
 - Technical indicators.
 - Trendlines.
+- WebGL Boost
 
 ### Use AccumulationChart
 
@@ -175,6 +177,16 @@ Read `references/series-configuration.md` for:
 - Empty-point handling.
 - Multi-axis series.
 
+### Smart Labels
+
+Read `references/smart-labels.md` for:
+
+- Enable Smart Labels using `enableSmartLabels` and `marker.dataLabel`.
+- Prevent label overlapping using `labelIntersectAction`.
+- Relocate overlapping labels vertically or horizontally.
+- Customize label backgrounds, borders, connector lines, and pointer shapes.
+- Configure Smart Labels for supported chart series and dynamic data updates.
+
 ### Empty Points
 
 Read `references/empty-points.md` for:
@@ -206,6 +218,19 @@ Read `references/axis-break.md` for:
 - `lineType`, `amplitude`, and `frequency` for break lines.
 - `fill`, `opacity`, and `border` for gap appearance.
 - Repeating breaks with `isRepeat`, `repeatEvery`, and `repeatUntil`.
+
+### WebGL Boost
+
+Read `references/webgl-boost.md` for:
+
+- WebGL GPU-accelerated rendering.
+- Configuring `boostSettings`.
+- Enabling and disabling WebGL rendering.
+- Configuring the series-level `boostThreshold` for large datasets.
+- Rendering millions of data points efficiently.
+- Using typed arrays for large datasets.
+- WebGL performance optimization.
+- Browser compatibility and rendering fallback.
 
 ### Features & Interaction
 
@@ -968,6 +993,7 @@ Do not add an indicator to the normal `series` collection.
 - `enableCanvas`: Enables Canvas rendering.
 - `enableRtl`: Enables right-to-left rendering.
 - `accessibility`: Configures Chart-level accessibility.
+- `boostSettings`: Configures GPU-accelerated WebGL rendering for large datasets.
 
 ### Series-Level Properties
 
